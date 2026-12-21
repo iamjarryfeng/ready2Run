@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="docs/banner.png" alt="ready2Run · 准备开润 — 敲击 · 记忆 · 流利" width="100%" />
+  <img src="docs/banner-ielts.png" alt="ready2Run · 准备开润 — 敲击 · 记忆 · 流利" width="100%" />
 </p>
 
 <p align="center">
