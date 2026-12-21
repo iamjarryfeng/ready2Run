@@ -4,13 +4,9 @@
 
 <p align="center">
   <a href="https://github.com/iamjarryfeng/ready2Run/actions/workflows/ci.yml"><img src="https://github.com/iamjarryfeng/ready2Run/actions/workflows/ci.yml/badge.svg" alt="CI" /></a>
-  <img src="https://img.shields.io/badge/Node.js-%E2%89%A5%2022.5-3ddc97?style=flat-square&logo=node.js&logoColor=white" alt="Node.js" />
-  <img src="https://img.shields.io/badge/dependencies-0-9b7bff?style=flat-square" alt="Zero dependencies" />
-  <img src="https://img.shields.io/badge/dictionaries-8-6f8bff?style=flat-square" alt="8 dictionaries" />
-  <img src="https://img.shields.io/badge/words-20%2C576-ffc857?style=flat-square" alt="20,576 words" />
-  <img src="https://img.shields.io/badge/cloze%20sentences-10%2C702-3ddc97?style=flat-square" alt="10,702 cloze sentences" />
+  <img src="https://img.shields.io/badge/Node.js-%E2%89%A5%2022.5%20%C2%B7%200%20deps-3ddc97?style=flat-square&logo=node.js&logoColor=white" alt="Node.js ≥ 22.5 · 0 dependencies" />
+  <img src="https://img.shields.io/badge/ready2Run-8%20dicts%20%C2%B7%2020%2C576%20words%20%C2%B7%2010%2C702%20cloze-6f8bff?style=flat-square" alt="8 dictionaries · 20,576 words · 10,702 cloze sentences" />
   <img src="https://img.shields.io/badge/license-GPL--3.0-ff5d73?style=flat-square" alt="License GPL-3.0" />
-  <img src="https://img.shields.io/badge/PRs-welcome-ff69b4?style=flat-square" alt="PRs welcome" />
 </p>
 
 <h3 align="center">ready2Run · 准备开润 —— 把背单词变成一场清脆的键盘练习</h3>
