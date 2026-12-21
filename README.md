@@ -9,11 +9,10 @@
   <img src="https://img.shields.io/badge/license-GPL--3.0-ff5d73?style=flat-square" alt="License GPL-3.0" />
 </p>
 
-<h3 align="center">ready2Run · 准备开润 —— 把背单词变成一场清脆的键盘练习</h3>
+<h3 align="center">ready2Run · 准备开润</h3>
 
 <p align="center">
-  <b>ready2Run（准备开润）</b> 是一个仿 <a href="https://github.com/RealKai42/qwerty-learner">Qwerty Learner</a> 的英语单词学习网站。<br/>
-  用 <b>键盘跟打</b> 记住拼写，用 <b>句子填空</b> 理解语境，用 <b>带优先级的错词本</b> 对抗遗忘。
+  仿 <a href="https://github.com/RealKai42/qwerty-learner">Qwerty Learner</a> 的英语单词学习网站：跟打记拼写，填空练语境，错词按优先级复习。
 </p>
 
 <p align="center">
