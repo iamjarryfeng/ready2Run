@@ -220,7 +220,7 @@ function createDefaultState(clientId) {
     wrongBook: [],
     positions: {},
     clozePositions: {},
-    currentDictId: 'cet4',
+    currentDictId: 'ielts',
   };
 }
 
@@ -284,7 +284,7 @@ function normalizeState(input) {
     })(),
     positions: input.positions && typeof input.positions === 'object' ? input.positions : {},
     clozePositions: input.clozePositions && typeof input.clozePositions === 'object' ? input.clozePositions : {},
-    currentDictId: typeof input.currentDictId === 'string' ? input.currentDictId : 'cet4',
+    currentDictId: typeof input.currentDictId === 'string' ? input.currentDictId : 'ielts',
   };
 }
 
@@ -379,7 +379,7 @@ window.addEventListener('pagehide', () => {
 
 let dicts = [];
 let dictCache = new Map();
-let currentDictId = 'cet4';
+let currentDictId = 'ielts';
 let mode = 'dict'; // 'dict' | 'wrongbook'
 let words = [];
 let order = [];
@@ -2409,7 +2409,7 @@ async function init() {
     return;
   }
 
-  if (!dicts.some((d) => d.id === 'cet4')) state.currentDictId = dicts[0]?.id || 'cet4';
+  if (!dicts.some((d) => d.id === 'ielts')) state.currentDictId = dicts[0]?.id || 'ielts';
   currentDictId = state.currentDictId;
   renderDictList();
 

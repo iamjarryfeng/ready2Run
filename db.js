@@ -37,7 +37,7 @@ db.exec(`
     client_id       TEXT PRIMARY KEY,
     settings_json   TEXT NOT NULL DEFAULT '{}',
     totals_json     TEXT NOT NULL DEFAULT '{}',
-    current_dict_id TEXT NOT NULL DEFAULT 'cet4',
+    current_dict_id TEXT NOT NULL DEFAULT 'ielts',
     created_at      INTEGER NOT NULL,
     updated_at      INTEGER NOT NULL
   );
@@ -314,7 +314,7 @@ export function getClientState(clientId) {
     wrongBook,
     positions,
     clozePositions,
-    currentDictId: user.current_dict_id || 'cet4',
+    currentDictId: user.current_dict_id || 'ielts',
   };
 }
 
@@ -329,7 +329,7 @@ export function saveClientState(clientId, body) {
     totalErrors: toInt(stats.totalErrors, 0),
     bestWpm: toInt(stats.bestWpm, 0),
   };
-  const currentDictId = typeof body.currentDictId === 'string' && /^[a-z0-9_-]{1,32}$/.test(body.currentDictId) ? body.currentDictId : 'cet4';
+  const currentDictId = typeof body.currentDictId === 'string' && /^[a-z0-9_-]{1,32}$/.test(body.currentDictId) ? body.currentDictId : 'ielts';
   const positions = sanitizePositions(body.positions);
   const clozePositions = sanitizePositions(body.clozePositions);
 
