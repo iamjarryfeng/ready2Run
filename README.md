@@ -55,19 +55,24 @@
 ## 📸 界面预览
 
 <p align="center">
-  <a href="docs/screenshots/practice.png"><img src="docs/screenshots/practice.png" alt="跟打模式" width="49%" /></a>
-  <a href="docs/screenshots/cloze.png"><img src="docs/screenshots/cloze.png" alt="句子填空模式" width="49%" /></a>
+  <a href="docs/screenshots/practice-light.png"><img src="docs/screenshots/practice-light.png" alt="跟打模式（浅色主题）" width="49%" /></a>
+  <a href="docs/screenshots/cloze-light.png"><img src="docs/screenshots/cloze-light.png" alt="句子填空模式（浅色主题）" width="49%" /></a>
 </p>
 <p align="center">
-  <a href="docs/screenshots/wrongbook.png"><img src="docs/screenshots/wrongbook.png" alt="错词本与优先级" width="49%" /></a>
-  <a href="docs/screenshots/stats.png"><img src="docs/screenshots/stats.png" alt="数据统计" width="49%" /></a>
+  <a href="docs/screenshots/wrongbook-light.png"><img src="docs/screenshots/wrongbook-light.png" alt="错词本与优先级（浅色主题）" width="49%" /></a>
+  <a href="docs/screenshots/stats-light.png"><img src="docs/screenshots/stats-light.png" alt="数据统计（浅色主题）" width="49%" /></a>
 </p>
 
 <details>
-<summary>查看浅色主题与移动端截图</summary>
+<summary>查看深色主题与移动端截图</summary>
 <br/>
 <p align="center">
-  <a href="docs/screenshots/cloze-light.png"><img src="docs/screenshots/cloze-light.png" alt="浅色主题 · 句子填空" width="62%" /></a>
+  <a href="docs/screenshots/practice-dark.png"><img src="docs/screenshots/practice-dark.png" alt="跟打模式（深色主题）" width="49%" /></a>
+  <a href="docs/screenshots/cloze-dark.png"><img src="docs/screenshots/cloze-dark.png" alt="句子填空（深色主题）" width="49%" /></a>
+</p>
+<p align="center">
+  <a href="docs/screenshots/wrongbook-dark.png"><img src="docs/screenshots/wrongbook-dark.png" alt="错词本（深色主题）" width="49%" /></a>
+  <a href="docs/screenshots/stats-dark.png"><img src="docs/screenshots/stats-dark.png" alt="数据统计（深色主题）" width="49%" /></a>
 </p>
 <p align="center">
   <a href="docs/screenshots/mobile.png"><img src="docs/screenshots/mobile.png" alt="移动端适配" width="34%" /></a>
@@ -386,7 +391,7 @@ Licensed under **GPL-3.0**. Dictionary data derived from [qwerty-learner](https:
 如果 ready2Run（准备开润）帮你多背了几个单词、敲得更快了一点，欢迎点一个 **Star** ⭐ —— 这是对开源作者最大的鼓励！
 
 <p align="center">
-  <img src="docs/screenshots/practice.png" alt="ready2Run · 准备开润" width="72%" />
+  <img src="docs/screenshots/practice-light.png" alt="ready2Run · 准备开润" width="72%" />
 </p>
 
 <p align="center"><sub>ready2Run · 准备开润 —— 敲击 · 记忆 · 流利 · Made with ❤️ and Node.js</sub></p>
