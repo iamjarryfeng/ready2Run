@@ -11,6 +11,8 @@ const THEME_KEY = 'ready2run-theme';
 const LEGACY_THEME_KEY = 'qwerty-learn-theme';
 const DAILY_GOAL = 20; // words
 
+const TOUCH_MODE = window.matchMedia('(pointer: coarse)').matches || navigator.maxTouchPoints > 0;
+
 const MAX_PRIORITY = 5;
 const PRIORITY_LABELS = ['', '低', '中', '高', '很高', '极高'];
 
@@ -56,6 +58,7 @@ const els = {
   statProgress: $('#statProgress'),
   progressFill: $('#progressFill'),
   stage: $('#stage'),
+  touchInput: $('#touchInput'),
   phoneticRow: $('#phoneticRow'),
   wordDisplay: $('#wordDisplay'),
   transDisplay: $('#transDisplay'),
@@ -663,7 +666,7 @@ async function selectDict(id, { silent = false } = {}) {
   }
   if (currentDictId !== id) return;
   startDictSession();
-  if (currentView === 'practice') els.stage.focus({ preventScroll: true });
+  if (currentView === 'practice') focusPracticeStage();
   if (!silent) toast(`已切换到 ${meta.name} · ${meta.count} 词`);
   closeSidebar();
 }
@@ -724,14 +727,27 @@ function beginWord() {
   errorAt = -1;
   wordErrored = false;
   els.wrongFlag.hidden = true;
-  els.stageHint.textContent = '开始输入即可计时';
+  els.stageHint.textContent = TOUCH_MODE ? '轻点输入区域，使用手机键盘输入' : '开始输入即可计时';
   els.stageHint.classList.toggle('hidden', !!(session && session.started));
   renderWord();
   renderPhonetic();
   renderTrans();
   updateKeyboardHighlight();
   updateStatsDisplays();
+  if (TOUCH_MODE && currentView === 'practice') focusPracticeStage();
   if (state.settings.autoSpeak) speak(currentWord.name);
+}
+
+function focusPracticeStage() {
+  if (TOUCH_MODE && els.touchInput) {
+    try {
+      els.touchInput.focus({ preventScroll: true });
+    } catch {
+      els.touchInput.focus();
+    }
+    return;
+  }
+  els.stage.focus({ preventScroll: true });
 }
 
 function renderWord() {
@@ -1881,7 +1897,7 @@ function closeDonateModal() {
   closeModal();
   if (currentView === 'practice') {
     resumeTimer();
-    els.stage.focus({ preventScroll: true });
+    focusPracticeStage();
   } else if (currentView === 'cloze') {
     if (clozePhase === 'active') resumeClozeTimer();
     focusClozeInput();
@@ -2076,6 +2092,7 @@ const VIEW_TITLES = { practice: '练习', cloze: '句子填空', wrongbook: '错
 function showView(name) {
   if (currentView === 'practice' && name !== 'practice') pauseTimer();
   if (currentView === 'cloze' && name !== 'cloze') pauseClozeTimer();
+  if (name !== 'practice' && TOUCH_MODE && els.touchInput) els.touchInput.blur();
   currentView = name;
   $$('.view').forEach((v) => v.classList.toggle('hidden', v.id !== `view-${name}`));
   $$('.nav-item').forEach((b) => b.classList.toggle('active', b.dataset.view === name));
@@ -2093,7 +2110,7 @@ function showView(name) {
       if (document.activeElement instanceof HTMLElement && document.activeElement !== document.body) {
         document.activeElement.blur();
       }
-      els.stage.focus({ preventScroll: true });
+      focusPracticeStage();
     }
   }
   if (name === 'cloze') openClozeView();
@@ -2204,7 +2221,24 @@ function bindEvents() {
     btn.blur();
     speak(currentWord.name, btn.dataset.accent);
   });
-  els.stage.addEventListener('click', () => els.stage.focus());
+  els.stage.addEventListener('click', () => focusPracticeStage());
+  els.touchInput.addEventListener('input', () => {
+    const val = els.touchInput.value;
+    els.touchInput.value = '';
+    if (currentView !== 'practice') return;
+    for (const ch of val) {
+      if (!currentWord || !session || session.finished || inputLocked) break;
+      handleChar(ch);
+    }
+  });
+  els.touchInput.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') {
+      e.preventDefault();
+      skipWord();
+    } else if (e.key === 'Enter') {
+      e.preventDefault();
+    }
+  });
 
   // cloze controls
   els.clozeInput.addEventListener('input', () => {
@@ -2357,6 +2391,7 @@ function bindEvents() {
 
 async function init() {
   applyTheme();
+  if (TOUCH_MODE) document.body.classList.add('touch-mode');
   buildKeyboard();
   bindEvents();
   syncSettingsUI();
@@ -2381,7 +2416,7 @@ async function init() {
   showView('practice');
   const initial = dicts.some((d) => d.id === currentDictId) ? currentDictId : dicts[0].id;
   await selectDict(initial, { silent: true });
-  els.stage.focus();
+  focusPracticeStage();
 }
 
 init();
