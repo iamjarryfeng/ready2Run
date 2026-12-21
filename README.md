@@ -3,6 +3,7 @@
 </p>
 
 <p align="center">
+  <a href="https://119.28.56.76.sslip.io"><img src="https://img.shields.io/badge/Live%20Demo-119.28.56.76.sslip.io-10b981?style=flat-square&logo=googlechrome&logoColor=white" alt="Live Demo" /></a>
   <a href="https://github.com/iamjarryfeng/ready2Run/actions/workflows/ci.yml"><img src="https://github.com/iamjarryfeng/ready2Run/actions/workflows/ci.yml/badge.svg" alt="CI" /></a>
   <img src="https://img.shields.io/badge/Node.js-%E2%89%A5%2022.5%20%C2%B7%200%20deps-3ddc97?style=flat-square&logo=node.js&logoColor=white" alt="Node.js ≥ 22.5 · 0 dependencies" />
   <img src="https://img.shields.io/badge/ready2Run-8%20dicts%20%C2%B7%2020%2C576%20words%20%C2%B7%2010%2C702%20cloze-6f8bff?style=flat-square" alt="8 dictionaries · 20,576 words · 10,702 cloze sentences" />
@@ -13,6 +14,10 @@
 
 <p align="center">
   仿 <a href="https://github.com/RealKai42/qwerty-learner">Qwerty Learner</a> 的英语单词学习网站：跟打记拼写，填空练语境，错词按优先级复习。
+</p>
+
+<p align="center">
+  🔗 <b>在线体验：</b><a href="https://119.28.56.76.sslip.io"><b>https://119.28.56.76.sslip.io</b></a>
 </p>
 
 <p align="center">
@@ -336,6 +341,8 @@ ready2Run/
 ## 🌍 English
 
 **ready2Run（准备开润）** is an open-source, zero-dependency English vocabulary trainer for people who want to type faster and remember more.
+
+👉 **Live demo:** <https://119.28.56.76.sslip.io>
 
 ### Highlights
 
