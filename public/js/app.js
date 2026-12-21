@@ -110,6 +110,8 @@ const els = {
   btnImport: $('#btnImport'),
   importFile: $('#importFile'),
   btnReset: $('#btnReset'),
+  donateBtn: $('#donateBtn'),
+  btnDonateSettings: $('#btnDonateSettings'),
   // overlays
   toast: $('#toast'),
   modal: $('#modal'),
@@ -1809,6 +1811,83 @@ function closeModal() {
   modalDismissHandler = null;
 }
 
+/* ---------------------------------- donate --------------------------------- */
+
+const DONATE_CHANNELS = {
+  wechat: {
+    name: '微信赞赏',
+    img: '/assets/donate/wechat.png',
+    alt: '微信赞赏码',
+    tip: '打开微信扫一扫，或长按识别二维码',
+  },
+  alipay: {
+    name: '支付宝',
+    img: '/assets/donate/alipay.png',
+    alt: '支付宝收款码',
+    tip: '打开支付宝扫一扫，或长按识别二维码',
+  },
+};
+
+let donateChannel = 'wechat';
+
+function renderDonatePanel() {
+  const ch = DONATE_CHANNELS[donateChannel];
+  const img = $('#donateQr');
+  const tip = $('#donateTip');
+  if (img) {
+    img.src = ch.img;
+    img.alt = ch.alt;
+  }
+  if (tip) tip.textContent = ch.tip;
+  $$('.donate-tab').forEach((b) => b.classList.toggle('active', b.dataset.donateTab === donateChannel));
+}
+
+function openDonateModal() {
+  donateChannel = 'wechat';
+  if (currentView === 'practice') pauseTimer();
+  else if (currentView === 'cloze') pauseClozeTimer();
+  const html = `
+    <h2>☕ 请作者喝杯咖啡</h2>
+    <p class="modal-sub">ready2Run 永久免费、无广告。如果它帮到了你，欢迎自愿打赏支持作者。</p>
+    <div class="donate-tabs" role="tablist">
+      <button class="donate-tab active" data-donate-tab="wechat" role="tab" type="button">微信赞赏</button>
+      <button class="donate-tab" data-donate-tab="alipay" role="tab" type="button">支付宝</button>
+    </div>
+    <div class="donate-panel">
+      <div class="donate-qr-wrap">
+        <img id="donateQr" class="donate-qr" alt="" />
+      </div>
+      <p class="donate-tip" id="donateTip"></p>
+    </div>
+    <p class="donate-note">打赏完全自愿，不影响任何功能使用 · 感谢你的支持 ❤</p>
+    <div class="modal-actions"><button class="btn" type="button" data-donate-close>关闭</button></div>
+  `;
+  showModal(html, closeDonateModal);
+  els.modalCard.querySelectorAll('.donate-tab').forEach((tab) => {
+    tab.addEventListener('click', () => {
+      donateChannel = tab.dataset.donateTab === 'alipay' ? 'alipay' : 'wechat';
+      renderDonatePanel();
+    });
+  });
+  const closeBtn = els.modalCard.querySelector('[data-donate-close]');
+  closeBtn.addEventListener('click', (e) => {
+    e.currentTarget.blur();
+    closeDonateModal();
+  });
+  renderDonatePanel();
+}
+
+function closeDonateModal() {
+  closeModal();
+  if (currentView === 'practice') {
+    resumeTimer();
+    els.stage.focus({ preventScroll: true });
+  } else if (currentView === 'cloze') {
+    if (clozePhase === 'active') resumeClozeTimer();
+    focusClozeInput();
+  }
+}
+
 function showSummary(r) {
   const wrongList = r.wrongWords.length
     ? `<p class="modal-sub" style="margin-top:10px">本轮错词：${esc(r.wrongWords.slice(0, 12).join('、'))}${r.wrongWords.length > 12 ? ' 等' : ''}</p>`
@@ -2246,6 +2325,14 @@ function bindEvents() {
     els.importFile.value = '';
   });
   els.btnReset.addEventListener('click', resetAllData);
+  els.donateBtn.addEventListener('click', (e) => {
+    e.currentTarget.blur();
+    openDonateModal();
+  });
+  els.btnDonateSettings.addEventListener('click', (e) => {
+    e.currentTarget.blur();
+    openDonateModal();
+  });
 
   // modal overlay
   els.modal.addEventListener('click', (e) => {
