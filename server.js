@@ -250,8 +250,19 @@ async function serveFile(req, res, filePath, stat) {
   };
 
   // Assign a stable anonymous client id so progress can be restored across sessions.
-  if (ext === '.html' && !/(?:^|;\s*)ql_client=([A-Za-z0-9_-]{8,64})/.test(req.headers.cookie || '')) {
-    headers['Set-Cookie'] = `ql_client=${crypto.randomBytes(16).toString('hex')}; Path=/; Max-Age=31536000; SameSite=Lax`;
+  if (ext === '.html') {
+    const cookieHeader = req.headers.cookie || '';
+    const hasClientCookie = /(?:^|;\s*)r2r_client=([A-Za-z0-9_-]{8,64})/.test(cookieHeader);
+    if (!hasClientCookie) {
+      const legacy = cookieHeader.match(/(?:^|;\s*)ql_client=([A-Za-z0-9_-]{8,64})/);
+      const clientId = legacy ? legacy[1] : crypto.randomBytes(16).toString('hex');
+      headers['Set-Cookie'] = legacy
+        ? [
+            `r2r_client=${clientId}; Path=/; Max-Age=31536000; SameSite=Lax`,
+            'ql_client=; Path=/; Max-Age=0; SameSite=Lax',
+          ]
+        : `r2r_client=${clientId}; Path=/; Max-Age=31536000; SameSite=Lax`;
+    }
   }
 
   if (req.method === 'HEAD') {
@@ -295,7 +306,7 @@ const server = http.createServer(async (req, res) => {
 });
 
 server.listen(PORT, HOST, () => {
-  console.log(`⚡ Qwerty Learn is running at http://${HOST === '0.0.0.0' ? 'localhost' : HOST}:${PORT}`);
+  console.log(`⚡ ready2Run · 准备开润 is running at http://${HOST === '0.0.0.0' ? 'localhost' : HOST}:${PORT}`);
   console.log(`   Loaded ${index.length} dictionaries (${index.reduce((n, d) => n + d.count, 0)} words)`);
   console.log(`   Loaded ${sentenceIndex.reduce((n, s) => n + s.covered, 0)} cloze sentences`);
   console.log(`   SQLite database: ${DB_PATH}`);

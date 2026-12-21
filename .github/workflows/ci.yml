@@ -40,4 +40,4 @@ jobs:
             -d '{"settings":{"theme":"dark"},"wrongBook":[{"name":"cancel","wrongCount":2,"priority":2,"reviewCount":1}]}' \
             | grep -q '"ok":true'
           curl -sf "http://127.0.0.1:3456/api/progress?clientId=ci-test-client" | grep -q '"priority":2'
-          curl -sf http://127.0.0.1:3456/ | grep -q 'Qwerty Learn'
+          curl -sf http://127.0.0.1:3456/ | grep -q 'ready2Run'

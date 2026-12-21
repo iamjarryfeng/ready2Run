@@ -1,12 +1,14 @@
 /* ==========================================================================
-   Qwerty Learn — front-end application
+   ready2Run · 准备开润 — front-end application
    ========================================================================== */
 
 const $ = (sel, root = document) => root.querySelector(sel);
 const $$ = (sel, root = document) => [...root.querySelectorAll(sel)];
 
-const LS_KEY = 'qwerty-learn-v1';
-const THEME_KEY = 'qwerty-learn-theme';
+const LS_KEY = 'ready2run-v1';
+const LEGACY_LS_KEY = 'qwerty-learn-v1';
+const THEME_KEY = 'ready2run-theme';
+const LEGACY_THEME_KEY = 'qwerty-learn-theme';
 const DAILY_GOAL = 20; // words
 
 const MAX_PRIORITY = 5;
@@ -191,7 +193,7 @@ function formatPhone(p) {
 function createDefaultState(clientId) {
   return {
     version: 1,
-    clientId: clientId || getCookie('ql_client') || randomId(),
+    clientId: clientId || getCookie('r2r_client') || getCookie('ql_client') || randomId(),
     settings: {
       theme: 'dark',
       accent: 'us',
@@ -283,12 +285,22 @@ function normalizeState(input) {
 
 async function bootstrapState() {
   try {
-    const raw = localStorage.getItem(LS_KEY);
+    let raw = localStorage.getItem(LS_KEY);
+    if (!raw) {
+      const legacy = localStorage.getItem(LEGACY_LS_KEY);
+      if (legacy) {
+        raw = legacy;
+        try {
+          localStorage.setItem(LS_KEY, legacy);
+          localStorage.removeItem(LEGACY_LS_KEY);
+        } catch {}
+      }
+    }
     if (raw) return normalizeState(JSON.parse(raw));
   } catch {
     /* corrupted local storage — fall through */
   }
-  const cookieId = getCookie('ql_client');
+  const cookieId = getCookie('r2r_client') || getCookie('ql_client');
   if (cookieId) {
     try {
       const res = await fetch(`/api/progress?clientId=${encodeURIComponent(cookieId)}`);
@@ -307,7 +319,7 @@ const state = await bootstrapState();
 
 const savedTheme = (() => {
   try {
-    return localStorage.getItem(THEME_KEY);
+    return localStorage.getItem(THEME_KEY) || localStorage.getItem(LEGACY_THEME_KEY);
   } catch {
     return null;
   }
@@ -1923,7 +1935,7 @@ function exportData() {
   const url = URL.createObjectURL(blob);
   const a = document.createElement('a');
   a.href = url;
-  a.download = `qwerty-learn-${todayKey()}.json`;
+  a.download = `ready2run-${todayKey()}.json`;
   document.body.appendChild(a);
   a.click();
   a.remove();

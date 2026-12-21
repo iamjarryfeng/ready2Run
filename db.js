@@ -1,15 +1,31 @@
+import fs from 'node:fs';
 import fsp from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { DatabaseSync } from 'node:sqlite';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
-export const DB_PATH = process.env.DB_PATH || path.join(__dirname, 'data', 'qwerty.db');
+export const DB_PATH = process.env.DB_PATH || path.join(__dirname, 'data', 'ready2run.db');
+const LEGACY_DB_PATH = path.join(__dirname, 'data', 'qwerty.db');
 const LEGACY_PROGRESS_FILE = path.join(__dirname, 'data', 'progress.json');
 
 export const MAX_PRIORITY = 5;
 
 /* ---------------------------------- setup ---------------------------------- */
+
+// One-time rename of the legacy database file from the old project name.
+if (!process.env.DB_PATH && !fs.existsSync(DB_PATH) && fs.existsSync(LEGACY_DB_PATH)) {
+  try {
+    for (const suffix of ['', '-wal', '-shm']) {
+      if (fs.existsSync(LEGACY_DB_PATH + suffix)) {
+        fs.renameSync(LEGACY_DB_PATH + suffix, DB_PATH + suffix);
+      }
+    }
+    console.log('   Migrated data/qwerty.db → data/ready2run.db');
+  } catch (err) {
+    console.error('[db] legacy database migration failed:', err.message);
+  }
+}
 
 const db = new DatabaseSync(DB_PATH);
 db.exec(`

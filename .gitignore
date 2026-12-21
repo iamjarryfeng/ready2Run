@@ -1,5 +1,8 @@
 node_modules/
 .DS_Store
+data/ready2run.db
+data/ready2run.db-wal
+data/ready2run.db-shm
 data/qwerty.db
 data/qwerty.db-wal
 data/qwerty.db-shm

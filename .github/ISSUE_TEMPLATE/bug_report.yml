@@ -4,7 +4,7 @@ labels: [bug]
 body:
   - type: markdown
     attributes:
-      value: 感谢你帮助 Qwerty Learn 变得更好！请尽量提供可复现的信息。
+      value: 感谢你帮助 ready2Run（准备开润）变得更好！请尽量提供可复现的信息。
   - type: textarea
     id: what-happened
     attributes:

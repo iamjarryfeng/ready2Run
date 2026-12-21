@@ -1,9 +1,9 @@
 {
-  "name": "qwerty-learn",
+  "name": "ready2run",
   "version": "1.0.0",
   "private": true,
   "type": "module",
-  "description": "A Qwerty Learner inspired English typing & vocabulary learning website",
+  "description": "ready2Run（准备开润）— 仿 Qwerty Learner 的英语打字与句子填空学习网站",
   "scripts": {
     "start": "node server.js",
     "dev": "node --watch server.js",

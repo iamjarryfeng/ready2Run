@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="docs/banner.png" alt="Qwerty Learn — 敲击 · 记忆 · 流利" width="100%" />
+  <img src="docs/banner.png" alt="ready2Run · 准备开润 — 敲击 · 记忆 · 流利" width="100%" />
 </p>
 
 <p align="center">
@@ -13,10 +13,10 @@
   <img src="https://img.shields.io/badge/PRs-welcome-ff69b4?style=flat-square" alt="PRs welcome" />
 </p>
 
-<h3 align="center">把背单词变成一场清脆的键盘练习</h3>
+<h3 align="center">ready2Run · 准备开润 —— 把背单词变成一场清脆的键盘练习</h3>
 
 <p align="center">
-  <b>Qwerty Learn</b> 是一个仿 <a href="https://github.com/RealKai42/qwerty-learner">Qwerty Learner</a> 的英语单词学习网站。<br/>
+  <b>ready2Run（准备开润）</b> 是一个仿 <a href="https://github.com/RealKai42/qwerty-learner">Qwerty Learner</a> 的英语单词学习网站。<br/>
   用 <b>键盘跟打</b> 记住拼写，用 <b>句子填空</b> 理解语境，用 <b>带优先级的错词本</b> 对抗遗忘。
 </p>
 
@@ -30,7 +30,7 @@
   <a href="#-english">English</a>
 </p>
 
-> **English** · **Qwerty Learn** is a zero-dependency Node.js web app for learning English vocabulary through typing practice and fill-in-the-blank sentence exercises. It features TTS pronunciation, progressive prefix/suffix hints, a priority-based mistake notebook, learning statistics, and built-in SQLite persistence — no framework, no build step, no `npm install`.
+> **English** · **ready2Run（准备开润）** is a zero-dependency Node.js web app for learning English vocabulary through typing practice and fill-in-the-blank sentence exercises. It features TTS pronunciation, progressive prefix/suffix hints, a priority-based mistake notebook, learning statistics, and built-in SQLite persistence — no framework, no build step, no `npm install`.
 
 ---
 
@@ -42,7 +42,7 @@
 - 🧠 **孤立记忆** —— 记住了中文释义，放到真实句子里却反应不过来；
 - 🔁 **错词吃灰** —— 错题本越攒越多，却从来不知道该先复习哪个。
 
-**Qwerty Learn 用三件事解决它们：**
+**ready2Run（准备开润）用三件事解决它们：**
 
 | 痛点 | 解法 |
 | --- | --- |
@@ -126,7 +126,7 @@
 
 ### 🗄️ SQLite 持久化
 
-- 服务端使用 Node.js 内置 **`node:sqlite`**（零第三方依赖）持久化到 `data/qwerty.db`
+- 服务端使用 Node.js 内置 **`node:sqlite`**（零第三方依赖）持久化到 `data/ready2run.db`
 - 浏览器 `localStorage` 即时保存 + 服务端自动同步（匿名客户端 Cookie 识别）
 - 即使清空浏览器缓存，也能通过 Cookie 从服务端恢复全部进度
 - 支持学习数据 **导出 / 导入 JSON**、一键重置
@@ -150,8 +150,8 @@
 ### 启动
 
 ```bash
-# 进入项目目录（克隆或下载本仓库后）
-cd qwerty-learn
+git clone https://github.com/iamjarryfeng/ready2Run.git
+cd ready2Run
 
 npm start
 ```
@@ -166,7 +166,7 @@ npm start
 | --- | --- | --- |
 | `PORT` | `3000` | 监听端口 |
 | `HOST` | `127.0.0.1` | 监听地址（局域网访问可设为 `0.0.0.0`） |
-| `DB_PATH` | `data/qwerty.db` | SQLite 数据库文件路径 |
+| `DB_PATH` | `data/ready2run.db` | SQLite 数据库文件路径 |
 | `LOG_REQUESTS` | 未设置 | 设为 `1` 时在终端输出请求日志 |
 
 ---
@@ -244,7 +244,7 @@ flowchart LR
 ### 项目结构
 
 ```text
-qwerty-learn/
+ready2Run/
 ├── server.js                  # Node.js HTTP 服务：静态资源 + JSON API + gzip/ETag
 ├── db.js                      # SQLite 数据层：建表、读写事务、旧数据迁移
 ├── package.json               # 零依赖，仅含 start / dev 脚本
@@ -256,7 +256,7 @@ qwerty-learn/
 ├── data/
 │   ├── dicts/                 # 8 个词库 + index.json 元信息
 │   ├── sentences/             # 句子填空题目 + 覆盖统计 + 语料许可说明
-│   └── qwerty.db              # SQLite 数据库（运行时生成，已加入 .gitignore）
+│   └── ready2run.db           # SQLite 数据库（运行时生成，已加入 .gitignore）
 ├── docs/                      # README 图片资源（banner / screenshots / social preview）
 ├── scripts/                   # 维护脚本
 ├── LICENSE                    # GPL-3.0
@@ -276,7 +276,7 @@ qwerty-learn/
 
 - 全部写入操作使用 SQLite 事务（`BEGIN IMMEDIATE ... COMMIT`），避免并发写入产生半截状态
 - 服务端写入前对请求体做字段级清洗与长度限制
-- 首次启动会自动把旧版 `data/progress.json` 迁移进 SQLite（迁移后重命名为 `progress.json.migrated`）
+- 首次启动会自动把旧版 `data/progress.json` 迁移进 SQLite（迁移后重命名为 `progress.json.migrated`），并将旧数据库文件名 `qwerty.db` 自动重命名为 `ready2run.db`
 
 ### API
 
@@ -340,7 +340,7 @@ qwerty-learn/
 
 ## 🌍 English
 
-**Qwerty Learn** is an open-source, zero-dependency English vocabulary trainer for people who want to type faster and remember more.
+**ready2Run（准备开润）** is an open-source, zero-dependency English vocabulary trainer for people who want to type faster and remember more.
 
 ### Highlights
 
@@ -381,10 +381,10 @@ Licensed under **GPL-3.0**. Dictionary data derived from [qwerty-learner](https:
 
 ## ⭐ Star 支持
 
-如果 Qwerty Learn 帮你多背了几个单词、敲得更快了一点，欢迎点一个 **Star** ⭐ —— 这是对开源作者最大的鼓励！
+如果 ready2Run（准备开润）帮你多背了几个单词、敲得更快了一点，欢迎点一个 **Star** ⭐ —— 这是对开源作者最大的鼓励！
 
 <p align="center">
-  <img src="docs/screenshots/practice.png" alt="Qwerty Learn" width="72%" />
+  <img src="docs/screenshots/practice.png" alt="ready2Run · 准备开润" width="72%" />
 </p>
 
-<p align="center"><sub>敲击 · 记忆 · 流利 —— Made with ❤️ and Node.js</sub></p>
+<p align="center"><sub>ready2Run · 准备开润 —— 敲击 · 记忆 · 流利 · Made with ❤️ and Node.js</sub></p>
