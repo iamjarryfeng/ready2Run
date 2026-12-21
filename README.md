@@ -3,6 +3,7 @@
 </p>
 
 <p align="center">
+  <a href="https://github.com/iamjarryfeng/ready2Run/actions/workflows/ci.yml"><img src="https://github.com/iamjarryfeng/ready2Run/actions/workflows/ci.yml/badge.svg" alt="CI" /></a>
   <img src="https://img.shields.io/badge/Node.js-%E2%89%A5%2022.5-3ddc97?style=flat-square&logo=node.js&logoColor=white" alt="Node.js" />
   <img src="https://img.shields.io/badge/dependencies-0-9b7bff?style=flat-square" alt="Zero dependencies" />
   <img src="https://img.shields.io/badge/dictionaries-8-6f8bff?style=flat-square" alt="8 dictionaries" />
