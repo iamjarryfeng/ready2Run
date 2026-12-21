@@ -1,0 +1,74 @@
+[
+  {
+    "id": "cet4",
+    "name": "CET-4",
+    "fullName": "大学英语四级",
+    "description": "四级核心词汇，覆盖大学英语四级考试高频词",
+    "category": "大学英语",
+    "count": 2607,
+    "file": "cet4.json"
+  },
+  {
+    "id": "cet6",
+    "name": "CET-6",
+    "fullName": "大学英语六级",
+    "description": "六级核心词汇，难度高于四级",
+    "category": "大学英语",
+    "count": 2345,
+    "file": "cet6.json"
+  },
+  {
+    "id": "kaoyan",
+    "name": "考研英语",
+    "fullName": "考研英语词汇",
+    "description": "研究生入学考试英语核心大纲词汇",
+    "category": "考试备考",
+    "count": 3725,
+    "file": "kaoyan.json"
+  },
+  {
+    "id": "ielts",
+    "name": "雅思 IELTS",
+    "fullName": "雅思核心词汇",
+    "description": "雅思听说读写高频词汇",
+    "category": "出国考试",
+    "count": 3575,
+    "file": "ielts.json"
+  },
+  {
+    "id": "toefl",
+    "name": "托福 TOEFL",
+    "fullName": "托福核心词汇",
+    "description": "托福学术场景高频词汇",
+    "category": "出国考试",
+    "count": 4264,
+    "file": "toefl.json"
+  },
+  {
+    "id": "gre",
+    "name": "GRE 1500",
+    "fullName": "GRE 核心词汇",
+    "description": "GRE 填空与阅读高频核心词",
+    "category": "出国考试",
+    "count": 1530,
+    "file": "gre.json"
+  },
+  {
+    "id": "nce2",
+    "name": "新概念英语 2",
+    "fullName": "新概念英语第二册",
+    "description": "经典英语教材新概念第二册词汇",
+    "category": "经典教材",
+    "count": 830,
+    "file": "nce2.json"
+  },
+  {
+    "id": "it",
+    "name": "程序员英语",
+    "fullName": "IT / 编程词汇",
+    "description": "软件开发、计算机网络与操作系统常用词",
+    "category": "专业英语",
+    "count": 1700,
+    "file": "it.json"
+  }
+]

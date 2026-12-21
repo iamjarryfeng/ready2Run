@@ -1,0 +1,43 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+
+      - name: Syntax check
+        run: |
+          node --check server.js
+          node --check db.js
+          node --check public/js/app.js
+          node --check scripts/check-data.mjs
+
+      - name: Validate data files
+        run: npm run check
+
+      - name: Smoke test API
+        run: |
+          PORT=3456 DB_PATH=/tmp/ci.db node server.js &
+          for i in $(seq 1 20); do
+            curl -sf http://127.0.0.1:3456/api/dicts > /dev/null && break
+            sleep 0.5
+          done
+          curl -sf http://127.0.0.1:3456/api/dicts | grep -q '"cet4"'
+          curl -sf http://127.0.0.1:3456/api/dicts/ielts | grep -q '"name"'
+          curl -sf http://127.0.0.1:3456/api/sentences/cet4 | grep -q '"answer"'
+          curl -sf -X PUT "http://127.0.0.1:3456/api/progress?clientId=ci-test-client" \
+            -H 'Content-Type: application/json' \
+            -d '{"settings":{"theme":"dark"},"wrongBook":[{"name":"cancel","wrongCount":2,"priority":2,"reviewCount":1}]}' \
+            | grep -q '"ok":true'
+          curl -sf "http://127.0.0.1:3456/api/progress?clientId=ci-test-client" | grep -q '"priority":2'
+          curl -sf http://127.0.0.1:3456/ | grep -q 'Qwerty Learn'

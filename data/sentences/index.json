@@ -1,0 +1,50 @@
+[
+  {
+    "id": "cet4",
+    "total": 2607,
+    "covered": 2267,
+    "pct": "87.0"
+  },
+  {
+    "id": "cet6",
+    "total": 2345,
+    "covered": 1487,
+    "pct": "63.4"
+  },
+  {
+    "id": "kaoyan",
+    "total": 3725,
+    "covered": 2105,
+    "pct": "56.5"
+  },
+  {
+    "id": "ielts",
+    "total": 3575,
+    "covered": 1522,
+    "pct": "42.6"
+  },
+  {
+    "id": "toefl",
+    "total": 4264,
+    "covered": 1379,
+    "pct": "32.3"
+  },
+  {
+    "id": "gre",
+    "total": 1530,
+    "covered": 267,
+    "pct": "17.5"
+  },
+  {
+    "id": "nce2",
+    "total": 830,
+    "covered": 605,
+    "pct": "72.9"
+  },
+  {
+    "id": "it",
+    "total": 1700,
+    "covered": 1070,
+    "pct": "62.9"
+  }
+]

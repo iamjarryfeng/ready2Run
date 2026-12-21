@@ -1,0 +1,9 @@
+node_modules/
+.DS_Store
+data/qwerty.db
+data/qwerty.db-wal
+data/qwerty.db-shm
+data/progress.json
+data/progress.json.tmp
+data/progress.json.migrated
+*.log

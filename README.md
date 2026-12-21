@@ -1,0 +1,389 @@
+<p align="center">
+  <img src="docs/banner.png" alt="Qwerty Learn — 敲击 · 记忆 · 流利" width="100%" />
+</p>
+
+<p align="center">
+  <img src="https://img.shields.io/badge/Node.js-%E2%89%A5%2022.5-3ddc97?style=flat-square&logo=node.js&logoColor=white" alt="Node.js" />
+  <img src="https://img.shields.io/badge/dependencies-0-9b7bff?style=flat-square" alt="Zero dependencies" />
+  <img src="https://img.shields.io/badge/dictionaries-8-6f8bff?style=flat-square" alt="8 dictionaries" />
+  <img src="https://img.shields.io/badge/words-20%2C576-ffc857?style=flat-square" alt="20,576 words" />
+  <img src="https://img.shields.io/badge/cloze%20sentences-10%2C702-3ddc97?style=flat-square" alt="10,702 cloze sentences" />
+  <img src="https://img.shields.io/badge/license-GPL--3.0-ff5d73?style=flat-square" alt="License GPL-3.0" />
+  <img src="https://img.shields.io/badge/PRs-welcome-ff69b4?style=flat-square" alt="PRs welcome" />
+</p>
+
+<h3 align="center">把背单词变成一场清脆的键盘练习</h3>
+
+<p align="center">
+  <b>Qwerty Learn</b> 是一个仿 <a href="https://github.com/RealKai42/qwerty-learner">Qwerty Learner</a> 的英语单词学习网站。<br/>
+  用 <b>键盘跟打</b> 记住拼写，用 <b>句子填空</b> 理解语境，用 <b>带优先级的错词本</b> 对抗遗忘。
+</p>
+
+<p align="center">
+  <a href="#-界面预览">界面预览</a> ·
+  <a href="#-功能亮点">功能亮点</a> ·
+  <a href="#-快速开始">快速开始</a> ·
+  <a href="#-错题优先级机制">错题优先级</a> ·
+  <a href="#-词库与句子覆盖">词库</a> ·
+  <a href="#-技术架构">技术架构</a> ·
+  <a href="#-english">English</a>
+</p>
+
+> **English** · **Qwerty Learn** is a zero-dependency Node.js web app for learning English vocabulary through typing practice and fill-in-the-blank sentence exercises. It features TTS pronunciation, progressive prefix/suffix hints, a priority-based mistake notebook, learning statistics, and built-in SQLite persistence — no framework, no build step, no `npm install`.
+
+---
+
+## 💡 为什么会有这个项目？
+
+背单词的痛点从来不是「找不到词表」，而是：
+
+- 📖 **只看不写** —— 认识单词，拼写时却总是差一个字母；
+- 🧠 **孤立记忆** —— 记住了中文释义，放到真实句子里却反应不过来；
+- 🔁 **错词吃灰** —— 错题本越攒越多，却从来不知道该先复习哪个。
+
+**Qwerty Learn 用三件事解决它们：**
+
+| 痛点 | 解法 |
+| --- | --- |
+| 不会拼 | ⌨️ **跟打模式**：看着单词敲键盘，逐字母反馈，练出肌肉记忆 |
+| 不会用 | ✍️ **句子填空**：缺词英文句子 + 整句中文翻译，听句子、看前缀/后缀，把单词放回语境 |
+| 记不住 | 📕 **优先级错词本**：重复答错自动升级优先级，高优先级先复习，答对降级，归零才算掌握 |
+
+---
+
+## 📸 界面预览
+
+<p align="center">
+  <a href="docs/screenshots/practice.png"><img src="docs/screenshots/practice.png" alt="跟打模式" width="49%" /></a>
+  <a href="docs/screenshots/cloze.png"><img src="docs/screenshots/cloze.png" alt="句子填空模式" width="49%" /></a>
+</p>
+<p align="center">
+  <a href="docs/screenshots/wrongbook.png"><img src="docs/screenshots/wrongbook.png" alt="错词本与优先级" width="49%" /></a>
+  <a href="docs/screenshots/stats.png"><img src="docs/screenshots/stats.png" alt="数据统计" width="49%" /></a>
+</p>
+
+<details>
+<summary>查看浅色主题与移动端截图</summary>
+<br/>
+<p align="center">
+  <a href="docs/screenshots/cloze-light.png"><img src="docs/screenshots/cloze-light.png" alt="浅色主题 · 句子填空" width="62%" /></a>
+</p>
+<p align="center">
+  <a href="docs/screenshots/mobile.png"><img src="docs/screenshots/mobile.png" alt="移动端适配" width="34%" /></a>
+</p>
+</details>
+
+---
+
+## ✨ 功能亮点
+
+### ⌨️ 跟打模式 —— 用键盘记住拼写
+
+- **逐字母实时反馈**：已完成 / 当前位置（闪烁光标）/ 未输入 / 拼写错误（红色抖动）一目了然
+- **实时数据面板**：速度（WPM）、正确率、用时、进度条
+- **拼错必须订正**：错误按键不计入进度，订正后才能继续，并自动收入错词本
+- **首键计时 · 离开暂停**：第一次按键才开始计时，切换到其他页面自动暂停
+- **屏幕虚拟键盘**：实时高亮下一个应敲按键，盲打练习好帮手
+- **断点续练**：每个词库独立保存练习位置，下次打开接着上次继续
+- **乱序练习**：可随时打乱词库顺序；`Esc` 快速跳过当前词
+
+### ✍️ 句子填空模式 —— 在语境中补全单词
+
+> 页面显示**挖去目标词的英文句子**与**整句中文翻译**，一步步给出提示，直到你想起它。
+
+| 步骤 | 操作 | 提示方式 |
+| --- | --- | --- |
+| 1 | 阅读句子与翻译 | 根据句意与空格数量思考缺失的单词 |
+| 2 | 点击 **🔊 播放句子** | 朗读完整英文句子，通过听力寻找线索 |
+| 3 | 点击 **💡 提示（前缀 / 后缀）** | 每次交替揭示首/尾一个字母，逐步补全，如 `c_____` → `c____l` → `ca___l` |
+| 4 | 点击 **看答案** | 显示原单词（原形、音标、释义、整句朗读），并**自动加入错词本** |
+
+- 输入完整后**自动判定**，无需额外操作；错误会标红并可立即重试
+- 支持屈折变化：空格要求填入句中实际形式（如 `explosives`），同时标注原形 `explosive`
+- 答对的单词会降低错词优先级，掌握后自动移出错词本
+- 题目进度按词库保存，支持乱序、重新开始、词库切换
+
+### 🎧 发音
+
+- 基于浏览器 **Web Speech API**，无需任何音频文件
+- **美音 / 英音** 自由切换，点击音标可单独朗读
+- 可开关自动发音；句子填空支持整句朗读
+
+### 📕 带优先级的错词本 —— 越错越靠前
+
+- 自动收录跟打拼错、句子填空选择「看答案」的单词，记录来源词库
+- 记录 **答错次数、复习次数、答对次数、连续答对次数**
+- **Lv.1 ~ Lv.5 错题优先级**：重复答错自动升级，高优先级词在错词本列表和复习队列中优先出现
+- 复习答对降低优先级，降到 0 即视为掌握并移出
+- 支持单词朗读、手动移除、一键复习、清空
+
+### 📊 数据统计
+
+- 累计练习单词数、累计时长、最佳 WPM、平均正确率、练习次数
+- 最近 7 天练习量柱状图
+- 最近练习记录（跟打 / 错词复习 / 句子填空）
+
+### 🗄️ SQLite 持久化
+
+- 服务端使用 Node.js 内置 **`node:sqlite`**（零第三方依赖）持久化到 `data/qwerty.db`
+- 浏览器 `localStorage` 即时保存 + 服务端自动同步（匿名客户端 Cookie 识别）
+- 即使清空浏览器缓存，也能通过 Cookie 从服务端恢复全部进度
+- 支持学习数据 **导出 / 导入 JSON**、一键重置
+
+### 🎨 体验细节
+
+- **深色 / 浅色** 双主题，CSS Variables 统一设计系统
+- **响应式布局**：桌面端侧边栏 + 移动端抽屉菜单
+- 零框架、零构建、零依赖：下载即运行
+- 已做路径穿越防护、请求体大小限制、输入清洗等基础安全处理
+
+---
+
+## 🚀 快速开始
+
+### 环境要求
+
+- **Node.js ≥ 22.5**（推荐 24+，使用内置 `node:sqlite` 模块）
+- **无需 `npm install`** —— 项目没有任何第三方依赖
+
+### 启动
+
+```bash
+# 进入项目目录（克隆或下载本仓库后）
+cd qwerty-learn
+
+npm start
+```
+
+打开浏览器访问 👉 **<http://127.0.0.1:3000>**
+
+开发时可用 `npm run dev`（等价于 `node --watch server.js`，修改代码自动重启）。
+
+### 环境变量
+
+| 变量 | 默认值 | 说明 |
+| --- | --- | --- |
+| `PORT` | `3000` | 监听端口 |
+| `HOST` | `127.0.0.1` | 监听地址（局域网访问可设为 `0.0.0.0`） |
+| `DB_PATH` | `data/qwerty.db` | SQLite 数据库文件路径 |
+| `LOG_REQUESTS` | 未设置 | 设为 `1` 时在终端输出请求日志 |
+
+---
+
+## 🧠 错题优先级机制
+
+错词本不是简单的「收集箱」，而是一个会根据表现动态调整优先级的复习队列。
+
+```mermaid
+flowchart LR
+    A[答错 / 看答案] --> B[进入错词本 · Lv.1]
+    B -->|再次答错| C[优先级 +1 · 最高 Lv.5]
+    C -->|复习又答错| C
+    C -->|答对| D[优先级 -1]
+    D -->|Lv.1 再答对| E[掌握 · 移出错词本]
+    D -->|再次答错| C
+```
+
+| 事件 | 答错次数 | 复习次数 | 优先级变化 |
+| --- | :---: | :---: | --- |
+| 首次答错（跟打拼错 / 句子填空看答案） | 1 | 0 | 进入错词本，**Lv.1** |
+| 在任意模式下再次答错（含复习时答错） | +1 | 仅复习模式 +1 | **+1 级**，最高 Lv.5 |
+| 在错词本复习中答对 | 不变 | +1 | **−1 级** |
+| 在跟打 / 句子填空中答对 | 不变 | 不变 | **−1 级** |
+| 优先级降到 0 | — | — | 视为掌握，移出错词本 |
+
+**优先级等级：**
+
+| 等级 | 标签 | 颜色 | 含义 |
+| :---: | :---: | :---: | --- |
+| Lv.1 | 低 | 灰 | 刚进入错词本，答对 1 次即可移出 |
+| Lv.2 | 中 | 蓝 | 需要连续答对 2 次 |
+| Lv.3 | 高 | 黄 | 反复出错的顽固词 |
+| Lv.4 | 很高 | 红 | 重点关照对象 |
+| Lv.5 | 极高 | 红（实心徽章） | 多次答错的「钉子户」，最高优先级 |
+
+**排序规则**：错词本列表与「复习错词」出题顺序均按
+`优先级 DESC → 答错次数 DESC → 最近答错时间 DESC` 排列，保证最需要复习的词最先出现。
+
+---
+
+## 📚 词库与句子覆盖
+
+内置 **8 个词库、20,576 个单词**，以及 **10,702 道句子填空题**：
+
+| 词库 | 分类 | 词数 | 句子填空题 | 覆盖率 |
+| --- | --- | ---: | ---: | ---: |
+| **CET-4** 大学英语四级 | 大学英语 | 2,607 | 2,267 | 87.0% |
+| **CET-6** 大学英语六级 | 大学英语 | 2,345 | 1,487 | 63.4% |
+| **考研英语** | 考试备考 | 3,725 | 2,105 | 56.5% |
+| **雅思 IELTS** | 出国考试 | 3,575 | 1,522 | 42.6% |
+| **托福 TOEFL** | 出国考试 | 4,264 | 1,379 | 32.3% |
+| **GRE 1500** | 出国考试 | 1,530 | 267 | 17.5% |
+| **新概念英语 2** | 经典教材 | 830 | 605 | 72.9% |
+| **程序员英语** IT / 编程词汇 | 专业英语 | 1,700 | 1,070 | 62.9% |
+| **合计** | | **20,576** | **10,702** | |
+
+> 句子填空仅包含在双语例句语料中出现过的单词（含复数、过去式、进行时等屈折变化形式）。
+
+---
+
+## 🛠️ 技术架构
+
+**少即是多**：没有 React / Vue / Vite / Webpack，没有 500 MB 的 `node_modules`。整个应用只需要一个 Node.js 进程和三个核心文件即可运行。
+
+| 层次 | 技术选型 |
+| --- | --- |
+| 运行时 | Node.js 原生 `node:http`（ESM） |
+| 数据库 | Node.js 内置 `node:sqlite`（SQLite，WAL 模式） |
+| 前端 | 原生 HTML + CSS Variables + ES Modules，单页应用 |
+| 发音 | Web Speech API（TTS） + Web Audio API（提示音） |
+| 词库数据 | JSON 词库文件（gzip 传输 + 内存缓存 + ETag） |
+| 例句数据 | Tatoeba 英汉双语例句，离线清洗后生成并打包为 JSON |
+
+### 项目结构
+
+```text
+qwerty-learn/
+├── server.js                  # Node.js HTTP 服务：静态资源 + JSON API + gzip/ETag
+├── db.js                      # SQLite 数据层：建表、读写事务、旧数据迁移
+├── package.json               # 零依赖，仅含 start / dev 脚本
+├── public/
+│   ├── index.html             # 单页应用结构（跟打 / 句子填空 / 错词本 / 统计 / 设置）
+│   ├── style.css              # 设计变量、双主题与全部样式
+│   ├── favicon.svg
+│   └── js/app.js              # 前端全部逻辑
+├── data/
+│   ├── dicts/                 # 8 个词库 + index.json 元信息
+│   ├── sentences/             # 句子填空题目 + 覆盖统计 + 语料许可说明
+│   └── qwerty.db              # SQLite 数据库（运行时生成，已加入 .gitignore）
+├── docs/                      # README 图片资源（banner / screenshots / social preview）
+├── scripts/                   # 维护脚本
+├── LICENSE                    # GPL-3.0
+└── README.md
+```
+
+### 数据库表设计
+
+| 表 | 说明 | 关键字段 |
+| --- | --- | --- |
+| `clients` | 客户端设置与累计统计 | `client_id`, `settings_json`, `totals_json`, `current_dict_id` |
+| `dict_progress` | 跟打模式各词库进度 | `client_id`, `dict_id`, `position` |
+| `cloze_progress` | 句子填空各词库进度 | `client_id`, `dict_id`, `position` |
+| `wrong_words` | 错词本与优先级 | `word_key`, `wrong_count`, `review_count`, `correct_count`, `correct_streak`, `priority`, `last_wrong_at`, `last_reviewed_at` |
+| `practice_sessions` | 练习记录 | `ts`, `dict_id`, `mode`, `words`, `wrong`, `wpm`, `accuracy`, `duration_ms` |
+| `daily_stats` | 每日练习量 | `day`, `words`, `time_ms`, `keys`, `errors` |
+
+- 全部写入操作使用 SQLite 事务（`BEGIN IMMEDIATE ... COMMIT`），避免并发写入产生半截状态
+- 服务端写入前对请求体做字段级清洗与长度限制
+- 首次启动会自动把旧版 `data/progress.json` 迁移进 SQLite（迁移后重命名为 `progress.json.migrated`）
+
+### API
+
+| 方法 | 路径 | 说明 |
+| --- | --- | --- |
+| `GET` | `/api/dicts` | 获取词库列表 |
+| `GET` | `/api/dicts/:id` | 获取指定词库的单词列表（支持 gzip） |
+| `GET` | `/api/sentences` | 获取各词库句子填空覆盖统计 |
+| `GET` | `/api/sentences/:id` | 获取指定词库的句子填空题目（支持 gzip） |
+| `GET` | `/api/progress?clientId=...` | 获取该客户端保存的全部学习进度 |
+| `PUT` / `POST` | `/api/progress?clientId=...` | 保存学习进度（JSON，上限 1MB） |
+| `DELETE` | `/api/progress?clientId=...` | 删除学习进度 |
+
+### 快捷键
+
+| 按键 | 作用 |
+| --- | --- |
+| 字母 / 符号 / 空格 | 输入当前字符 / 补全单词 |
+| `Enter` | 确认答案 / 进入下一题（句子填空） |
+| `Esc` | 跳过当前单词 / 题目；弹窗打开时关闭弹窗 |
+
+---
+
+## 🗺️ Roadmap
+
+- [x] 跟打模式（逐字母反馈、WPM、正确率、虚拟键盘、断点续练）
+- [x] 句子填空模式（播放句子、前缀/后缀提示、看答案加入错词本）
+- [x] 错词本与动态错题优先级（Lv.1 ~ Lv.5、复习次数记录）
+- [x] 学习数据统计与最近 7 天趋势图
+- [x] SQLite 持久化与旧数据自动迁移
+- [x] 深色 / 浅色主题与移动端适配
+- [ ] 账号登录与多设备云端同步
+- [ ] 自定义词库 / 例句导入
+- [ ] 更丰富的例句来源与词库（如考研、专四专八、日语假名等）
+- [ ] 基于遗忘曲线的复习提醒
+- [ ] PWA 离线可用
+- [ ] 界面多语言（English / 日本語）
+
+> 有好的想法？欢迎提 Issue 或 PR，一起把它变得更好用 🚀
+
+---
+
+## 🤝 参与贡献
+
+欢迎任何形式的贡献 —— 新词库、例句数据、Bug 修复、UI 改进、文档翻译都非常欢迎！详细流程见 [CONTRIBUTING.md](CONTRIBUTING.md)。
+
+1. Fork 本仓库并创建你的分支：`git checkout -b feat/your-feature`
+2. 提交你的修改：`git commit -m "feat: 添加你的功能"`
+3. 推送分支并提交 Pull Request
+
+**适合第一次贡献的方向：**
+
+- 🐛 反馈使用中遇到的问题（附上复现步骤与浏览器版本）
+- 📚 补充新的词库或句子填空例句
+- 🌍 完善 README 的英文翻译或界面国际化
+- 🎨 优化移动端交互与无障碍体验
+
+提交 PR 前请确认：`node --check server.js && node --check db.js && node --check public/js/app.js` 通过，并在本地浏览器中验证相关页面。
+
+---
+
+## 🌍 English
+
+**Qwerty Learn** is an open-source, zero-dependency English vocabulary trainer for people who want to type faster and remember more.
+
+### Highlights
+
+- ⌨️ **Typing practice** — letter-by-letter feedback, live WPM / accuracy / time / progress, virtual keyboard highlight, US/UK text-to-speech, per-dictionary resume.
+- ✍️ **Fill-in-the-blank sentences** — an English sentence with a missing word plus its Chinese translation. Listen to the full sentence, reveal prefix/suffix letters step by step, or reveal the answer (automatically added to your mistake notebook).
+- 📕 **Priority-based mistake notebook** — every word has a priority from Lv.1 to Lv.5. Repeated mistakes escalate priority; correct reviews lower it until the word is mastered and removed. Words are always reviewed from highest to lowest priority.
+- 📊 **Statistics** — totals, best WPM, accuracy, a 7-day activity chart, and recent session history.
+- 🗄️ **Built-in SQLite persistence** — powered by Node.js `node:sqlite`; no external database or native addon required.
+- 🎨 **Polished UI** — dark / light themes, responsive layout, 8 dictionaries (CET-4/6, IELTS, TOEFL, GRE, Kaoyan, NCE 2, IT English), 20,576 words and 10,702 cloze sentences.
+
+### Quick start
+
+```bash
+# Node.js >= 22.5 required; there is nothing to npm install
+npm start
+# → http://127.0.0.1:3000
+```
+
+### Tech stack
+
+- **Backend:** Node.js native `http` + `node:sqlite` (ESM, zero dependencies)
+- **Frontend:** Vanilla HTML / CSS / ES Modules — no framework, no build step
+- **Audio:** Web Speech API + Web Audio API
+- **Data:** JSON dictionaries + curated Tatoeba English–Chinese sentence pairs
+
+Licensed under **GPL-3.0**. Dictionary data derived from [qwerty-learner](https://github.com/RealKai42/qwerty-learner) (GPL-3.0); sentence data from [Tatoeba](https://tatoeba.org/) (CC-BY 2.0 FR).
+
+---
+
+## 📄 许可证与数据致谢
+
+- 本项目代码基于 **[GNU General Public License v3.0](LICENSE)** 开源。
+- **词库数据**整理自开源项目 [RealKai42/qwerty-learner](https://github.com/RealKai42/qwerty-learner)（GPL-3.0）的公开词库，并做了去重与可键入性清洗。
+- **句子填空例句**来自 [Tatoeba](https://tatoeba.org/) 英汉双语语料，遵循 [CC-BY 2.0 FR](https://creativecommons.org/licenses/by/2.0/fr/) 许可协议，详见 [`data/sentences/ATTRIBUTION.md`](data/sentences/ATTRIBUTION.md)。
+- 界面中的单词发音依赖浏览器 Web Speech API，不包含任何第三方音频资源。
+
+---
+
+## ⭐ Star 支持
+
+如果 Qwerty Learn 帮你多背了几个单词、敲得更快了一点，欢迎点一个 **Star** ⭐ —— 这是对开源作者最大的鼓励！
+
+<p align="center">
+  <img src="docs/screenshots/practice.png" alt="Qwerty Learn" width="72%" />
+</p>
+
+<p align="center"><sub>敲击 · 记忆 · 流利 —— Made with ❤️ and Node.js</sub></p>

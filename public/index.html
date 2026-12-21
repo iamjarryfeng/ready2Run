@@ -1,0 +1,356 @@
+<!doctype html>
+<html lang="zh-CN" data-theme="dark">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="description" content="Qwerty Learn — 键盘敲击式英语单词学习网站：跟打背单词，练就盲打与词汇量。" />
+  <title>Qwerty Learn · 键盘英语学习</title>
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+  <link rel="stylesheet" href="/style.css" />
+</head>
+<body>
+  <div class="app">
+    <!-- Sidebar -->
+    <aside class="sidebar" id="sidebar">
+      <div class="brand">
+        <div class="brand-logo" aria-hidden="true">
+          <svg viewBox="0 0 32 32" width="28" height="28" fill="none">
+            <rect x="2" y="6" width="28" height="20" rx="5" stroke="currentColor" stroke-width="2.2"/>
+            <circle cx="9" cy="13" r="1.6" fill="currentColor"/>
+            <circle cx="14" cy="13" r="1.6" fill="currentColor"/>
+            <circle cx="19" cy="13" r="1.6" fill="currentColor"/>
+            <circle cx="24" cy="13" r="1.6" fill="currentColor"/>
+            <path d="M9 19.5h14" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/>
+          </svg>
+        </div>
+        <div class="brand-text">
+          <strong>Qwerty Learn</strong>
+          <span>敲击 · 记忆 · 流利</span>
+        </div>
+      </div>
+
+      <nav class="nav" aria-label="主导航">
+        <button class="nav-item active" data-view="practice">
+          <span class="nav-icon">⌨</span><span>练习</span>
+        </button>
+        <button class="nav-item" data-view="cloze">
+          <span class="nav-icon">✍</span><span>句子填空</span>
+        </button>
+        <button class="nav-item" data-view="wrongbook">
+          <span class="nav-icon">✎</span><span>错词本</span>
+          <span class="badge" id="wrongBadge" hidden>0</span>
+        </button>
+        <button class="nav-item" data-view="stats">
+          <span class="nav-icon">▤</span><span>数据统计</span>
+        </button>
+        <button class="nav-item" data-view="settings">
+          <span class="nav-icon">⚙</span><span>设置</span>
+        </button>
+      </nav>
+
+      <div class="dict-section">
+        <div class="dict-header">
+          <span class="dict-label">词库</span>
+          <span class="dict-count" id="dictCount"></span>
+        </div>
+        <input type="search" id="dictSearch" class="dict-search" placeholder="搜索词库…" autocomplete="off" />
+        <div id="dictList" class="dict-list"></div>
+      </div>
+
+      <div class="sidebar-footer">
+        <div class="daily-mini">
+          <span>今日已练</span>
+          <strong id="dailyMiniCount">0 词</strong>
+        </div>
+      </div>
+    </aside>
+    <div class="backdrop" id="backdrop"></div>
+
+    <!-- Main -->
+    <main class="main">
+      <header class="topbar">
+        <button class="icon-btn menu-btn" id="menuBtn" aria-label="打开菜单">☰</button>
+        <div class="topbar-title" id="topbarTitle">练习</div>
+        <div class="topbar-actions">
+          <span class="sync-status" id="syncStatus" title="学习进度已自动保存">已保存</span>
+          <button class="icon-btn" id="themeToggle" aria-label="切换主题" title="切换主题">☾</button>
+        </div>
+      </header>
+
+      <!-- Practice -->
+      <section class="view" id="view-practice">
+        <div class="practice-head">
+          <div>
+            <h1 id="dictTitle">加载中…</h1>
+            <p id="dictDesc" class="subtitle"></p>
+          </div>
+          <div class="practice-options">
+            <label class="chip-toggle" title="随机打乱词库顺序">
+              <input type="checkbox" id="optShuffle" /><span>乱序</span>
+            </label>
+            <label class="chip-toggle" title="切换到新单词时自动朗读">
+              <input type="checkbox" id="optAutoSpeak" /><span>自动发音</span>
+            </label>
+            <label class="chip-toggle" title="显示屏幕虚拟键盘并提示下一个按键">
+              <input type="checkbox" id="optKeyboard" /><span>虚拟键盘</span>
+            </label>
+          </div>
+        </div>
+
+        <div class="stats-row">
+          <div class="stat-card">
+            <span class="stat-label">速度 <em>WPM</em></span>
+            <span class="stat-value" id="statWpm">0</span>
+          </div>
+          <div class="stat-card">
+            <span class="stat-label">正确率</span>
+            <span class="stat-value" id="statAccuracy">100<small>%</small></span>
+          </div>
+          <div class="stat-card">
+            <span class="stat-label">用时</span>
+            <span class="stat-value" id="statTime">00:00</span>
+          </div>
+          <div class="stat-card">
+            <span class="stat-label">进度</span>
+            <span class="stat-value" id="statProgress">0<small>/0</small></span>
+          </div>
+        </div>
+        <div class="progress-track"><div class="progress-fill" id="progressFill"></div></div>
+
+        <div class="stage" id="stage" tabindex="0" aria-label="打字练习区域">
+          <div class="phonetic-row" id="phoneticRow"></div>
+          <div class="word" id="wordDisplay" aria-live="polite"></div>
+          <div class="trans" id="transDisplay"></div>
+          <div class="stage-foot">
+            <span class="stage-hint" id="stageHint">开始输入即可计时</span>
+            <span class="wrong-flag" id="wrongFlag" hidden>拼写有误 · 请重新输入正确字母</span>
+          </div>
+        </div>
+
+        <div class="controls">
+          <button class="btn" id="btnRestart" title="从头开始本轮练习">↻ 重新开始</button>
+          <button class="btn" id="btnSkip" title="跳过当前单词">→ 跳过</button>
+          <button class="btn" id="btnSpeak" title="朗读当前单词">♪ 朗读</button>
+          <span class="controls-spacer"></span>
+          <span class="shortcut-hint">按 <kbd>Esc</kbd> 跳过当前词</span>
+        </div>
+
+        <div class="keyboard-wrap" id="keyboardWrap">
+          <div class="keyboard" id="keyboard" aria-hidden="true"></div>
+        </div>
+      </section>
+
+      <!-- Cloze (fill in the blank) -->
+      <section class="view hidden" id="view-cloze">
+        <div class="practice-head">
+          <div>
+            <h1 id="clozeDictTitle">句子填空</h1>
+            <p id="clozeDictDesc" class="subtitle"></p>
+          </div>
+          <div class="practice-options">
+            <label class="chip-toggle" title="随机打乱题目顺序">
+              <input type="checkbox" id="clozeShuffle" /><span>乱序</span>
+            </label>
+            <button class="btn" id="clozeRestart" title="从头开始本轮句子填空">↻ 重新开始</button>
+          </div>
+        </div>
+
+        <div class="stats-row">
+          <div class="stat-card">
+            <span class="stat-label">进度</span>
+            <span class="stat-value" id="clozeProgress">0<small>/0</small></span>
+          </div>
+          <div class="stat-card">
+            <span class="stat-label">已答对</span>
+            <span class="stat-value" id="clozeCorrect">0</span>
+          </div>
+          <div class="stat-card">
+            <span class="stat-label">看答案</span>
+            <span class="stat-value" id="clozeRevealed">0</span>
+          </div>
+          <div class="stat-card">
+            <span class="stat-label">用时</span>
+            <span class="stat-value" id="clozeTime">00:00</span>
+          </div>
+        </div>
+        <div class="progress-track"><div class="progress-fill" id="clozeProgressFill"></div></div>
+
+        <div class="cloze-card" id="clozeCard">
+          <div class="cloze-meta">
+            <span class="cloze-tag" id="clozeTag"></span>
+            <span class="cloze-len" id="clozeLen"></span>
+          </div>
+          <div class="cloze-sentence" id="clozeSentence"></div>
+          <div class="cloze-zh" id="clozeZh"></div>
+
+          <div class="cloze-input-row">
+            <input
+              type="text"
+              id="clozeInput"
+              class="cloze-input"
+              placeholder="输入缺失的单词，输完整后自动判定"
+              autocomplete="off"
+              autocapitalize="off"
+              autocorrect="off"
+              spellcheck="false"
+            />
+            <button class="btn primary" id="clozeSubmit">确认</button>
+          </div>
+
+          <div class="cloze-feedback" id="clozeFeedback" aria-live="polite"></div>
+          <div class="cloze-answer-info hidden" id="clozeAnswerInfo"></div>
+
+          <div class="cloze-actions">
+            <button class="btn" id="clozePlay" title="朗读整句英文，通过听力寻找线索">🔊 播放句子</button>
+            <button class="btn" id="clozeHint" title="逐步显示单词的前缀或后缀字母">💡 提示（前缀 / 后缀）</button>
+            <button class="btn danger-ghost" id="clozeReveal" title="显示原单词并加入错词本">看答案</button>
+            <button class="btn" id="clozeSkip" title="跳过本题（不计入成绩）">跳过 →</button>
+            <span class="controls-spacer"></span>
+            <button class="btn primary hidden" id="clozeNext">下一题 →</button>
+          </div>
+        </div>
+
+        <div class="empty-state hidden" id="clozeEmpty">
+          <div class="empty-icon">📭</div>
+          <strong>该词库暂无可用例句</strong>
+          <span>句子填空需要例句数据，请从左侧切换其他词库试试。</span>
+        </div>
+      </section>
+
+      <!-- Wrong book -->
+      <section class="view hidden" id="view-wrongbook">
+        <div class="page-head">
+          <div>
+            <h1>错词本</h1>
+            <p class="subtitle">拼写错误的单词会自动收录；重复答错会提升优先级，复习时高优先级优先出现，答对降低优先级，归零后移出</p>
+          </div>
+          <div class="page-actions">
+            <button class="btn primary" id="reviewWrongBtn">▶ 复习错词</button>
+            <button class="btn danger-ghost" id="clearWrongBtn">清空</button>
+          </div>
+        </div>
+        <div id="wrongList" class="wrong-list"></div>
+      </section>
+
+      <!-- Stats -->
+      <section class="view hidden" id="view-stats">
+        <div class="page-head">
+          <div>
+            <h1>数据统计</h1>
+            <p class="subtitle">每一次敲击都算数 —— 看看你的学习轨迹</p>
+          </div>
+        </div>
+        <div class="overview-grid" id="overviewGrid"></div>
+        <div class="panel chart-panel">
+          <div class="panel-head">
+            <h2>最近 7 天练习量</h2>
+            <span class="panel-sub" id="weekTotal"></span>
+          </div>
+          <div class="chart" id="weekChart"></div>
+        </div>
+        <div class="panel">
+          <div class="panel-head">
+            <h2>最近练习记录</h2>
+          </div>
+          <div id="sessionList" class="session-list"></div>
+        </div>
+      </section>
+
+      <!-- Settings -->
+      <section class="view hidden" id="view-settings">
+        <div class="page-head">
+          <div>
+            <h1>设置</h1>
+            <p class="subtitle">个性化你的学习体验</p>
+          </div>
+        </div>
+
+        <div class="panel settings-panel">
+          <h2>外观</h2>
+          <div class="setting-row">
+            <div>
+              <div class="setting-name">主题</div>
+              <div class="setting-desc">选择界面配色风格</div>
+            </div>
+            <div class="segmented" id="themeSeg">
+              <button data-value="dark">深色</button>
+              <button data-value="light">浅色</button>
+            </div>
+          </div>
+          <div class="setting-row">
+            <div>
+              <div class="setting-name">虚拟键盘</div>
+              <div class="setting-desc">在练习区下方显示键盘并高亮下一个按键</div>
+            </div>
+            <label class="switch"><input type="checkbox" id="setKeyboard" /><span></span></label>
+          </div>
+        </div>
+
+        <div class="panel settings-panel">
+          <h2>发音</h2>
+          <div class="setting-row">
+            <div>
+              <div class="setting-name">发音口音</div>
+              <div class="setting-desc">用于自动发音与朗读按钮</div>
+            </div>
+            <div class="segmented" id="accentSeg">
+              <button data-value="us">美音 US</button>
+              <button data-value="uk">英音 UK</button>
+            </div>
+          </div>
+          <div class="setting-row">
+            <div>
+              <div class="setting-name">自动发音</div>
+              <div class="setting-desc">切换到新单词时自动朗读</div>
+            </div>
+            <label class="switch"><input type="checkbox" id="setAutoSpeak" /><span></span></label>
+          </div>
+          <div class="setting-row">
+            <div>
+              <div class="setting-name">错误提示音</div>
+              <div class="setting-desc">输入错误时播放提示音</div>
+            </div>
+            <label class="switch"><input type="checkbox" id="setErrorSound" /><span></span></label>
+          </div>
+        </div>
+
+        <div class="panel settings-panel">
+          <h2>数据管理</h2>
+          <div class="setting-row">
+            <div>
+              <div class="setting-name">导出学习数据</div>
+              <div class="setting-desc">将进度、错词本与统计数据导出为 JSON 文件</div>
+            </div>
+            <button class="btn" id="btnExport">导出</button>
+          </div>
+          <div class="setting-row">
+            <div>
+              <div class="setting-name">导入学习数据</div>
+              <div class="setting-desc">从之前导出的 JSON 文件恢复进度</div>
+            </div>
+            <button class="btn" id="btnImport">导入</button>
+            <input type="file" id="importFile" accept="application/json,.json" hidden />
+          </div>
+          <div class="setting-row">
+            <div>
+              <div class="setting-name">重置所有数据</div>
+              <div class="setting-desc">清空进度、错词本与统计数据，此操作不可撤销</div>
+            </div>
+            <button class="btn danger-ghost" id="btnReset">重置</button>
+          </div>
+        </div>
+
+        <p class="about">Qwerty Learn · 使用 Node.js 原生 HTTP 模块构建 · 语料来自开源社区词库</p>
+      </section>
+    </main>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <div class="modal-overlay hidden" id="modal" role="dialog" aria-modal="true">
+    <div class="modal-card" id="modalCard"></div>
+  </div>
+
+  <script src="/js/app.js" type="module"></script>
+</body>
+</html>

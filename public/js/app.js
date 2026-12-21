@@ -1,0 +1,2288 @@
+/* ==========================================================================
+   Qwerty Learn — front-end application
+   ========================================================================== */
+
+const $ = (sel, root = document) => root.querySelector(sel);
+const $$ = (sel, root = document) => [...root.querySelectorAll(sel)];
+
+const LS_KEY = 'qwerty-learn-v1';
+const THEME_KEY = 'qwerty-learn-theme';
+const DAILY_GOAL = 20; // words
+
+const MAX_PRIORITY = 5;
+const PRIORITY_LABELS = ['', '低', '中', '高', '很高', '极高'];
+
+function clampPriority(p) {
+  const n = Math.trunc(Number(p));
+  if (!Number.isFinite(n)) return 1;
+  return Math.min(MAX_PRIORITY, Math.max(1, n));
+}
+
+function priorityLabel(p) {
+  return PRIORITY_LABELS[clampPriority(p)];
+}
+
+function compareWrongEntries(a, b) {
+  return (
+    (b.priority || 1) - (a.priority || 1) ||
+    (b.wrongCount || 0) - (a.wrongCount || 0) ||
+    (b.lastWrongAt || b.addedAt || 0) - (a.lastWrongAt || a.addedAt || 0)
+  );
+}
+
+const els = {
+  sidebar: $('#sidebar'),
+  backdrop: $('#backdrop'),
+  menuBtn: $('#menuBtn'),
+  topbarTitle: $('#topbarTitle'),
+  themeToggle: $('#themeToggle'),
+  syncStatus: $('#syncStatus'),
+  dictList: $('#dictList'),
+  dictSearch: $('#dictSearch'),
+  dictCount: $('#dictCount'),
+  dailyMiniCount: $('#dailyMiniCount'),
+  wrongBadge: $('#wrongBadge'),
+  // practice
+  dictTitle: $('#dictTitle'),
+  dictDesc: $('#dictDesc'),
+  optShuffle: $('#optShuffle'),
+  optAutoSpeak: $('#optAutoSpeak'),
+  optKeyboard: $('#optKeyboard'),
+  statWpm: $('#statWpm'),
+  statAccuracy: $('#statAccuracy'),
+  statTime: $('#statTime'),
+  statProgress: $('#statProgress'),
+  progressFill: $('#progressFill'),
+  stage: $('#stage'),
+  phoneticRow: $('#phoneticRow'),
+  wordDisplay: $('#wordDisplay'),
+  transDisplay: $('#transDisplay'),
+  stageHint: $('#stageHint'),
+  wrongFlag: $('#wrongFlag'),
+  btnRestart: $('#btnRestart'),
+  btnSkip: $('#btnSkip'),
+  btnSpeak: $('#btnSpeak'),
+  keyboardWrap: $('#keyboardWrap'),
+  keyboard: $('#keyboard'),
+  // cloze
+  clozeDictTitle: $('#clozeDictTitle'),
+  clozeDictDesc: $('#clozeDictDesc'),
+  clozeShuffle: $('#clozeShuffle'),
+  clozeRestart: $('#clozeRestart'),
+  clozeProgress: $('#clozeProgress'),
+  clozeCorrect: $('#clozeCorrect'),
+  clozeRevealed: $('#clozeRevealed'),
+  clozeTime: $('#clozeTime'),
+  clozeProgressFill: $('#clozeProgressFill'),
+  clozeCard: $('#clozeCard'),
+  clozeTag: $('#clozeTag'),
+  clozeLen: $('#clozeLen'),
+  clozeSentence: $('#clozeSentence'),
+  clozeZh: $('#clozeZh'),
+  clozeInput: $('#clozeInput'),
+  clozeSubmit: $('#clozeSubmit'),
+  clozeFeedback: $('#clozeFeedback'),
+  clozeAnswerInfo: $('#clozeAnswerInfo'),
+  clozePlay: $('#clozePlay'),
+  clozeHint: $('#clozeHint'),
+  clozeReveal: $('#clozeReveal'),
+  clozeSkip: $('#clozeSkip'),
+  clozeNext: $('#clozeNext'),
+  clozeEmpty: $('#clozeEmpty'),
+  // wrongbook
+  wrongList: $('#wrongList'),
+  reviewWrongBtn: $('#reviewWrongBtn'),
+  clearWrongBtn: $('#clearWrongBtn'),
+  // stats
+  overviewGrid: $('#overviewGrid'),
+  weekChart: $('#weekChart'),
+  weekTotal: $('#weekTotal'),
+  sessionList: $('#sessionList'),
+  // settings
+  themeSeg: $('#themeSeg'),
+  accentSeg: $('#accentSeg'),
+  setKeyboard: $('#setKeyboard'),
+  setAutoSpeak: $('#setAutoSpeak'),
+  setErrorSound: $('#setErrorSound'),
+  btnExport: $('#btnExport'),
+  btnImport: $('#btnImport'),
+  importFile: $('#importFile'),
+  btnReset: $('#btnReset'),
+  // overlays
+  toast: $('#toast'),
+  modal: $('#modal'),
+  modalCard: $('#modalCard'),
+};
+
+/* ------------------------------- utilities -------------------------------- */
+
+function esc(s) {
+  return String(s ?? '').replace(/[&<>"']/g, (c) => ({
+    '&': '&amp;',
+    '<': '&lt;',
+    '>': '&gt;',
+    '"': '&quot;',
+    "'": '&#39;',
+  })[c]);
+}
+
+function getCookie(name) {
+  const m = document.cookie.match(new RegExp('(?:^|; )' + name + '=([^;]*)'));
+  return m ? decodeURIComponent(m[1]) : '';
+}
+
+function randomId() {
+  if (crypto.randomUUID) return crypto.randomUUID().replace(/-/g, '');
+  const bytes = crypto.getRandomValues(new Uint8Array(16));
+  return [...bytes].map((b) => b.toString(16).padStart(2, '0')).join('');
+}
+
+function shuffleArray(arr) {
+  for (let i = arr.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [arr[i], arr[j]] = [arr[j], arr[i]];
+  }
+  return arr;
+}
+
+function todayKey(d = new Date()) {
+  const y = d.getFullYear();
+  const m = String(d.getMonth() + 1).padStart(2, '0');
+  const day = String(d.getDate()).padStart(2, '0');
+  return `${y}-${m}-${day}`;
+}
+
+function formatTime(ms) {
+  const total = Math.max(0, Math.floor(ms / 1000));
+  const m = Math.floor(total / 60);
+  const s = total % 60;
+  if (m >= 60) {
+    const h = Math.floor(m / 60);
+    return `${h}:${String(m % 60).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+  }
+  return `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+}
+
+function formatDuration(ms) {
+  const total = Math.floor(ms / 1000);
+  if (total < 60) return `${total} 秒`;
+  const m = Math.floor(total / 60);
+  if (m < 60) return `${m} 分 ${total % 60} 秒`;
+  const h = Math.floor(m / 60);
+  return `${h} 小时 ${m % 60} 分`;
+}
+
+function formatDateTime(ts) {
+  const d = new Date(ts);
+  const now = new Date();
+  const sameDay = d.toDateString() === now.toDateString();
+  const hm = `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
+  if (sameDay) return `今天 ${hm}`;
+  return `${d.getMonth() + 1}/${d.getDate()} ${hm}`;
+}
+
+function formatPhone(p) {
+  if (!p) return '';
+  return '/' + p.replace(/'/g, 'ˈ').replace(/:/g, 'ː') + '/';
+}
+
+/* --------------------------------- state ---------------------------------- */
+
+function createDefaultState(clientId) {
+  return {
+    version: 1,
+    clientId: clientId || getCookie('ql_client') || randomId(),
+    settings: {
+      theme: 'dark',
+      accent: 'us',
+      autoSpeak: true,
+      showKeyboard: true,
+      errorSound: true,
+      shuffle: false,
+      clozeShuffle: false,
+    },
+    stats: {
+      totalWords: 0,
+      totalTimeMs: 0,
+      totalKeys: 0,
+      totalErrors: 0,
+      bestWpm: 0,
+      sessions: [],
+      daily: {},
+    },
+    wrongBook: [],
+    positions: {},
+    clozePositions: {},
+    currentDictId: 'cet4',
+  };
+}
+
+function normalizeState(input) {
+  const def = createDefaultState();
+  if (!input || typeof input !== 'object') return def;
+  const s = input.settings && typeof input.settings === 'object' ? input.settings : {};
+  const st = input.stats && typeof input.stats === 'object' ? input.stats : {};
+  const num = (v) => (Number.isFinite(Number(v)) && Number(v) > 0 ? Number(v) : 0);
+  return {
+    version: 1,
+    clientId: /^[A-Za-z0-9_-]{8,64}$/.test(input.clientId || '') ? input.clientId : def.clientId,
+    settings: {
+      theme: s.theme === 'light' ? 'light' : 'dark',
+      accent: s.accent === 'uk' ? 'uk' : 'us',
+      autoSpeak: s.autoSpeak !== false,
+      showKeyboard: s.showKeyboard !== false,
+      errorSound: s.errorSound !== false,
+      shuffle: s.shuffle === true,
+      clozeShuffle: s.clozeShuffle === true,
+    },
+    stats: {
+      totalWords: num(st.totalWords),
+      totalTimeMs: num(st.totalTimeMs),
+      totalKeys: num(st.totalKeys),
+      totalErrors: num(st.totalErrors),
+      bestWpm: num(st.bestWpm),
+      sessions: Array.isArray(st.sessions) ? st.sessions.filter((x) => x && typeof x === 'object').slice(0, 50) : [],
+      daily: st.daily && typeof st.daily === 'object' ? st.daily : {},
+    },
+    wrongBook: (() => {
+      if (!Array.isArray(input.wrongBook)) return [];
+      const list = input.wrongBook
+        .filter((w) => w && typeof w.name === 'string')
+        .map((w) => {
+          const wrongCount = Math.max(1, Math.trunc(num(w.wrongCount) || 1));
+          const addedAt = num(w.addedAt) || Date.now();
+          const rawPriority = Math.trunc(Number(w.priority));
+          const priority = Number.isFinite(rawPriority) && rawPriority >= 1
+            ? Math.min(MAX_PRIORITY, rawPriority)
+            : Math.min(MAX_PRIORITY, wrongCount);
+          return {
+            name: w.name,
+            trans: Array.isArray(w.trans) ? w.trans : [],
+            usphone: w.usphone || '',
+            ukphone: w.ukphone || '',
+            dictId: w.dictId || '',
+            dictName: w.dictName || '',
+            wrongCount,
+            reviewCount: Math.max(0, Math.trunc(num(w.reviewCount) || 0)),
+            correctCount: Math.max(0, Math.trunc(num(w.correctCount) || 0)),
+            correctStreak: Math.max(0, Math.trunc(num(w.correctStreak) || 0)),
+            priority,
+            addedAt,
+            lastWrongAt: num(w.lastWrongAt) || addedAt,
+            lastReviewedAt: num(w.lastReviewedAt) || null,
+          };
+        });
+      list.sort(compareWrongEntries);
+      return list;
+    })(),
+    positions: input.positions && typeof input.positions === 'object' ? input.positions : {},
+    clozePositions: input.clozePositions && typeof input.clozePositions === 'object' ? input.clozePositions : {},
+    currentDictId: typeof input.currentDictId === 'string' ? input.currentDictId : 'cet4',
+  };
+}
+
+async function bootstrapState() {
+  try {
+    const raw = localStorage.getItem(LS_KEY);
+    if (raw) return normalizeState(JSON.parse(raw));
+  } catch {
+    /* corrupted local storage — fall through */
+  }
+  const cookieId = getCookie('ql_client');
+  if (cookieId) {
+    try {
+      const res = await fetch(`/api/progress?clientId=${encodeURIComponent(cookieId)}`);
+      if (res.ok) {
+        const { data } = await res.json();
+        if (data) return normalizeState({ ...data, clientId: cookieId });
+      }
+    } catch {
+      /* offline — start fresh */
+    }
+  }
+  return createDefaultState(cookieId);
+}
+
+const state = await bootstrapState();
+
+const savedTheme = (() => {
+  try {
+    return localStorage.getItem(THEME_KEY);
+  } catch {
+    return null;
+  }
+})();
+if (savedTheme === 'light' || savedTheme === 'dark') state.settings.theme = savedTheme;
+
+/* ------------------------------ persistence -------------------------------- */
+
+let syncTimer = null;
+
+function setSyncStatus(kind, text) {
+  els.syncStatus.textContent = text;
+  els.syncStatus.classList.toggle('saving', kind === 'saving');
+  els.syncStatus.classList.toggle('error', kind === 'error');
+}
+
+function saveState({ sync = true } = {}) {
+  try {
+    localStorage.setItem(LS_KEY, JSON.stringify(state));
+  } catch {
+    /* storage full / private mode — ignore */
+  }
+  if (sync) {
+    setSyncStatus('saving', '保存中…');
+    clearTimeout(syncTimer);
+    syncTimer = setTimeout(pushProgress, 800);
+  }
+}
+
+async function pushProgress() {
+  if (!/^[A-Za-z0-9_-]{8,64}$/.test(state.clientId)) return;
+  try {
+    const res = await fetch(`/api/progress?clientId=${encodeURIComponent(state.clientId)}`, {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(state),
+    });
+    if (!res.ok) throw new Error('HTTP ' + res.status);
+    setSyncStatus('ok', '已保存');
+  } catch {
+    setSyncStatus('error', '云端同步失败');
+  }
+}
+
+window.addEventListener('pagehide', () => {
+  try {
+    localStorage.setItem(LS_KEY, JSON.stringify(state));
+  } catch {}
+});
+
+/* ------------------------------ app variables ------------------------------ */
+
+let dicts = [];
+let dictCache = new Map();
+let currentDictId = 'cet4';
+let mode = 'dict'; // 'dict' | 'wrongbook'
+let words = [];
+let order = [];
+let cursor = 0;
+let currentWord = null;
+let typed = 0;
+let errorAt = -1;
+let wordErrored = false;
+let inputLocked = false;
+let session = null;
+let tickTimer = null;
+let currentView = 'practice';
+let toastTimer = null;
+let modalDismissHandler = null;
+let typingDictId = null;
+
+// cloze (fill-in-the-blank) mode
+let clozeCache = new Map();
+let clozeLoadedId = null;
+let clozeQuestions = null;
+let clozeOrder = [];
+let clozeCursor = 0;
+let clozeCurrent = null;
+let clozeSession = null;
+let clozePhase = 'idle'; // idle | active | correct | revealed | transition | finished
+let clozeHintPrefix = 0;
+let clozeHintSuffix = 0;
+let clozeTimer = null;
+let clozeNextTimer = null;
+
+/* ---------------------------------- audio ---------------------------------- */
+
+let voices = [];
+let audioCtx = null;
+
+function loadVoices() {
+  if (!('speechSynthesis' in window)) return;
+  voices = speechSynthesis.getVoices() || [];
+}
+
+function speak(text, accent = state.settings.accent) {
+  if (!text) return;
+  if (!('speechSynthesis' in window)) {
+    toast('当前浏览器不支持语音朗读');
+    return;
+  }
+  try {
+    speechSynthesis.cancel();
+    const u = new SpeechSynthesisUtterance(text);
+    const lang = accent === 'uk' ? 'en-GB' : 'en-US';
+    u.lang = lang;
+    u.rate = 0.9;
+    if (!voices.length) loadVoices();
+    const norm = (v) => (v.lang || '').replace('_', '-');
+    const voice =
+      voices.find((v) => norm(v) === lang) ||
+      voices.find((v) => norm(v).startsWith(accent === 'uk' ? 'en-GB' : 'en-US')) ||
+      voices.find((v) => norm(v).startsWith('en'));
+    if (voice) u.voice = voice;
+    speechSynthesis.speak(u);
+  } catch {
+    /* speech not available */
+  }
+}
+
+function getAudioCtx() {
+  if (!audioCtx) {
+    const Ctx = window.AudioContext || window.webkitAudioContext;
+    if (!Ctx) return null;
+    audioCtx = new Ctx();
+  }
+  if (audioCtx.state === 'suspended') audioCtx.resume().catch(() => {});
+  return audioCtx;
+}
+
+function beep(freq, duration, type = 'sine', volume = 0.03) {
+  const ctx = getAudioCtx();
+  if (!ctx) return;
+  try {
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.type = type;
+    osc.frequency.value = freq;
+    const now = ctx.currentTime;
+    gain.gain.setValueAtTime(volume, now);
+    gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
+    osc.connect(gain).connect(ctx.destination);
+    osc.start(now);
+    osc.stop(now + duration + 0.02);
+  } catch {
+    /* ignore */
+  }
+}
+
+const playErrorSound = () => beep(170, 0.1, 'square', 0.025);
+const playTickSound = () => beep(920, 0.035, 'sine', 0.02);
+
+/* -------------------------------- daily stats ------------------------------ */
+
+function getDaily(date = new Date()) {
+  const key = todayKey(date);
+  if (!state.stats.daily[key]) {
+    state.stats.daily[key] = { words: 0, timeMs: 0, keys: 0, errors: 0 };
+  }
+  return state.stats.daily[key];
+}
+
+function updateDailyMini() {
+  const d = getDaily();
+  els.dailyMiniCount.textContent = `${d.words || 0} 词${d.words >= DAILY_GOAL ? ' ✓' : ` / ${DAILY_GOAL}`}`;
+}
+
+/* --------------------------------- sidebar --------------------------------- */
+
+function openSidebar() {
+  els.sidebar.classList.add('open');
+}
+
+function closeSidebar() {
+  els.sidebar.classList.remove('open');
+}
+
+function renderDictList() {
+  const q = els.dictSearch.value.trim().toLowerCase();
+  const filtered = dicts.filter((d) =>
+    !q || [d.name, d.fullName, d.description, d.category].join(' ').toLowerCase().includes(q)
+  );
+  els.dictCount.textContent = `${dicts.length} 个词库`;
+  let html = '';
+  let lastCat = null;
+  for (const d of filtered) {
+    if (d.category !== lastCat) {
+      html += `<div class="dict-group-label">${esc(d.category)}</div>`;
+      lastCat = d.category;
+    }
+    const active = currentView === 'cloze'
+      ? d.id === clozeLoadedId
+      : (mode === 'dict' && d.id === currentDictId);
+    html += `<button class="dict-item${active ? ' active' : ''}" data-id="${esc(d.id)}" title="${esc(d.description)}">
+      <span class="dict-item-name">${esc(d.name)}</span>
+      <span class="dict-item-count">${d.count}</span>
+    </button>`;
+  }
+  if (!filtered.length) html = '<div class="dict-empty">没有找到匹配的词库</div>';
+  els.dictList.innerHTML = html;
+}
+
+/* --------------------------------- keyboard -------------------------------- */
+
+const keyMap = new Map();
+
+function buildKeyboard() {
+  const rows = [
+    ['q', 'w', 'e', 'r', 't', 'y', 'u', 'i', 'o', 'p'],
+    ['a', 's', 'd', 'f', 'g', 'h', 'j', 'k', 'l'],
+    ['z', 'x', 'c', 'v', 'b', 'n', 'm'],
+  ];
+  const homeKeys = new Set(['f', 'j']);
+  const frag = document.createDocumentFragment();
+  rows.forEach((row, ri) => {
+    const rowEl = document.createElement('div');
+    rowEl.className = 'keyboard-row';
+    if (ri === 1) rowEl.style.paddingLeft = '18px';
+    if (ri === 2) rowEl.style.paddingLeft = '44px';
+    for (const ch of row) {
+      const key = document.createElement('div');
+      key.className = 'key' + (homeKeys.has(ch) ? ' home' : '');
+      key.dataset.key = ch;
+      key.textContent = ch;
+      keyMap.set(ch, key);
+      rowEl.appendChild(key);
+    }
+    frag.appendChild(rowEl);
+  });
+  const bottom = document.createElement('div');
+  bottom.className = 'keyboard-row';
+  const space = document.createElement('div');
+  space.className = 'key wide';
+  space.dataset.key = ' ';
+  space.textContent = 'space';
+  keyMap.set(' ', space);
+  bottom.appendChild(space);
+  frag.appendChild(bottom);
+  els.keyboard.replaceChildren(frag);
+}
+
+function updateKeyboardHighlight() {
+  for (const el of keyMap.values()) el.classList.remove('highlight');
+  if (!currentWord || !session || session.finished) return;
+  const ch = currentWord.name[typed];
+  if (!ch) return;
+  const key = ch === ' ' ? ' ' : ch.toLowerCase();
+  const el = keyMap.get(key);
+  if (el) el.classList.add('highlight');
+}
+
+function pulseKey(ch) {
+  const key = ch === ' ' ? ' ' : ch.toLowerCase();
+  const el = keyMap.get(key);
+  if (!el) return;
+  el.classList.add('pressed');
+  setTimeout(() => el.classList.remove('pressed'), 110);
+}
+
+/* ---------------------------------- words ---------------------------------- */
+
+function newSession(kind) {
+  return {
+    kind,
+    started: false,
+    activeSince: null,
+    elapsedMs: 0,
+    keys: 0,
+    errors: 0,
+    correctChars: 0,
+    wordsDone: 0,
+    wrongWords: [],
+    finished: false,
+  };
+}
+
+function sessionElapsed() {
+  if (!session) return 0;
+  return session.elapsedMs + (session.activeSince ? Date.now() - session.activeSince : 0);
+}
+
+function startTimer() {
+  stopTimer();
+  tickTimer = setInterval(() => {
+    if (currentView === 'practice' && session && session.activeSince) updateStatsDisplays();
+  }, 200);
+}
+
+function stopTimer() {
+  if (tickTimer) {
+    clearInterval(tickTimer);
+    tickTimer = null;
+  }
+}
+
+function pauseTimer() {
+  if (session && session.activeSince) {
+    session.elapsedMs += Date.now() - session.activeSince;
+    session.activeSince = null;
+  }
+}
+
+function resumeTimer() {
+  if (session && session.started && !session.finished && !session.activeSince) {
+    session.activeSince = Date.now();
+    startTimer();
+  }
+}
+
+async function fetchDict(id) {
+  if (dictCache.has(id)) return dictCache.get(id);
+  const res = await fetch(`/api/dicts/${encodeURIComponent(id)}`);
+  if (!res.ok) throw new Error('加载词库失败');
+  const data = await res.json();
+  dictCache.set(id, data);
+  return data;
+}
+
+async function selectDict(id, { silent = false } = {}) {
+  const meta = dicts.find((d) => d.id === id);
+  if (!meta) return;
+  currentDictId = id;
+  state.currentDictId = id;
+  typingDictId = id;
+  mode = 'dict';
+  saveState();
+  renderDictList();
+
+  els.dictTitle.textContent = meta.name;
+  els.dictDesc.textContent = meta.description;
+  els.stageHint.textContent = '正在加载词库…';
+  els.stageHint.classList.remove('hidden');
+
+  try {
+    words = await fetchDict(id);
+  } catch {
+    toast('词库加载失败，请检查服务是否运行');
+    return;
+  }
+  if (currentDictId !== id) return;
+  startDictSession();
+  if (currentView === 'practice') els.stage.focus({ preventScroll: true });
+  if (!silent) toast(`已切换到 ${meta.name} · ${meta.count} 词`);
+  closeSidebar();
+}
+
+function startDictSession() {
+  if (!words.length) return;
+  stopTimer();
+  order = words.map((_, i) => i);
+  if (state.settings.shuffle) shuffleArray(order);
+  let pos = Number.isInteger(state.positions[currentDictId]) ? state.positions[currentDictId] : 0;
+  if (pos < 0 || pos >= order.length) pos = 0;
+  cursor = pos;
+  mode = 'dict';
+  session = newSession('dict');
+  inputLocked = false;
+  beginWord();
+  updateAllStats();
+}
+
+function startWrongBookReview(names = null) {
+  let entries = state.wrongBook.slice().sort(compareWrongEntries);
+  if (names && names.length) {
+    const set = new Set(names.map((n) => n.toLowerCase()));
+    const subset = entries.filter((e) => set.has(e.name.toLowerCase()));
+    if (subset.length) entries = subset;
+  }
+  if (!entries.length) {
+    toast('错词本还是空的，先去练习吧');
+    return;
+  }
+  stopTimer();
+  mode = 'wrongbook';
+  typingDictId = null;
+  words = entries.map((w) => ({
+    name: w.name,
+    trans: w.trans || [],
+    usphone: w.usphone || '',
+    ukphone: w.ukphone || '',
+    dictId: w.dictId || '',
+    dictName: w.dictName || '',
+  }));
+  order = words.map((_, i) => i);
+  cursor = 0;
+  session = newSession('wrongbook');
+  inputLocked = false;
+  els.dictTitle.textContent = '错词复习';
+  els.dictDesc.textContent = `共 ${words.length} 个错词 · 按优先级从高到低复习 · 答对降低优先级，归零后移出`;
+  renderDictList();
+  showView('practice');
+  beginWord();
+  updateAllStats();
+}
+
+function beginWord() {
+  if (!order.length) return;
+  currentWord = words[order[cursor]];
+  typed = 0;
+  errorAt = -1;
+  wordErrored = false;
+  els.wrongFlag.hidden = true;
+  els.stageHint.textContent = '开始输入即可计时';
+  els.stageHint.classList.toggle('hidden', !!(session && session.started));
+  renderWord();
+  renderPhonetic();
+  renderTrans();
+  updateKeyboardHighlight();
+  updateStatsDisplays();
+  if (state.settings.autoSpeak) speak(currentWord.name);
+}
+
+function renderWord() {
+  if (!currentWord) return;
+  const word = currentWord.name;
+  const frag = document.createDocumentFragment();
+  for (let i = 0; i < word.length; i++) {
+    const ch = word[i];
+    const span = document.createElement('span');
+    span.className = 'char';
+    if (ch === ' ') span.classList.add('space');
+    if (i < typed) {
+      span.classList.add('done');
+    } else if (i === typed) {
+      span.classList.add(errorAt === typed ? 'error' : 'active');
+    } else {
+      span.classList.add('pending');
+    }
+    span.textContent = ch === ' ' ? '\u00a0' : ch;
+    frag.appendChild(span);
+  }
+  els.wordDisplay.replaceChildren(frag);
+}
+
+function renderPhonetic() {
+  const w = currentWord;
+  const phones = [];
+  if (w.usphone) phones.push({ accent: 'us', tag: '美', text: formatPhone(w.usphone) });
+  if (w.ukphone && w.ukphone !== w.usphone) phones.push({ accent: 'uk', tag: '英', text: formatPhone(w.ukphone) });
+  else if (w.ukphone) phones.push({ accent: 'uk', tag: '英', text: formatPhone(w.ukphone) });
+  // show preferred accent first
+  phones.sort((a, b) => (a.accent === state.settings.accent ? -1 : 0) - (b.accent === state.settings.accent ? -1 : 0));
+  if (!phones.length) {
+    els.phoneticRow.replaceChildren();
+    return;
+  }
+  els.phoneticRow.innerHTML = phones
+    .map(
+      (p) =>
+        `<button class="phonetic-btn" data-accent="${p.accent}" title="点击朗读${p.tag}音">` +
+        `<span class="tag">${p.tag}</span>${esc(p.text)}</button>`
+    )
+    .join('');
+}
+
+function renderTrans() {
+  const frag = document.createDocumentFragment();
+  for (const line of currentWord.trans || []) {
+    const div = document.createElement('div');
+    div.textContent = line;
+    frag.appendChild(div);
+  }
+  els.transDisplay.replaceChildren(frag);
+}
+
+/* ------------------------------ typing handling ---------------------------- */
+
+function handleChar(key) {
+  if (!currentWord || !session || session.finished || inputLocked) return;
+
+  if (!session.started) {
+    session.started = true;
+    session.activeSince = Date.now();
+    startTimer();
+    els.stageHint.classList.add('hidden');
+  }
+
+  const expected = currentWord.name[typed];
+  const daily = getDaily();
+  session.keys++;
+  daily.keys = (daily.keys || 0) + 1;
+
+  if (key.toLowerCase() === expected.toLowerCase()) {
+    session.correctChars++;
+    typed++;
+    errorAt = -1;
+    pulseKey(key);
+    if (typed >= currentWord.name.length) {
+      completeWord();
+      return;
+    }
+    renderWord();
+    updateKeyboardHighlight();
+  } else {
+    session.errors++;
+    daily.errors = (daily.errors || 0) + 1;
+    errorAt = typed;
+    wordErrored = true;
+    if (state.settings.errorSound) playErrorSound();
+    pulseKey(key);
+    renderWord();
+    els.wrongFlag.hidden = false;
+  }
+  updateStatsDisplays();
+  saveState();
+}
+
+function completeWord() {
+  session.wordsDone++;
+  const daily = getDaily();
+  daily.words = (daily.words || 0) + 1;
+
+  const w = currentWord;
+  const dictForWord = mode === 'dict' ? currentDictId : w.dictId || '';
+  const reviewed = mode === 'wrongbook';
+  if (wordErrored) {
+    session.wrongWords.push(w.name);
+    addToWrongBook(w, dictForWord, { reviewed });
+  } else {
+    handleCorrectWord(w.name, { reviewed });
+  }
+
+  if (mode === 'dict') state.positions[currentDictId] = cursor + 1;
+
+  if (state.settings.errorSound) playTickSound();
+  inputLocked = true;
+  els.wrongFlag.hidden = true;
+  updateWrongBadge();
+  updateDailyMini();
+  updateStatsDisplays();
+  saveState();
+
+  cursor++;
+  setTimeout(() => {
+    inputLocked = false;
+    if (!session || session.finished) return;
+    if (cursor >= order.length) {
+      finishSession();
+    } else {
+      beginWord();
+    }
+  }, 90);
+}
+
+function skipWord() {
+  if (!currentWord || !session || session.finished || inputLocked) return;
+  inputLocked = true;
+  cursor++;
+  if (mode === 'dict') state.positions[currentDictId] = cursor;
+  saveState();
+  setTimeout(() => {
+    inputLocked = false;
+    if (!session || session.finished) return;
+    if (cursor >= order.length) {
+      if (session.wordsDone === 0) {
+        restartCurrent();
+      } else {
+        finishSession();
+      }
+    } else {
+      beginWord();
+    }
+  }, 80);
+}
+
+function finishSession() {
+  if (!session || session.finished) return;
+  pauseTimer();
+  session.finished = true;
+  stopTimer();
+  const elapsedMs = session.elapsedMs;
+  const minutes = elapsedMs / 60000;
+  const wpm = minutes > 0 ? Math.round(session.correctChars / 5 / minutes) : 0;
+  const accuracy = session.keys ? Math.round(((session.keys - session.errors) / session.keys) * 100) : 100;
+  const dictName = mode === 'dict' ? dicts.find((d) => d.id === currentDictId)?.name || currentDictId : '错词复习';
+
+  const st = state.stats;
+  if (session.wordsDone > 0) {
+    st.totalWords += session.wordsDone;
+    st.totalTimeMs += elapsedMs;
+    st.totalKeys += session.keys;
+    st.totalErrors += session.errors;
+    if (wpm > st.bestWpm) st.bestWpm = wpm;
+    st.sessions.unshift({
+      ts: Date.now(),
+      dictId: mode === 'dict' ? currentDictId : 'wrongbook',
+      dictName,
+      words: session.wordsDone,
+      wrong: session.wrongWords.length,
+      wpm,
+      accuracy,
+      durationMs: elapsedMs,
+    });
+    st.sessions = st.sessions.slice(0, 50);
+  }
+  const daily = getDaily();
+  daily.timeMs = (daily.timeMs || 0) + elapsedMs;
+
+  saveState();
+  updateDailyMini();
+  updateWrongBadge();
+  updateKeyboardHighlight();
+  updateStatsDisplays();
+
+  if (session.wordsDone === 0) {
+    restartCurrent();
+    return;
+  }
+
+  showSummary({
+    kind: mode,
+    dictName,
+    wpm,
+    accuracy,
+    durationMs: elapsedMs,
+    words: session.wordsDone,
+    wrong: session.wrongWords.length,
+    wrongWords: session.wrongWords.slice(),
+  });
+}
+
+function restartCurrent() {
+  closeModal();
+  if (mode === 'wrongbook') {
+    if (state.wrongBook.length) {
+      startWrongBookReview();
+    } else {
+      mode = 'dict';
+      selectDict(currentDictId, { silent: true });
+      showView('wrongbook');
+    }
+  } else {
+    state.positions[currentDictId] = 0;
+    saveState();
+    startDictSession();
+  }
+}
+
+/* --------------------------------- stats UI -------------------------------- */
+
+function updateStatsDisplays() {
+  const elapsedMs = sessionElapsed();
+  const keys = session?.keys || 0;
+  const errors = session?.errors || 0;
+  const correctChars = session?.correctChars || 0;
+
+  const wpm = elapsedMs > 300 ? Math.round(correctChars / 5 / (elapsedMs / 60000)) : 0;
+  const accuracy = keys ? Math.round(((keys - errors) / keys) * 100) : 100;
+  const len = order.length || 1;
+  let pos;
+  if (session?.finished) pos = len;
+  else pos = Math.min(cursor + 1, len);
+
+  els.statWpm.textContent = String(wpm);
+  els.statAccuracy.innerHTML = `${accuracy}<small>%</small>`;
+  els.statTime.textContent = formatTime(elapsedMs);
+  els.statProgress.innerHTML = `${pos}<small>/${len}</small>`;
+  els.progressFill.style.width = `${session?.finished ? 100 : Math.min(100, (cursor / len) * 100)}%`;
+}
+
+function updateAllStats() {
+  updateStatsDisplays();
+}
+
+/* -------------------------------- wrong book ------------------------------- */
+
+function sortWrongBook() {
+  state.wrongBook.sort(compareWrongEntries);
+}
+
+/**
+ * Record a wrong answer.
+ * - New word: enters the wrong book at priority Lv.1.
+ * - Existing word: wrongCount +1, reviewCount +1 when answered in review mode,
+ *   and priority is escalated by 1 level (max Lv.5).
+ */
+function addToWrongBook(word, dictId, { reviewed = false } = {}) {
+  const meta = dicts.find((d) => d.id === dictId);
+  const key = word.name.toLowerCase();
+  const now = Date.now();
+  const existing = state.wrongBook.find((w) => w.name.toLowerCase() === key);
+  if (existing) {
+    existing.wrongCount = (existing.wrongCount || 1) + 1;
+    existing.priority = Math.min(MAX_PRIORITY, (existing.priority || 1) + 1);
+    existing.correctStreak = 0;
+    existing.lastWrongAt = now;
+    if (reviewed) {
+      existing.reviewCount = (existing.reviewCount || 0) + 1;
+      existing.lastReviewedAt = now;
+    }
+    if (word.trans && word.trans.length) existing.trans = word.trans;
+    if (word.usphone) existing.usphone = word.usphone;
+    if (word.ukphone) existing.ukphone = word.ukphone;
+    if (dictId) {
+      existing.dictId = dictId;
+      if (meta) existing.dictName = meta.name;
+    }
+    sortWrongBook();
+    return existing;
+  }
+  const entry = {
+    name: word.name,
+    trans: word.trans || [],
+    usphone: word.usphone || '',
+    ukphone: word.ukphone || '',
+    dictId: dictId || '',
+    dictName: meta?.name || (mode === 'wrongbook' ? '错词复习' : ''),
+    wrongCount: 1,
+    reviewCount: reviewed ? 1 : 0,
+    correctCount: 0,
+    correctStreak: 0,
+    priority: 1,
+    addedAt: now,
+    lastWrongAt: now,
+    lastReviewedAt: reviewed ? now : null,
+  };
+  state.wrongBook.push(entry);
+  sortWrongBook();
+  return entry;
+}
+
+/**
+ * Record a correct answer for a word in the wrong book.
+ * - Priority drops by 1 level; once it falls to 0 the word is removed (mastered).
+ * - reviewCount increments only when answered in wrong-book review mode.
+ */
+function handleCorrectWord(name, { reviewed = false } = {}) {
+  const key = name.toLowerCase();
+  const idx = state.wrongBook.findIndex((w) => w.name.toLowerCase() === key);
+  if (idx === -1) return { found: false, removed: false };
+  const entry = state.wrongBook[idx];
+  const now = Date.now();
+  entry.correctCount = (entry.correctCount || 0) + 1;
+  entry.correctStreak = (entry.correctStreak || 0) + 1;
+  if (reviewed) {
+    entry.reviewCount = (entry.reviewCount || 0) + 1;
+    entry.lastReviewedAt = now;
+  }
+  entry.priority = (entry.priority || 1) - 1;
+  if (entry.priority <= 0) {
+    state.wrongBook.splice(idx, 1);
+    return { found: true, removed: true };
+  }
+  sortWrongBook();
+  return { found: true, removed: false };
+}
+
+function removeFromWrongBook(name) {
+  const idx = state.wrongBook.findIndex((w) => w.name.toLowerCase() === name.toLowerCase());
+  if (idx !== -1) {
+    state.wrongBook.splice(idx, 1);
+    return true;
+  }
+  return false;
+}
+
+function updateWrongBadge() {
+  const n = state.wrongBook.length;
+  els.wrongBadge.textContent = String(n);
+  els.wrongBadge.hidden = n === 0;
+}
+
+function renderWrongBook() {
+  if (!state.wrongBook.length) {
+    els.wrongList.innerHTML = `<div class="empty-state">
+      <div class="empty-icon">🎉</div>
+      <strong>错词本空空如也</strong>
+      <span>拼写错误或在句子填空中查看答案的单词会自动收录到这里；重复答错会提升优先级，复习答对会降低优先级，归零后移出。</span>
+    </div>`;
+    els.reviewWrongBtn.disabled = true;
+    els.clearWrongBtn.disabled = true;
+    return;
+  }
+  els.reviewWrongBtn.disabled = false;
+  els.clearWrongBtn.disabled = false;
+  const accent = state.settings.accent;
+  els.wrongList.innerHTML = state.wrongBook
+    .slice()
+    .sort(compareWrongEntries)
+    .map((w) => {
+      const phone = accent === 'uk' ? w.ukphone || w.usphone : w.usphone || w.ukphone;
+      const p = clampPriority(w.priority);
+      return `<article class="wrong-card">
+        <div class="wrong-card-head">
+          <div class="wrong-head-left">
+            <span class="wrong-word">${esc(w.name)}</span>
+            <span class="prio prio-${p}" title="错题优先级：重复答错提升，答对降低，归零后移出错词本">Lv.${p} · ${priorityLabel(p)}</span>
+          </div>
+          <div class="wrong-actions">
+            <button class="mini-btn" data-action="speak" data-name="${esc(w.name)}" title="朗读">♪</button>
+            <button class="mini-btn danger" data-action="remove" data-name="${esc(w.name)}" title="移出错词本">✕</button>
+          </div>
+        </div>
+        ${phone ? `<div class="wrong-phonetic">${esc(formatPhone(phone))}</div>` : ''}
+        <div class="wrong-trans">${(w.trans || []).map((t) => `<span>${esc(t)}</span>`).join('')}</div>
+        <div class="wrong-meta">
+          <span class="wrong-stats">
+            <span class="wrong-count">答错 ${w.wrongCount} 次</span>
+            <span class="wrong-reviews">复习 ${w.reviewCount || 0} 次</span>
+          </span>
+          <span>${esc(w.dictName || '自定义')}</span>
+        </div>
+      </article>`;
+    })
+    .join('');
+}
+
+/* ---------------------------------- cloze ---------------------------------- */
+
+function dictName(id) {
+  return dicts.find((d) => d.id === id)?.name || id;
+}
+
+function newClozeSession() {
+  return {
+    started: false,
+    activeSince: null,
+    elapsedMs: 0,
+    done: 0,
+    correct: 0,
+    revealed: 0,
+    wrongSubmits: 0,
+    hintsUsed: 0,
+    revealedNames: [],
+    finished: false,
+  };
+}
+
+async function fetchCloze(id) {
+  if (clozeCache.has(id)) return clozeCache.get(id);
+  const res = await fetch(`/api/sentences/${encodeURIComponent(id)}`);
+  if (!res.ok) throw new Error('加载例句失败');
+  const data = await res.json();
+  clozeCache.set(id, data);
+  return data;
+}
+
+function clozeElapsed() {
+  if (!clozeSession) return 0;
+  return clozeSession.elapsedMs + (clozeSession.activeSince ? Date.now() - clozeSession.activeSince : 0);
+}
+
+function startClozeTimer() {
+  stopClozeTimer();
+  clozeTimer = setInterval(() => {
+    if (currentView === 'cloze') updateClozeStats();
+  }, 250);
+}
+
+function stopClozeTimer() {
+  if (clozeTimer) {
+    clearInterval(clozeTimer);
+    clozeTimer = null;
+  }
+}
+
+function pauseClozeTimer() {
+  if (clozeSession && clozeSession.activeSince) {
+    clozeSession.elapsedMs += Date.now() - clozeSession.activeSince;
+    clozeSession.activeSince = null;
+  }
+  stopClozeTimer();
+}
+
+function resumeClozeTimer() {
+  if (clozeSession && clozeSession.started && !clozeSession.finished && !clozeSession.activeSince) {
+    clozeSession.activeSince = Date.now();
+    startClozeTimer();
+  }
+}
+
+function ensureClozeStarted() {
+  if (!clozeSession || clozeSession.finished) return;
+  if (!clozeSession.started) {
+    clozeSession.started = true;
+    clozeSession.activeSince = Date.now();
+    startClozeTimer();
+  }
+}
+
+function openClozeView() {
+  if (!dicts.length) return;
+  if (clozeLoadedId !== currentDictId || !clozeQuestions) {
+    selectClozeDict(currentDictId);
+    return;
+  }
+  els.clozeDictTitle.textContent = `${dictName(currentDictId)} · 句子填空`;
+  if (!clozeQuestions.length) {
+    updateClozeStats();
+    return;
+  }
+  if (!clozeSession || clozeSession.finished || clozePhase === 'idle' || clozePhase === 'finished') {
+    startClozeSession();
+  } else {
+    if (clozePhase === 'active') {
+      resumeClozeTimer();
+      focusClozeInput();
+    }
+    updateClozeStats();
+  }
+}
+
+async function selectClozeDict(id) {
+  const meta = dicts.find((d) => d.id === id);
+  if (!meta) return;
+  currentDictId = id;
+  state.currentDictId = id;
+  clozeLoadedId = null;
+  clozeQuestions = null;
+  clozeOrder = [];
+  clozeCurrent = null;
+  clozePhase = 'idle';
+  clearTimeout(clozeNextTimer);
+  clozeNextTimer = null;
+  pauseClozeTimer();
+  els.clozeDictTitle.textContent = `${meta.name} · 句子填空`;
+  els.clozeDictDesc.textContent = '正在加载例句…';
+  els.clozeEmpty.classList.add('hidden');
+  els.clozeCard.classList.remove('hidden');
+  renderDictList();
+  saveState();
+
+  let data;
+  try {
+    data = await fetchCloze(id);
+  } catch {
+    els.clozeDictDesc.textContent = '例句加载失败，请检查服务后重试';
+    toast('例句加载失败，请检查服务是否运行');
+    return;
+  }
+  if (currentView !== 'cloze' || currentDictId !== id) return;
+
+  clozeLoadedId = id;
+  clozeQuestions = data;
+  els.clozeDictDesc.textContent = data.length
+    ? `共 ${data.length} 道题 · 根据句意补全缺失的单词（词库共 ${meta.count} 词）`
+    : '';
+  renderDictList();
+
+  if (!data.length) {
+    els.clozeCard.classList.add('hidden');
+    els.clozeEmpty.classList.remove('hidden');
+    clozeSession = newClozeSession();
+    clozeOrder = [];
+    updateClozeStats();
+    return;
+  }
+  startClozeSession();
+  closeSidebar();
+}
+
+function startClozeSession() {
+  clearTimeout(clozeNextTimer);
+  clozeNextTimer = null;
+  stopClozeTimer();
+  if (!clozeQuestions || !clozeQuestions.length) return;
+  clozeOrder = clozeQuestions.map((_, i) => i);
+  if (state.settings.clozeShuffle) shuffleArray(clozeOrder);
+  let pos = Number.isInteger(state.clozePositions[clozeLoadedId]) ? state.clozePositions[clozeLoadedId] : 0;
+  if (pos < 0 || pos >= clozeOrder.length) pos = 0;
+  clozeCursor = pos;
+  clozeSession = newClozeSession();
+  renderClozeQuestion();
+  updateClozeStats();
+}
+
+function renderClozeQuestion() {
+  if (!clozeOrder.length) return;
+  clearClozeNextTimer();
+  clozeCurrent = clozeQuestions[clozeOrder[clozeCursor]];
+  clozePhase = 'active';
+  clozeHintPrefix = 0;
+  clozeHintSuffix = 0;
+  const q = clozeCurrent;
+  const ans = q.answer;
+
+  els.clozeTag.textContent = `${dictName(clozeLoadedId)} · 第 ${clozeCursor + 1} 题 / ${clozeOrder.length}`;
+  const hasOther = ans.replace(/[A-Za-z]/g, '').length > 0;
+  els.clozeLen.textContent = hasOther ? `共 ${ans.length} 个字符` : `共 ${ans.length} 个字母`;
+  els.clozeZh.textContent = q.zh;
+
+  els.clozeFeedback.className = 'cloze-feedback';
+  els.clozeFeedback.replaceChildren();
+  els.clozeAnswerInfo.classList.add('hidden');
+  els.clozeAnswerInfo.replaceChildren();
+
+  els.clozeInput.value = '';
+  els.clozeInput.maxLength = ans.length;
+  els.clozeInput.disabled = false;
+  els.clozeInput.className = 'cloze-input';
+  els.clozeInput.placeholder = '输入缺失的单词，输完整后自动判定';
+  els.clozeSubmit.disabled = false;
+  els.clozeHint.disabled = false;
+  els.clozeReveal.disabled = false;
+  els.clozeSkip.disabled = false;
+  els.clozePlay.disabled = false;
+  els.clozeNext.classList.add('hidden');
+
+  renderClozeSentence();
+  if (currentView === 'cloze' && clozeSession && clozeSession.started && !clozeSession.finished) {
+    resumeClozeTimer();
+  }
+  if (currentView === 'cloze') focusClozeInput();
+}
+
+function clearClozeNextTimer() {
+  clearTimeout(clozeNextTimer);
+  clozeNextTimer = null;
+}
+
+function renderClozeSentence() {
+  const q = clozeCurrent;
+  const frag = document.createDocumentFragment();
+  const before = document.createElement('span');
+  before.className = 'cloze-text';
+  before.textContent = q.before;
+  const blank = document.createElement('span');
+  blank.className = 'cloze-blank';
+  blank.id = 'clozeBlank';
+  const after = document.createElement('span');
+  after.className = 'cloze-text';
+  after.textContent = q.after;
+  frag.append(before, blank, after);
+  els.clozeSentence.replaceChildren(frag);
+  renderClozeBlank();
+}
+
+function renderClozeBlank() {
+  const blank = document.getElementById('clozeBlank');
+  if (!blank || !clozeCurrent) return;
+  const ans = clozeCurrent.answer;
+  const n = ans.length;
+  blank.className = 'cloze-blank';
+  if (clozePhase === 'correct') blank.classList.add('correct');
+  else if (clozePhase === 'revealed') blank.classList.add('wrong-reveal');
+  const frag = document.createDocumentFragment();
+  for (let i = 0; i < n; i++) {
+    const ch = ans[i];
+    const slot = document.createElement('span');
+    slot.className = 'slot';
+    const isLetter = /[A-Za-z]/.test(ch);
+    if (!isLetter) {
+      slot.classList.add('fixed');
+      slot.textContent = ch;
+    } else if (clozePhase === 'correct' || clozePhase === 'revealed') {
+      slot.textContent = ch;
+    } else if (i < clozeHintPrefix || i >= n - clozeHintSuffix) {
+      slot.classList.add('revealed');
+      slot.textContent = ch;
+    } else {
+      slot.classList.add('empty');
+      slot.textContent = '·';
+    }
+    frag.appendChild(slot);
+  }
+  blank.replaceChildren(frag);
+}
+
+function setClozeFeedback(kind, text) {
+  els.clozeFeedback.className = 'cloze-feedback';
+  const span = document.createElement('span');
+  span.className = 'fb-' + kind;
+  span.textContent = text;
+  els.clozeFeedback.replaceChildren(span);
+}
+
+function focusClozeInput() {
+  if (currentView !== 'cloze' || !els.clozeInput || els.clozeInput.disabled) return;
+  requestAnimationFrame(() => {
+    if (currentView !== 'cloze' || els.clozeInput.disabled) return;
+    try {
+      els.clozeInput.focus({ preventScroll: true });
+    } catch {
+      els.clozeInput.focus();
+    }
+  });
+}
+
+function updateClozeStats() {
+  const len = clozeOrder ? clozeOrder.length : 0;
+  const pos = len ? Math.min(clozeCursor + 1, len) : 0;
+  els.clozeProgress.innerHTML = `${pos}<small>/${len}</small>`;
+  els.clozeCorrect.textContent = String(clozeSession?.correct || 0);
+  els.clozeRevealed.textContent = String(clozeSession?.revealed || 0);
+  els.clozeTime.textContent = formatTime(clozeElapsed());
+  els.clozeProgressFill.style.width = len ? `${Math.min(100, (clozeCursor / len) * 100)}%` : '0%';
+}
+
+function clozePlaySentence() {
+  if (!clozeCurrent) return;
+  ensureClozeStarted();
+  speak(clozeCurrent.en);
+  focusClozeInput();
+}
+
+function clozeGiveHint() {
+  if (!clozeCurrent || clozePhase !== 'active') return;
+  ensureClozeStarted();
+  const n = clozeCurrent.answer.length;
+  if (clozeHintPrefix + clozeHintSuffix >= n - 1) {
+    toast('前缀和后缀提示已用完，点击「看答案」查看完整单词');
+    focusClozeInput();
+    return;
+  }
+  if (clozeHintPrefix <= clozeHintSuffix) clozeHintPrefix++;
+  else clozeHintSuffix++;
+  clozeSession.hintsUsed++;
+  renderClozeBlank();
+  const parts = [];
+  if (clozeHintPrefix) parts.push(`前缀 ${clozeHintPrefix} 个字母`);
+  if (clozeHintSuffix) parts.push(`后缀 ${clozeHintSuffix} 个字母`);
+  setClozeFeedback('info', `提示：已显示${parts.join('、')}，请补全剩余字母`);
+  focusClozeInput();
+}
+
+function submitCloze() {
+  if (!clozeCurrent || clozePhase !== 'active') return;
+  const ans = clozeCurrent.answer;
+  const val = els.clozeInput.value.trim();
+  if (!val) {
+    focusClozeInput();
+    return;
+  }
+  ensureClozeStarted();
+  if (val.length < ans.length) {
+    setClozeFeedback('info', `还差 ${ans.length - val.length} 个字母，输完整后会自动判定`);
+    focusClozeInput();
+    return;
+  }
+  if (val.toLowerCase() === ans.toLowerCase()) {
+    resolveClozeCorrect();
+    return;
+  }
+  clozeSession.wrongSubmits++;
+  els.clozeInput.classList.remove('correct');
+  els.clozeInput.classList.add('error');
+  els.clozeInput.style.animation = 'none';
+  void els.clozeInput.offsetWidth;
+  els.clozeInput.style.animation = '';
+  setClozeFeedback('err', '✗ 拼写不正确，再试一次（可以点击「播放句子」听一听）');
+  els.clozeInput.focus();
+  els.clozeInput.select();
+}
+
+function renderClozeAnswerInfo() {
+  const q = clozeCurrent;
+  const phones = [];
+  if (q.usphone) phones.push({ accent: 'us', tag: '美', text: formatPhone(q.usphone) });
+  if (q.ukphone) phones.push({ accent: 'uk', tag: '英', text: formatPhone(q.ukphone) });
+  phones.sort((a, b) => (a.accent === state.settings.accent ? -1 : 0) - (b.accent === state.settings.accent ? -1 : 0));
+  const differs = q.answer.toLowerCase() !== q.word.toLowerCase();
+  els.clozeAnswerInfo.innerHTML = `
+    <div class="cloze-answer-word">
+      <span>${esc(q.answer)}</span>
+      ${differs ? `<span class="base-form">原形：${esc(q.word)}</span>` : ''}
+    </div>
+    ${phones.length ? `<div class="cloze-answer-phon">${phones.map((p) => `<button class="phonetic-btn" data-accent="${p.accent}" title="点击朗读${p.tag}音"><span class="tag">${p.tag}</span>${esc(p.text)}</button>`).join('')}</div>` : ''}
+    <div class="cloze-answer-trans">${(q.trans || []).map((t) => `<span>${esc(t)}</span>`).join('')}</div>
+  `;
+  els.clozeAnswerInfo.classList.remove('hidden');
+}
+
+function advanceClozeSave() {
+  state.clozePositions[clozeLoadedId] = clozeCursor + 1;
+}
+
+function lockClozeActiveControls() {
+  els.clozeSubmit.disabled = true;
+  els.clozeHint.disabled = true;
+  els.clozeReveal.disabled = true;
+  els.clozeSkip.disabled = true;
+}
+
+function resolveClozeCorrect() {
+  const q = clozeCurrent;
+  clearClozeNextTimer();
+  clozePhase = 'correct';
+  clozeSession.correct++;
+  clozeSession.done++;
+  const daily = getDaily();
+  daily.words = (daily.words || 0) + 1;
+  handleCorrectWord(q.word, { reviewed: false });
+  updateWrongBadge();
+  updateDailyMini();
+  advanceClozeSave();
+  renderClozeBlank();
+  els.clozeInput.disabled = true;
+  els.clozeInput.classList.remove('error');
+  els.clozeInput.classList.add('correct');
+  els.clozeInput.value = q.answer;
+  lockClozeActiveControls();
+  setClozeFeedback('ok', '✓ 回答正确！即将进入下一题…');
+  renderClozeAnswerInfo();
+  updateClozeStats();
+  saveState();
+  if (state.settings.autoSpeak) speak(q.en);
+  clozeNextTimer = setTimeout(() => {
+    if (clozePhase === 'correct') clozeNext();
+  }, 900);
+}
+
+function revealClozeAnswer() {
+  if (!clozeCurrent || clozePhase !== 'active') return;
+  ensureClozeStarted();
+  clearClozeNextTimer();
+  const q = clozeCurrent;
+  clozePhase = 'revealed';
+  clozeSession.revealed++;
+  clozeSession.done++;
+  clozeSession.revealedNames.push(q.word);
+  const daily = getDaily();
+  daily.words = (daily.words || 0) + 1;
+  addToWrongBook({ name: q.word, trans: q.trans, usphone: q.usphone, ukphone: q.ukphone }, clozeLoadedId, { reviewed: false });
+  updateWrongBadge();
+  updateDailyMini();
+  advanceClozeSave();
+  renderClozeBlank();
+  els.clozeInput.disabled = true;
+  els.clozeInput.classList.remove('error');
+  els.clozeInput.classList.add('revealed-answer');
+  els.clozeInput.value = q.answer;
+  lockClozeActiveControls();
+  els.clozeNext.classList.remove('hidden');
+  setClozeFeedback(
+    'warn',
+    `已显示原单词：${q.answer}${q.answer.toLowerCase() !== q.word.toLowerCase() ? `（原形 ${q.word}）` : ''} · 已加入错词本`
+  );
+  renderClozeAnswerInfo();
+  updateClozeStats();
+  saveState();
+  speak(q.en);
+  els.clozeNext.focus();
+}
+
+function clozeNext() {
+  if (clozePhase !== 'correct' && clozePhase !== 'revealed') return;
+  clearClozeNextTimer();
+  if (!clozeSession || clozeSession.finished) return;
+  clozePhase = 'transition';
+  clozeCursor++;
+  if (clozeCursor >= clozeOrder.length) {
+    finishClozeSession();
+    return;
+  }
+  renderClozeQuestion();
+  updateClozeStats();
+}
+
+function clozeSkip() {
+  if (!clozeCurrent || clozePhase !== 'active') return;
+  clearClozeNextTimer();
+  clozePhase = 'transition';
+  clozeCursor++;
+  state.clozePositions[clozeLoadedId] = clozeCursor;
+  saveState();
+  if (clozeCursor >= clozeOrder.length) {
+    if (clozeSession && clozeSession.done > 0) {
+      finishClozeSession();
+      return;
+    }
+    clozeCursor = 0;
+    clozeSession = newClozeSession();
+    state.clozePositions[clozeLoadedId] = 0;
+    saveState();
+  }
+  renderClozeQuestion();
+  updateClozeStats();
+}
+
+function restartCloze() {
+  closeModal();
+  clearClozeNextTimer();
+  stopClozeTimer();
+  if (!clozeQuestions || !clozeQuestions.length) return;
+  state.clozePositions[clozeLoadedId] = 0;
+  saveState();
+  startClozeSession();
+  if (currentView !== 'cloze') showView('cloze');
+  else {
+    updateClozeStats();
+    focusClozeInput();
+  }
+}
+
+function finishClozeSession() {
+  if (!clozeSession || clozeSession.finished) return;
+  pauseClozeTimer();
+  stopClozeTimer();
+  clozePhase = 'finished';
+  clozeSession.finished = true;
+  const elapsedMs = clozeSession.elapsedMs;
+  const done = clozeSession.done;
+  const correct = clozeSession.correct;
+  const revealed = clozeSession.revealed;
+  const accuracy = done ? Math.round((correct / done) * 100) : 100;
+  const id = clozeLoadedId;
+  const name = dictName(id);
+
+  const st = state.stats;
+  if (done > 0) {
+    st.totalWords += done;
+    st.totalTimeMs += elapsedMs;
+    st.totalKeys += done;
+    st.totalErrors += revealed;
+    st.sessions.unshift({
+      ts: Date.now(),
+      dictId: 'cloze:' + id,
+      dictName: `句子填空 · ${name}`,
+      words: done,
+      wrong: revealed,
+      wpm: 0,
+      accuracy,
+      durationMs: elapsedMs,
+    });
+    st.sessions = st.sessions.slice(0, 50);
+    const daily = getDaily();
+    daily.timeMs = (daily.timeMs || 0) + elapsedMs;
+  }
+  updateDailyMini();
+  updateWrongBadge();
+  updateClozeStats();
+  saveState();
+
+  if (done === 0) {
+    clozeCursor = 0;
+    clozeSession = newClozeSession();
+    state.clozePositions[id] = 0;
+    renderClozeQuestion();
+    updateClozeStats();
+    return;
+  }
+  els.clozeProgressFill.style.width = '100%';
+  showClozeSummary({
+    id,
+    name,
+    done,
+    correct,
+    revealed,
+    accuracy,
+    durationMs: elapsedMs,
+    revealedNames: clozeSession.revealedNames.slice(),
+  });
+}
+
+function showClozeSummary(r) {
+  const buttons = [];
+  if (r.revealed > 0) buttons.push('<button class="btn primary" data-cz="review-wrong">复习本轮错题</button>');
+  buttons.push(`<button class="btn${r.revealed > 0 ? '' : ' primary'}" data-cz="again">再来一轮</button>`);
+  buttons.push('<button class="btn" data-cz="back-wrongbook">查看错词本</button>');
+  const html = `
+    <h2>句子填空完成！</h2>
+    <p class="modal-sub">${esc(r.name)} · 共完成 ${r.done} 道题</p>
+    <div class="summary-stats">
+      <div class="summary-stat accent">
+        <span class="s-label">答对</span>
+        <span class="s-value">${r.correct}</span>
+      </div>
+      <div class="summary-stat${r.revealed ? ' danger' : ''}">
+        <span class="s-label">看答案</span>
+        <span class="s-value">${r.revealed}</span>
+      </div>
+      <div class="summary-stat">
+        <span class="s-label">正确率</span>
+        <span class="s-value">${r.accuracy}<small>%</small></span>
+      </div>
+      <div class="summary-stat">
+        <span class="s-label">用时</span>
+        <span class="s-value">${formatTime(r.durationMs)}</span>
+      </div>
+    </div>
+    <div class="modal-actions">${buttons.join('')}</div>
+  `;
+  showModal(html, () => {
+    closeModal();
+    restartCloze();
+  });
+  els.modalCard.querySelectorAll('[data-cz]').forEach((btn) => {
+    btn.addEventListener('click', (e) => {
+      e.currentTarget.blur();
+      const action = btn.dataset.cz;
+      if (action === 'review-wrong') {
+        closeModal();
+        startWrongBookReview(r.revealedNames);
+      } else if (action === 'again') {
+        closeModal();
+        restartCloze();
+      } else if (action === 'back-wrongbook') {
+        closeModal();
+        restartCloze();
+        showView('wrongbook');
+      }
+    });
+  });
+}
+
+/* ---------------------------------- stats ---------------------------------- */
+
+function renderStats() {
+  const st = state.stats;
+  const accuracy = st.totalKeys ? Math.round(((st.totalKeys - st.totalErrors) / st.totalKeys) * 100) : 100;
+  const cards = [
+    { label: '累计练习单词', value: st.totalWords, unit: '词' },
+    { label: '累计练习时长', value: escapeHtml(formatDuration(st.totalTimeMs)), unit: '', raw: true },
+    { label: '最佳速度', value: st.bestWpm, unit: 'WPM' },
+    { label: '平均正确率', value: accuracy, unit: '%' },
+    { label: '练习次数', value: st.sessions.length, unit: '次' },
+  ];
+  els.overviewGrid.innerHTML = cards
+    .map(
+      (c) => `<div class="overview-card">
+        <span class="ov-label">${c.label}</span>
+        <span class="ov-value">${c.raw ? c.value : esc(c.value)}${c.unit ? `<small>${c.unit}</small>` : ''}</span>
+      </div>`
+    )
+    .join('');
+
+  // 7 day chart
+  const days = [];
+  for (let i = 6; i >= 0; i--) {
+    const d = new Date();
+    d.setHours(12, 0, 0, 0);
+    d.setDate(d.getDate() - i);
+    const key = todayKey(d);
+    const entry = st.daily[key] || {};
+    days.push({
+      key,
+      words: Number(entry.words) || 0,
+      label: i === 0 ? '今天' : `${d.getMonth() + 1}/${d.getDate()}`,
+      today: i === 0,
+    });
+  }
+  const maxWords = Math.max(1, ...days.map((d) => d.words));
+  const weekSum = days.reduce((n, d) => n + d.words, 0);
+  els.weekTotal.textContent = `共 ${weekSum} 词`;
+  els.weekChart.innerHTML = days
+    .map((d) => {
+      const pct = d.words ? Math.max(6, Math.round((d.words / maxWords) * 100)) : 2;
+      const barH = d.words ? Math.max(6, Math.round((d.words / maxWords) * 84)) : 2;
+      return `<div class="chart-col${d.today ? ' today' : ''}">
+        <div class="chart-bar-wrap">
+          <div class="chart-bar${d.words ? ' has-data' : ''}${d.today ? ' today' : ''}" style="height:${barH}%" data-pct="${pct}">
+            ${d.words ? `<span class="chart-value">${d.words}</span>` : ''}
+          </div>
+        </div>
+        <span class="chart-label">${esc(d.label)}</span>
+      </div>`;
+    })
+    .join('');
+
+  // sessions
+  if (!st.sessions.length) {
+    els.sessionList.innerHTML = '<div class="list-empty">还没有练习记录，完成一轮练习后就会出现在这里。</div>';
+    return;
+  }
+  const rows = st.sessions
+    .slice(0, 20)
+    .map(
+      (s) => `<div class="session-row">
+        <span class="muted">${esc(formatDateTime(s.ts))}</span>
+        <span>${esc(s.dictName || '-')}</span>
+        <span class="num">${esc(s.words)} 词</span>
+        <span class="num">${s.wpm ? `${esc(s.wpm)} WPM` : '—'}</span>
+        <span class="num col-acc good">${esc(s.accuracy)}%</span>
+      </div>`
+    )
+    .join('');
+  els.sessionList.innerHTML = `<div class="session-row head">
+      <span>时间</span><span>词库</span><span>单词</span><span>速度</span><span class="col-acc">正确率</span>
+    </div>${rows}`;
+}
+
+function escapeHtml(s) {
+  return esc(s);
+}
+
+/* ---------------------------------- modal ---------------------------------- */
+
+function showModal(html, onDismiss = null) {
+  modalDismissHandler = onDismiss;
+  els.modalCard.innerHTML = html;
+  els.modal.classList.remove('hidden');
+}
+
+function closeModal() {
+  els.modal.classList.add('hidden');
+  els.modalCard.innerHTML = '';
+  modalDismissHandler = null;
+}
+
+function showSummary(r) {
+  const wrongList = r.wrongWords.length
+    ? `<p class="modal-sub" style="margin-top:10px">本轮错词：${esc(r.wrongWords.slice(0, 12).join('、'))}${r.wrongWords.length > 12 ? ' 等' : ''}</p>`
+    : '';
+  const buttons = [];
+  if (r.kind === 'wrongbook') {
+    const remaining = state.wrongBook.length;
+    if (remaining > 0) {
+      buttons.push(`<button class="btn primary" data-action="review-all">继续复习剩余错词 (${remaining})</button>`);
+    }
+    buttons.push(`<button class="btn${remaining > 0 ? '' : ' primary'}" data-action="back">返回错词本</button>`);
+    if (r.words > 0) buttons.push('<button class="btn" data-action="again">再练一轮</button>');
+  } else {
+    if (r.wrong > 0) buttons.push('<button class="btn primary" data-action="review-wrong">复习本轮错词</button>');
+    buttons.push(`<button class="btn${r.wrong > 0 ? '' : ' primary'}" data-action="again">再来一轮</button>`);
+    buttons.push('<button class="btn" data-action="back-wrongbook">查看错词本</button>');
+  }
+
+  const html = `
+    <h2>${r.kind === 'wrongbook' ? '错词复习完成！' : '本轮练习完成！'}</h2>
+    <p class="modal-sub">${esc(r.dictName)} · 共完成 ${r.words} 个单词</p>
+    ${wrongList}
+    <div class="summary-stats">
+      <div class="summary-stat accent">
+        <span class="s-label">速度</span>
+        <span class="s-value">${r.wpm}<small>WPM</small></span>
+      </div>
+      <div class="summary-stat">
+        <span class="s-label">正确率</span>
+        <span class="s-value">${r.accuracy}<small>%</small></span>
+      </div>
+      <div class="summary-stat">
+        <span class="s-label">用时</span>
+        <span class="s-value">${formatTime(r.durationMs)}</span>
+      </div>
+      <div class="summary-stat${r.wrong ? ' danger' : ''}">
+        <span class="s-label">错词数</span>
+        <span class="s-value">${r.wrong}</span>
+      </div>
+    </div>
+    <div class="modal-actions">${buttons.join('')}</div>
+  `;
+
+  showModal(html, () => dismissSummary(r));
+  els.modalCard.querySelectorAll('[data-action]').forEach((btn) => {
+    btn.addEventListener('click', (e) => {
+      e.currentTarget.blur();
+      const action = btn.dataset.action;
+      if (action === 'review-wrong') {
+        closeModal();
+        startWrongBookReview(r.wrongWords);
+      } else if (action === 'review-all') {
+        closeModal();
+        startWrongBookReview();
+      } else if (action === 'again') {
+        closeModal();
+        if (r.kind === 'wrongbook') startWrongBookReview();
+        else restartCurrent();
+      } else if (action === 'back') {
+        closeModal();
+        mode = 'dict';
+        selectDict(currentDictId, { silent: true });
+        showView('wrongbook');
+      } else if (action === 'back-wrongbook') {
+        closeModal();
+        restartCurrent();
+        showView('wrongbook');
+      }
+    });
+  });
+}
+
+function dismissSummary(r) {
+  closeModal();
+  if (r.kind === 'wrongbook') {
+    mode = 'dict';
+    selectDict(currentDictId, { silent: true });
+    showView('wrongbook');
+  } else {
+    restartCurrent();
+  }
+}
+
+/* --------------------------------- settings -------------------------------- */
+
+function applyTheme() {
+  const theme = state.settings.theme === 'light' ? 'light' : 'dark';
+  document.documentElement.dataset.theme = theme;
+  els.themeToggle.textContent = theme === 'dark' ? '☀' : '☾';
+  try {
+    localStorage.setItem(THEME_KEY, theme);
+  } catch {}
+}
+
+function syncSettingsUI() {
+  const s = state.settings;
+  els.themeSeg.querySelectorAll('button').forEach((b) => b.classList.toggle('active', b.dataset.value === s.theme));
+  els.accentSeg.querySelectorAll('button').forEach((b) => b.classList.toggle('active', b.dataset.value === s.accent));
+  els.setKeyboard.checked = s.showKeyboard;
+  els.setAutoSpeak.checked = s.autoSpeak;
+  els.setErrorSound.checked = s.errorSound;
+  els.optShuffle.checked = s.shuffle;
+  els.optAutoSpeak.checked = s.autoSpeak;
+  els.optKeyboard.checked = s.showKeyboard;
+  els.clozeShuffle.checked = s.clozeShuffle;
+  els.keyboardWrap.classList.toggle('hidden', !s.showKeyboard);
+}
+
+function setTheme(theme) {
+  state.settings.theme = theme === 'light' ? 'light' : 'dark';
+  applyTheme();
+  syncSettingsUI();
+  saveState();
+}
+
+function setSetting(key, value) {
+  state.settings[key] = value;
+  syncSettingsUI();
+  saveState();
+}
+
+function exportData() {
+  const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = `qwerty-learn-${todayKey()}.json`;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+  toast('学习数据已导出');
+}
+
+async function importData(file) {
+  try {
+    const text = await file.text();
+    const parsed = JSON.parse(text);
+    if (!parsed || typeof parsed !== 'object') throw new Error('bad file');
+    const next = normalizeState({ ...parsed, clientId: state.clientId });
+    if (!dicts.some((d) => d.id === next.currentDictId)) next.currentDictId = currentDictId;
+    Object.assign(state, next);
+    applyTheme();
+    syncSettingsUI();
+    updateWrongBadge();
+    updateDailyMini();
+    renderDictList();
+    saveState();
+    clozeLoadedId = null;
+    clozeQuestions = null;
+    clozePhase = 'idle';
+    await selectDict(state.currentDictId, { silent: true });
+    toast('学习数据已导入');
+  } catch {
+    toast('导入失败：文件格式不正确');
+  }
+}
+
+async function resetAllData() {
+  if (!window.confirm('确定要重置所有学习数据吗？进度、错词本与统计数据都将被清空，此操作不可撤销。')) return;
+  const clientId = state.clientId;
+  Object.assign(state, createDefaultState(clientId));
+  try {
+    localStorage.removeItem(LS_KEY);
+  } catch {}
+  saveState();
+  try {
+    await fetch(`/api/progress?clientId=${encodeURIComponent(clientId)}`, { method: 'DELETE' });
+  } catch {}
+  applyTheme();
+  syncSettingsUI();
+  renderDictList();
+  updateWrongBadge();
+  updateDailyMini();
+  clozeLoadedId = null;
+  clozeQuestions = null;
+  clozePhase = 'idle';
+  await selectDict(dicts.some((d) => d.id === state.currentDictId) ? state.currentDictId : dicts[0]?.id, { silent: true });
+  toast('已重置所有数据');
+}
+
+/* ---------------------------------- views ---------------------------------- */
+
+const VIEW_TITLES = { practice: '练习', cloze: '句子填空', wrongbook: '错词本', stats: '数据统计', settings: '设置' };
+
+function showView(name) {
+  if (currentView === 'practice' && name !== 'practice') pauseTimer();
+  if (currentView === 'cloze' && name !== 'cloze') pauseClozeTimer();
+  currentView = name;
+  $$('.view').forEach((v) => v.classList.toggle('hidden', v.id !== `view-${name}`));
+  $$('.nav-item').forEach((b) => b.classList.toggle('active', b.dataset.view === name));
+  els.topbarTitle.textContent = VIEW_TITLES[name] || '';
+  closeSidebar();
+  if (name === 'wrongbook') renderWrongBook();
+  if (name === 'stats') renderStats();
+  if (name === 'settings') syncSettingsUI();
+  if (name === 'practice') {
+    if (mode === 'dict' && typingDictId !== currentDictId) {
+      selectDict(currentDictId, { silent: true });
+    } else {
+      resumeTimer();
+      updateKeyboardHighlight();
+      if (document.activeElement instanceof HTMLElement && document.activeElement !== document.body) {
+        document.activeElement.blur();
+      }
+      els.stage.focus({ preventScroll: true });
+    }
+  }
+  if (name === 'cloze') openClozeView();
+}
+
+/* ---------------------------------- toast ---------------------------------- */
+
+function toast(msg, ms = 2200) {
+  els.toast.textContent = msg;
+  els.toast.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => els.toast.classList.remove('show'), ms);
+}
+
+/* ---------------------------------- events --------------------------------- */
+
+function onKeyDown(e) {
+  if (!els.modal.classList.contains('hidden')) {
+    if (e.key === 'Escape') {
+      e.preventDefault();
+      if (modalDismissHandler) modalDismissHandler();
+      else closeModal();
+    }
+    return;
+  }
+  if (currentView === 'cloze') {
+    if (e.key === 'Enter' && (clozePhase === 'correct' || clozePhase === 'revealed')) {
+      const t = e.target;
+      if (!(t && t.tagName === 'BUTTON')) {
+        e.preventDefault();
+        clozeNext();
+      }
+    }
+    return;
+  }
+  if (currentView !== 'practice') return;
+  const t = e.target;
+  if (t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA' || t.tagName === 'SELECT' || t.isContentEditable)) return;
+  if (e.metaKey || e.ctrlKey || e.altKey || e.isComposing) return;
+
+  if (e.key === 'Escape') {
+    e.preventDefault();
+    skipWord();
+    return;
+  }
+  if (e.key === 'Backspace') {
+    e.preventDefault();
+    return;
+  }
+  if (e.key.length !== 1) return;
+  e.preventDefault();
+  handleChar(e.key);
+}
+
+function bindEvents() {
+  window.addEventListener('keydown', onKeyDown);
+
+  // nav
+  $$('.nav-item').forEach((btn) => btn.addEventListener('click', () => showView(btn.dataset.view)));
+  els.menuBtn.addEventListener('click', () => els.sidebar.classList.toggle('open'));
+  els.backdrop.addEventListener('click', closeSidebar);
+
+  // theme toggle
+  els.themeToggle.addEventListener('click', () => {
+    setTheme(state.settings.theme === 'dark' ? 'light' : 'dark');
+  });
+
+  // dict list
+  els.dictSearch.addEventListener('input', renderDictList);
+  els.dictList.addEventListener('click', (e) => {
+    const item = e.target.closest('.dict-item');
+    if (!item) return;
+    item.blur();
+    if (currentView === 'cloze') selectClozeDict(item.dataset.id);
+    else selectDict(item.dataset.id);
+  });
+
+  // practice options
+  els.optShuffle.addEventListener('change', () => {
+    state.settings.shuffle = els.optShuffle.checked;
+    saveState();
+    syncSettingsUI();
+    if (mode === 'dict') {
+      state.positions[currentDictId] = 0;
+      startDictSession();
+      toast(state.settings.shuffle ? '已开启乱序，从头开始本轮' : '已关闭乱序，从头开始本轮');
+    }
+  });
+  els.optAutoSpeak.addEventListener('change', () => setSetting('autoSpeak', els.optAutoSpeak.checked));
+  els.optKeyboard.addEventListener('change', () => setSetting('showKeyboard', els.optKeyboard.checked));
+
+  // practice controls
+  els.btnRestart.addEventListener('click', (e) => {
+    e.currentTarget.blur();
+    restartCurrent();
+  });
+  els.btnSkip.addEventListener('click', (e) => {
+    e.currentTarget.blur();
+    skipWord();
+  });
+  els.btnSpeak.addEventListener('click', (e) => {
+    e.currentTarget.blur();
+    if (currentWord) speak(currentWord.name);
+  });
+  els.phoneticRow.addEventListener('click', (e) => {
+    const btn = e.target.closest('.phonetic-btn');
+    if (!btn || !currentWord) return;
+    btn.blur();
+    speak(currentWord.name, btn.dataset.accent);
+  });
+  els.stage.addEventListener('click', () => els.stage.focus());
+
+  // cloze controls
+  els.clozeInput.addEventListener('input', () => {
+    if (clozePhase !== 'active' || !clozeCurrent) return;
+    ensureClozeStarted();
+    if (els.clozeInput.value.length >= clozeCurrent.answer.length) submitCloze();
+  });
+  els.clozeInput.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') {
+      e.preventDefault();
+      e.stopPropagation();
+      if (clozePhase === 'active') submitCloze();
+      else if (clozePhase === 'correct' || clozePhase === 'revealed') clozeNext();
+    } else if (e.key === 'Escape') {
+      e.preventDefault();
+      e.stopPropagation();
+      if (clozePhase === 'active') clozeSkip();
+    }
+  });
+  els.clozeSubmit.addEventListener('click', (e) => {
+    e.currentTarget.blur();
+    submitCloze();
+    focusClozeInput();
+  });
+  els.clozePlay.addEventListener('click', (e) => {
+    e.currentTarget.blur();
+    clozePlaySentence();
+  });
+  els.clozeHint.addEventListener('click', (e) => {
+    e.currentTarget.blur();
+    clozeGiveHint();
+  });
+  els.clozeReveal.addEventListener('click', (e) => {
+    e.currentTarget.blur();
+    revealClozeAnswer();
+  });
+  els.clozeSkip.addEventListener('click', (e) => {
+    e.currentTarget.blur();
+    clozeSkip();
+  });
+  els.clozeNext.addEventListener('click', (e) => {
+    e.currentTarget.blur();
+    clozeNext();
+  });
+  els.clozeRestart.addEventListener('click', (e) => {
+    e.currentTarget.blur();
+    restartCloze();
+    toast('已重新开始本轮句子填空');
+  });
+  els.clozeShuffle.addEventListener('change', () => {
+    state.settings.clozeShuffle = els.clozeShuffle.checked;
+    saveState();
+    syncSettingsUI();
+    if (clozeQuestions && clozeQuestions.length) {
+      state.clozePositions[clozeLoadedId] = 0;
+      startClozeSession();
+      toast(state.settings.clozeShuffle ? '已开启乱序，从头开始本轮' : '已关闭乱序，从头开始本轮');
+    }
+  });
+  els.clozeAnswerInfo.addEventListener('click', (e) => {
+    const btn = e.target.closest('.phonetic-btn');
+    if (!btn || !clozeCurrent) return;
+    btn.blur();
+    speak(clozeCurrent.word, btn.dataset.accent);
+  });
+  els.clozeSentence.addEventListener('click', () => focusClozeInput());
+  els.clozeCard.addEventListener('click', (e) => {
+    if (e.target.closest('button, input')) return;
+    focusClozeInput();
+  });
+
+  // wrong book
+  els.reviewWrongBtn.addEventListener('click', (e) => {
+    e.currentTarget.blur();
+    startWrongBookReview();
+  });
+  els.clearWrongBtn.addEventListener('click', () => {
+    if (!state.wrongBook.length) return;
+    if (!window.confirm('确定要清空错词本吗？')) return;
+    state.wrongBook = [];
+    saveState();
+    updateWrongBadge();
+    renderWrongBook();
+    toast('错词本已清空');
+  });
+  els.wrongList.addEventListener('click', (e) => {
+    const btn = e.target.closest('[data-action]');
+    if (!btn) return;
+    const name = btn.dataset.name;
+    if (btn.dataset.action === 'speak') {
+      speak(name);
+    } else if (btn.dataset.action === 'remove') {
+      removeFromWrongBook(name);
+      saveState();
+      updateWrongBadge();
+      renderWrongBook();
+      toast(`已将 ${name} 移出错词本`);
+    }
+  });
+
+  // settings
+  els.themeSeg.addEventListener('click', (e) => {
+    const btn = e.target.closest('button[data-value]');
+    if (btn) setTheme(btn.dataset.value);
+  });
+  els.accentSeg.addEventListener('click', (e) => {
+    const btn = e.target.closest('button[data-value]');
+    if (btn) setSetting('accent', btn.dataset.value);
+  });
+  els.setKeyboard.addEventListener('change', () => setSetting('showKeyboard', els.setKeyboard.checked));
+  els.setAutoSpeak.addEventListener('change', () => setSetting('autoSpeak', els.setAutoSpeak.checked));
+  els.setErrorSound.addEventListener('change', () => setSetting('errorSound', els.setErrorSound.checked));
+  els.btnExport.addEventListener('click', exportData);
+  els.btnImport.addEventListener('click', () => els.importFile.click());
+  els.importFile.addEventListener('change', () => {
+    const file = els.importFile.files && els.importFile.files[0];
+    if (file) importData(file);
+    els.importFile.value = '';
+  });
+  els.btnReset.addEventListener('click', resetAllData);
+
+  // modal overlay
+  els.modal.addEventListener('click', (e) => {
+    if (e.target === els.modal) {
+      if (modalDismissHandler) modalDismissHandler();
+      else closeModal();
+    }
+  });
+
+  // voices
+  if ('speechSynthesis' in window) {
+    loadVoices();
+    if (speechSynthesis.addEventListener) {
+      speechSynthesis.addEventListener('voiceschanged', loadVoices);
+    }
+  }
+  // unlock audio context on first interaction
+  window.addEventListener('pointerdown', () => getAudioCtx(), { once: true });
+}
+
+/* ----------------------------------- init ---------------------------------- */
+
+async function init() {
+  applyTheme();
+  buildKeyboard();
+  bindEvents();
+  syncSettingsUI();
+  updateDailyMini();
+  updateWrongBadge();
+
+  try {
+    const res = await fetch('/api/dicts');
+    if (!res.ok) throw new Error('HTTP ' + res.status);
+    dicts = await res.json();
+  } catch {
+    els.dictTitle.textContent = '无法连接到服务';
+    els.dictDesc.textContent = '请确认 Node.js 服务已启动后刷新页面';
+    els.stageHint.textContent = '';
+    return;
+  }
+
+  if (!dicts.some((d) => d.id === 'cet4')) state.currentDictId = dicts[0]?.id || 'cet4';
+  currentDictId = state.currentDictId;
+  renderDictList();
+
+  showView('practice');
+  const initial = dicts.some((d) => d.id === currentDictId) ? currentDictId : dicts[0].id;
+  await selectDict(initial, { silent: true });
+  els.stage.focus();
+}
+
+init();
