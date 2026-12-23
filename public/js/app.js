@@ -113,6 +113,7 @@ const els = {
   btnImport: $('#btnImport'),
   importFile: $('#importFile'),
   btnReset: $('#btnReset'),
+  installBtn: $('#installBtn'),
   donateBtn: $('#donateBtn'),
   btnDonateSettings: $('#btnDonateSettings'),
   // overlays
@@ -1993,9 +1994,97 @@ function applyTheme() {
   const theme = state.settings.theme === 'light' ? 'light' : 'dark';
   document.documentElement.dataset.theme = theme;
   els.themeToggle.textContent = theme === 'dark' ? '☀' : '☾';
+  const meta = document.querySelector('meta[name="theme-color"]');
+  if (meta) meta.setAttribute('content', theme === 'light' ? '#f3f5fb' : '#0c0e15');
   try {
     localStorage.setItem(THEME_KEY, theme);
   } catch {}
+}
+
+/* ----------------------------------- PWA ----------------------------------- */
+
+let deferredInstallPrompt = null;
+
+function isStandaloneMode() {
+  return window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
+}
+
+function isIOSDevice() {
+  return (
+    /iphone|ipad|ipod/i.test(navigator.userAgent) ||
+    (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1)
+  );
+}
+
+function updateInstallButton() {
+  if (!els.installBtn) return;
+  const show = !isStandaloneMode() && (!!deferredInstallPrompt || isIOSDevice());
+  els.installBtn.classList.toggle('hidden', !show);
+}
+
+function showInstallGuide() {
+  const html = isIOSDevice()
+    ? `<h2>📲 安装到主屏幕</h2>
+       <p class="modal-sub">把 ready2Run 添加到主屏幕，像 App 一样全屏使用，支持离线练习。</p>
+       <ol class="install-steps">
+         <li>点击 Safari 底部（或顶部）的 <b>分享</b> 按钮</li>
+         <li>向下滑动，选择 <b>「添加到主屏幕」</b></li>
+         <li>点击右上角 <b>「添加」</b>，桌面就会出现 ready2Run 图标</li>
+       </ol>
+       <div class="modal-actions"><button class="btn primary" type="button" data-install-close>知道了</button></div>`
+    : `<h2>📲 安装到桌面</h2>
+       <p class="modal-sub">ready2Run 支持离线使用，安装后像原生 App 一样打开。</p>
+       <ol class="install-steps">
+         <li>Chrome / Edge：点击地址栏右侧的 <b>安装</b> 图标，或浏览器菜单 →「安装 ready2Run」</li>
+         <li>macOS Safari：菜单栏「文件」→「添加到程序坞」</li>
+       </ol>
+       <div class="modal-actions"><button class="btn primary" type="button" data-install-close>知道了</button></div>`;
+  showModal(html, closeModal);
+  const btn = els.modalCard.querySelector('[data-install-close]');
+  if (btn) {
+    btn.addEventListener('click', () => {
+      btn.blur();
+      closeModal();
+    });
+  }
+}
+
+async function onInstallClick() {
+  if (deferredInstallPrompt && !isIOSDevice()) {
+    const promptEvent = deferredInstallPrompt;
+    deferredInstallPrompt = null;
+    try {
+      promptEvent.prompt();
+      const choice = await promptEvent.userChoice;
+      if (choice && choice.outcome === 'accepted') toast('已安装到桌面，感谢使用！');
+    } catch {
+      /* ignore */
+    }
+    updateInstallButton();
+    return;
+  }
+  showInstallGuide();
+}
+
+function initPWA() {
+  if ('serviceWorker' in navigator) {
+    const register = () => {
+      navigator.serviceWorker.register('/sw.js').catch(() => {});
+    };
+    if (document.readyState === 'complete') register();
+    else window.addEventListener('load', register, { once: true });
+  }
+  window.addEventListener('beforeinstallprompt', (e) => {
+    e.preventDefault();
+    deferredInstallPrompt = e;
+    updateInstallButton();
+  });
+  window.addEventListener('appinstalled', () => {
+    deferredInstallPrompt = null;
+    updateInstallButton();
+    toast('ready2Run 已安装到桌面');
+  });
+  updateInstallButton();
 }
 
 function syncSettingsUI() {
@@ -2359,6 +2448,13 @@ function bindEvents() {
     els.importFile.value = '';
   });
   els.btnReset.addEventListener('click', resetAllData);
+  els.installBtn.addEventListener('click', (e) => {
+    e.currentTarget.blur();
+    onInstallClick();
+  });
+  window.addEventListener('online', () => {
+    saveState();
+  });
   els.donateBtn.addEventListener('click', (e) => {
     e.currentTarget.blur();
     openDonateModal();
@@ -2392,6 +2488,7 @@ function bindEvents() {
 async function init() {
   applyTheme();
   if (TOUCH_MODE) document.body.classList.add('touch-mode');
+  initPWA();
   buildKeyboard();
   bindEvents();
   syncSettingsUI();

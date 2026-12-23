@@ -380,6 +380,28 @@ kbd {
   transition: all 0.15s ease;
 }
 
+.install-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  width: 100%;
+  padding: 9px 12px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border-strong);
+  background: var(--panel-2);
+  color: var(--text-2);
+  font-size: 13px;
+  font-weight: 600;
+  transition: all 0.15s ease;
+}
+
+.install-btn:hover {
+  border-color: var(--accent);
+  color: var(--accent);
+  background: var(--accent-soft);
+}
+
 .donate-btn:hover {
   background: color-mix(in srgb, var(--accent) 20%, transparent);
   transform: translateY(-1px);
@@ -1931,6 +1953,21 @@ body.touch-mode .touch-input {
   color: var(--muted);
   text-align: center;
   line-height: 1.6;
+}
+
+.install-steps {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin: 18px 0 22px;
+  padding-left: 22px;
+  font-size: 14px;
+  line-height: 1.7;
+  color: var(--text-2);
+}
+
+.install-steps b {
+  color: var(--text);
 }
 
 /* --------------------------------- Toast ----------------------------------- */
