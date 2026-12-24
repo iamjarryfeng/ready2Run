@@ -6,7 +6,7 @@
   <a href="https://119.28.56.76.sslip.io"><img src="https://img.shields.io/badge/Live%20Demo-Try%20Now-10b981?style=flat-square&logo=googlechrome&logoColor=white" alt="Live Demo" /></a>
   <a href="https://github.com/iamjarryfeng/ready2Run/actions/workflows/ci.yml"><img src="https://github.com/iamjarryfeng/ready2Run/actions/workflows/ci.yml/badge.svg" alt="CI" /></a>
   <img src="https://img.shields.io/badge/Node.js-%E2%89%A5%2022.5%20%C2%B7%200%20deps-3ddc97?style=flat-square&logo=node.js&logoColor=white" alt="Node.js ≥ 22.5 · 0 dependencies" />
-  <img src="https://img.shields.io/badge/ready2Run-8%20dicts%20%C2%B7%2020%2C576%20words%20%C2%B7%2010%2C702%20cloze-6f8bff?style=flat-square" alt="8 dictionaries · 20,576 words · 10,702 cloze sentences" />
+  <img src="https://img.shields.io/badge/ready2Run-8%20dicts%20%C2%B7%2020%2C576%20words%20%C2%B7%2010%2C654%20cloze-6f8bff?style=flat-square" alt="8 dictionaries · 20,576 words · 10,654 cloze sentences" />
   <img src="https://img.shields.io/badge/license-GPL--3.0-ff5d73?style=flat-square" alt="License GPL-3.0" />
 </p>
 
@@ -216,19 +216,19 @@ flowchart LR
 
 ## 📚 词库与句子覆盖
 
-内置 **8 个词库、20,576 个单词**，以及 **10,702 道句子填空题**：
+内置 **8 个词库、20,576 个单词**，以及 **10,654 道句子填空题**：
 
 | 词库 | 分类 | 词数 | 句子填空题 | 覆盖率 |
 | --- | --- | ---: | ---: | ---: |
-| **CET-4** 大学英语四级 | 大学英语 | 2,607 | 2,267 | 87.0% |
-| **CET-6** 大学英语六级 | 大学英语 | 2,345 | 1,487 | 63.4% |
-| **考研英语** | 考试备考 | 3,725 | 2,105 | 56.5% |
-| **雅思 IELTS** | 出国考试 | 3,575 | 1,522 | 42.6% |
-| **托福 TOEFL** | 出国考试 | 4,264 | 1,379 | 32.3% |
-| **GRE 1500** | 出国考试 | 1,530 | 267 | 17.5% |
-| **新概念英语 2** | 经典教材 | 830 | 605 | 72.9% |
-| **程序员英语** IT / 编程词汇 | 专业英语 | 1,700 | 1,070 | 62.9% |
-| **合计** | | **20,576** | **10,702** | |
+| **CET-4** 大学英语四级 | 大学英语 | 2,607 | 2,262 | 86.8% |
+| **CET-6** 大学英语六级 | 大学英语 | 2,345 | 1,481 | 63.2% |
+| **考研英语** | 考试备考 | 3,725 | 2,095 | 56.2% |
+| **雅思 IELTS** | 出国考试 | 3,575 | 1,518 | 42.5% |
+| **托福 TOEFL** | 出国考试 | 4,264 | 1,369 | 32.1% |
+| **GRE 1500** | 出国考试 | 1,530 | 261 | 17.1% |
+| **新概念英语 2** | 经典教材 | 830 | 602 | 72.5% |
+| **程序员英语** IT / 编程词汇 | 专业英语 | 1,700 | 1,066 | 62.7% |
+| **合计** | | **20,576** | **10,654** | |
 
 > 句子填空仅包含在双语例句语料中出现过的单词（含复数、过去式、进行时等屈折变化形式）。
 
@@ -359,7 +359,7 @@ ready2Run/
 - 📕 **Priority-based mistake notebook** — every word has a priority from Lv.1 to Lv.5. Repeated mistakes escalate priority; correct reviews lower it until the word is mastered and removed. Words are always reviewed from highest to lowest priority.
 - 📊 **Statistics** — totals, best WPM, accuracy, a 7-day activity chart, and recent session history.
 - 🗄️ **Built-in SQLite persistence** — powered by Node.js `node:sqlite`; no external database or native addon required.
-- 🎨 **Polished UI** — dark / light themes, responsive layout, 8 dictionaries (CET-4/6, IELTS, TOEFL, GRE, Kaoyan, NCE 2, IT English), 20,576 words and 10,702 cloze sentences.
+- 🎨 **Polished UI** — dark / light themes, responsive layout, 8 dictionaries (CET-4/6, IELTS, TOEFL, GRE, Kaoyan, NCE 2, IT English), 20,576 words and 10,654 cloze sentences.
 
 ### Quick start
 
