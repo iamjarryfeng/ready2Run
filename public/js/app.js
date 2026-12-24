@@ -68,6 +68,9 @@ const els = {
   btnRestart: $('#btnRestart'),
   btnSkip: $('#btnSkip'),
   btnSpeak: $('#btnSpeak'),
+  keyboardPanel: $('#keyboardPanel'),
+  keyboardToggle: $('#keyboardToggle'),
+  keyboardToggleHint: $('#keyboardToggleHint'),
   keyboardWrap: $('#keyboardWrap'),
   keyboard: $('#keyboard'),
   // cloze
@@ -199,13 +202,13 @@ function formatPhone(p) {
 
 function createDefaultState(clientId) {
   return {
-    version: 1,
+    version: 2,
     clientId: clientId || getCookie('r2r_client') || getCookie('ql_client') || randomId(),
     settings: {
       theme: 'dark',
       accent: 'us',
       autoSpeak: true,
-      showKeyboard: true,
+      showKeyboard: false,
       errorSound: true,
       shuffle: false,
       clozeShuffle: false,
@@ -232,14 +235,15 @@ function normalizeState(input) {
   const s = input.settings && typeof input.settings === 'object' ? input.settings : {};
   const st = input.stats && typeof input.stats === 'object' ? input.stats : {};
   const num = (v) => (Number.isFinite(Number(v)) && Number(v) > 0 ? Number(v) : 0);
+  const legacy = Number(input.version) < 2;
   return {
-    version: 1,
+    version: 2,
     clientId: /^[A-Za-z0-9_-]{8,64}$/.test(input.clientId || '') ? input.clientId : def.clientId,
     settings: {
       theme: s.theme === 'light' ? 'light' : 'dark',
       accent: s.accent === 'uk' ? 'uk' : 'us',
       autoSpeak: s.autoSpeak !== false,
-      showKeyboard: s.showKeyboard !== false,
+      showKeyboard: legacy ? false : s.showKeyboard === true,
       errorSound: s.errorSound !== false,
       shuffle: s.shuffle === true,
       clozeShuffle: s.clozeShuffle === true,
@@ -742,12 +746,16 @@ function beginWord() {
 
 function focusPracticeStage() {
   if (TOUCH_MODE && els.touchInput) {
-    try {
-      els.touchInput.focus({ preventScroll: true });
-    } catch {
-      els.touchInput.focus();
+    // When the on-screen virtual keyboard is expanded, keep the OS keyboard closed
+    // so it doesn't cover the clickable keyboard.
+    if (!state.settings.showKeyboard) {
+      try {
+        els.touchInput.focus({ preventScroll: true });
+      } catch {
+        els.touchInput.focus();
+      }
+      return;
     }
-    return;
   }
   els.stage.focus({ preventScroll: true });
 }
@@ -2099,7 +2107,14 @@ function syncSettingsUI() {
   els.optAutoSpeak.checked = s.autoSpeak;
   els.optKeyboard.checked = s.showKeyboard;
   els.clozeShuffle.checked = s.clozeShuffle;
-  els.keyboardWrap.classList.toggle('hidden', !s.showKeyboard);
+  setKeyboardExpanded(s.showKeyboard);
+}
+
+function setKeyboardExpanded(expanded) {
+  els.keyboardWrap.classList.toggle('hidden', !expanded);
+  els.keyboardPanel.classList.toggle('open', expanded);
+  els.keyboardToggle.setAttribute('aria-expanded', expanded ? 'true' : 'false');
+  els.keyboardToggleHint.textContent = expanded ? '点击收起' : '点击展开';
 }
 
 function setTheme(theme) {
@@ -2111,7 +2126,9 @@ function setTheme(theme) {
 
 function setSetting(key, value) {
   state.settings[key] = value;
+  if (key === 'showKeyboard' && value && TOUCH_MODE && els.touchInput) els.touchInput.blur();
   syncSettingsUI();
+  if (key === 'showKeyboard' && value) updateKeyboardHighlight();
   saveState();
 }
 
@@ -2339,7 +2356,7 @@ function bindEvents() {
   }
   els.touchInput.addEventListener('focus', () => {
     if (!TOUCH_MODE) return;
-    if (practicePointerActive) document.body.classList.add('kb-open');
+    if (practicePointerActive && !state.settings.showKeyboard) document.body.classList.add('kb-open');
     const align = () => {
       if (currentView === 'practice' && document.activeElement === els.touchInput && document.body.classList.contains('kb-open')) {
         window.scrollTo(0, 0);
@@ -2353,7 +2370,7 @@ function bindEvents() {
   });
   if (els.stage) {
     els.stage.addEventListener('pointerdown', () => {
-      if (TOUCH_MODE && currentView === 'practice') {
+      if (TOUCH_MODE && currentView === 'practice' && !state.settings.showKeyboard) {
         document.body.classList.add('kb-open');
         const align = () => {
           if (document.activeElement === els.touchInput) window.scrollTo(0, 0);
@@ -2370,6 +2387,16 @@ function bindEvents() {
   };
   if (window.visualViewport) window.visualViewport.addEventListener('resize', keepVisible);
   window.addEventListener('resize', keepVisible);
+  els.keyboardToggle.addEventListener('click', (e) => {
+    e.currentTarget.blur();
+    setSetting('showKeyboard', !state.settings.showKeyboard);
+  });
+  els.keyboard.addEventListener('click', (e) => {
+    const keyEl = e.target.closest('.key');
+    if (!keyEl || keyEl.dataset.key === undefined) return;
+    if (currentView !== 'practice' || !currentWord || !session || session.finished) return;
+    handleChar(keyEl.dataset.key);
+  });
   els.touchInput.addEventListener('keydown', (e) => {
     if (e.key === 'Escape') {
       e.preventDefault();
