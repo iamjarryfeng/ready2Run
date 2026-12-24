@@ -2129,38 +2129,71 @@ body.touch-mode .touch-input {
   }
 }
 
-/* Mobile: when the soft keyboard is open, focus on the word card only */
+/* Mobile: when the soft keyboard is open, keep stats, progress and word card
+   visible together; the page stays vertically scrollable if space is tight. */
 @media (max-width: 640px) {
+  body.kb-open {
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+
   body.kb-open .topbar,
   body.kb-open .practice-head,
-  body.kb-open .stats-row,
-  body.kb-open .progress-track,
   body.kb-open .controls,
   body.kb-open .keyboard-wrap {
     display: none !important;
   }
 
   body.kb-open .view#view-practice {
-    padding-top: 10px;
-    padding-bottom: 10px;
+    padding-top: 8px;
+    padding-bottom: 16px;
+  }
+
+  body.kb-open .stats-row {
+    grid-template-columns: repeat(4, 1fr);
+    gap: 6px;
+  }
+
+  body.kb-open .stat-card {
+    padding: 7px 8px;
+    gap: 2px;
+    border-radius: 10px;
+  }
+
+  body.kb-open .stat-label {
+    font-size: 10.5px;
+    white-space: nowrap;
+  }
+
+  body.kb-open .stat-value {
+    font-size: 17px;
+  }
+
+  body.kb-open .stat-value small {
+    font-size: 11px;
+  }
+
+  body.kb-open .progress-track {
+    height: 5px;
+    margin: 8px 2px 10px;
   }
 
   body.kb-open .stage {
-    min-height: 210px;
-    padding: 18px 14px 14px;
+    min-height: 190px;
+    padding: 16px 12px 12px;
   }
 
   body.kb-open .word {
-    font-size: clamp(2rem, 12vw, 2.9rem);
-    margin: 4px 0 8px;
+    font-size: clamp(1.9rem, 11vw, 2.7rem);
+    margin: 2px 0 8px;
   }
 
   body.kb-open .phonetic-row {
-    margin-bottom: 4px;
+    margin-bottom: 2px;
   }
 
   body.kb-open .stage-foot {
-    margin-top: 12px;
+    margin-top: 10px;
   }
 }
 
