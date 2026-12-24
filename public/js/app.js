@@ -426,6 +426,55 @@ function loadVoices() {
   voices = speechSynthesis.getVoices() || [];
 }
 
+// macOS ships novelty voices (Albert, Bubbles, Zarvox, …) alongside real ones.
+// They are listed first in Chrome and sound garbled, so always skip them.
+const NOVELTY_VOICE_RE = /^(albert|bad news|bahh|bells|boing|bubbles|cellos|good news|jester|junior|organ|ralph|superstar|trinoids|whisper|wobble|zarvox|fred|kathy)\b/i;
+
+// Natural / standard voices in order of preference per accent.
+const VOICE_PREFERENCES = {
+  'en-US': [
+    'Samantha',
+    'Alex',
+    'Ava',
+    'Allison',
+    'Susan',
+    'Tom',
+    'Google US English',
+    'Microsoft Aria Online (Natural) - English (United States)',
+    'Microsoft Guy Online (Natural) - English (United States)',
+    'Microsoft Zira - English (United States)',
+    'Microsoft David - English (United States)',
+  ],
+  'en-GB': [
+    'Daniel',
+    'Serena',
+    'Kate',
+    'Oliver',
+    'Google UK English Female',
+    'Google UK English Male',
+    'Microsoft Sonia Online (Natural) - English (United Kingdom)',
+    'Microsoft Ryan Online (Natural) - English (United Kingdom)',
+    'Microsoft Libby Online (Natural) - English (United Kingdom)',
+    'Microsoft Hazel - English (United Kingdom)',
+  ],
+};
+
+function pickVoice(lang) {
+  const norm = (v) => (v.lang || '').replace('_', '-');
+  const usable = voices.filter((v) => !NOVELTY_VOICE_RE.test(v.name || ''));
+  const exact = usable.filter((v) => norm(v).toLowerCase() === lang.toLowerCase());
+  const pool = exact.length ? exact : usable.filter((v) => norm(v).toLowerCase().startsWith('en'));
+  if (!pool.length) return null;
+  const prefs = VOICE_PREFERENCES[lang] || [];
+  for (const name of prefs) {
+    const hit =
+      pool.find((v) => v.name === name) ||
+      pool.find((v) => (v.name || '').toLowerCase().startsWith(name.toLowerCase()));
+    if (hit) return hit;
+  }
+  return pool.find((v) => v.default) || pool[0];
+}
+
 function speak(text, accent = state.settings.accent) {
   if (!text) return;
   if (!('speechSynthesis' in window)) {
@@ -434,16 +483,13 @@ function speak(text, accent = state.settings.accent) {
   }
   try {
     speechSynthesis.cancel();
+    if (speechSynthesis.paused) speechSynthesis.resume();
     const u = new SpeechSynthesisUtterance(text);
     const lang = accent === 'uk' ? 'en-GB' : 'en-US';
     u.lang = lang;
     u.rate = 0.9;
     if (!voices.length) loadVoices();
-    const norm = (v) => (v.lang || '').replace('_', '-');
-    const voice =
-      voices.find((v) => norm(v) === lang) ||
-      voices.find((v) => norm(v).startsWith(accent === 'uk' ? 'en-GB' : 'en-US')) ||
-      voices.find((v) => norm(v).startsWith('en'));
+    const voice = pickVoice(lang);
     if (voice) u.voice = voice;
     speechSynthesis.speak(u);
   } catch {
