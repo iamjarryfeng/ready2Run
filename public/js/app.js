@@ -202,10 +202,10 @@ function formatPhone(p) {
 
 function createDefaultState(clientId) {
   return {
-    version: 2,
+    version: 3,
     clientId: clientId || getCookie('r2r_client') || getCookie('ql_client') || randomId(),
     settings: {
-      theme: 'dark',
+      theme: 'light',
       accent: 'us',
       autoSpeak: true,
       showKeyboard: false,
@@ -236,11 +236,12 @@ function normalizeState(input) {
   const st = input.stats && typeof input.stats === 'object' ? input.stats : {};
   const num = (v) => (Number.isFinite(Number(v)) && Number(v) > 0 ? Number(v) : 0);
   const legacy = Number(input.version) < 2;
+  const legacyTheme = Number(input.version) < 3;
   return {
-    version: 2,
+    version: 3,
     clientId: /^[A-Za-z0-9_-]{8,64}$/.test(input.clientId || '') ? input.clientId : def.clientId,
     settings: {
-      theme: s.theme === 'light' ? 'light' : 'dark',
+      theme: legacyTheme ? 'light' : (s.theme === 'dark' ? 'dark' : 'light'),
       accent: s.accent === 'uk' ? 'uk' : 'us',
       autoSpeak: s.autoSpeak !== false,
       showKeyboard: legacy ? false : s.showKeyboard === true,
@@ -327,15 +328,6 @@ async function bootstrapState() {
 }
 
 const state = await bootstrapState();
-
-const savedTheme = (() => {
-  try {
-    return localStorage.getItem(THEME_KEY) || localStorage.getItem(LEGACY_THEME_KEY);
-  } catch {
-    return null;
-  }
-})();
-if (savedTheme === 'light' || savedTheme === 'dark') state.settings.theme = savedTheme;
 
 /* ------------------------------ persistence -------------------------------- */
 
@@ -2046,7 +2038,7 @@ function dismissSummary(r) {
 /* --------------------------------- settings -------------------------------- */
 
 function applyTheme() {
-  const theme = state.settings.theme === 'light' ? 'light' : 'dark';
+  const theme = state.settings.theme === 'dark' ? 'dark' : 'light';
   document.documentElement.dataset.theme = theme;
   els.themeToggle.textContent = theme === 'dark' ? '☀' : '☾';
   const meta = document.querySelector('meta[name="theme-color"]');
