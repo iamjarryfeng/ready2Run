@@ -12,6 +12,7 @@ const LEGACY_THEME_KEY = 'qwerty-learn-theme';
 const DAILY_GOAL = 20; // words
 
 const TOUCH_MODE = window.matchMedia('(pointer: coarse)').matches || navigator.maxTouchPoints > 0;
+let practicePointerActive = false;
 
 const MAX_PRIORITY = 5;
 const PRIORITY_LABELS = ['', '低', '中', '高', '很高', '极高'];
@@ -2182,6 +2183,10 @@ function showView(name) {
   if (currentView === 'practice' && name !== 'practice') pauseTimer();
   if (currentView === 'cloze' && name !== 'cloze') pauseClozeTimer();
   if (name !== 'practice' && TOUCH_MODE && els.touchInput) els.touchInput.blur();
+  if (name !== 'practice') {
+    document.body.classList.remove('kb-open');
+    practicePointerActive = false;
+  }
   currentView = name;
   $$('.view').forEach((v) => v.classList.toggle('hidden', v.id !== `view-${name}`));
   $$('.nav-item').forEach((b) => b.classList.toggle('active', b.dataset.view === name));
@@ -2303,12 +2308,14 @@ function bindEvents() {
   els.btnSpeak.addEventListener('click', (e) => {
     e.currentTarget.blur();
     if (currentWord) speak(currentWord.name);
+    if (TOUCH_MODE && currentView === 'practice') focusPracticeStage();
   });
   els.phoneticRow.addEventListener('click', (e) => {
     const btn = e.target.closest('.phonetic-btn');
     if (!btn || !currentWord) return;
     btn.blur();
     speak(currentWord.name, btn.dataset.accent);
+    if (TOUCH_MODE && currentView === 'practice') focusPracticeStage();
   });
   els.stage.addEventListener('click', () => focusPracticeStage());
   els.touchInput.addEventListener('input', () => {
@@ -2320,6 +2327,49 @@ function bindEvents() {
       handleChar(ch);
     }
   });
+  const practiceView = document.getElementById('view-practice');
+  if (practiceView) {
+    practiceView.addEventListener(
+      'pointerdown',
+      () => {
+        if (TOUCH_MODE) practicePointerActive = true;
+      },
+      true
+    );
+  }
+  els.touchInput.addEventListener('focus', () => {
+    if (!TOUCH_MODE) return;
+    if (practicePointerActive) document.body.classList.add('kb-open');
+    const align = () => {
+      if (currentView === 'practice' && document.activeElement === els.touchInput && document.body.classList.contains('kb-open')) {
+        window.scrollTo(0, 0);
+      }
+    };
+    requestAnimationFrame(align);
+    setTimeout(align, 320);
+  });
+  els.touchInput.addEventListener('blur', () => {
+    document.body.classList.remove('kb-open');
+  });
+  if (els.stage) {
+    els.stage.addEventListener('pointerdown', () => {
+      if (TOUCH_MODE && currentView === 'practice') {
+        document.body.classList.add('kb-open');
+        const align = () => {
+          if (document.activeElement === els.touchInput) window.scrollTo(0, 0);
+        };
+        requestAnimationFrame(align);
+        setTimeout(align, 320);
+      }
+    });
+  }
+  const keepVisible = () => {
+    if (TOUCH_MODE && currentView === 'practice' && document.activeElement === els.touchInput && document.body.classList.contains('kb-open')) {
+      requestAnimationFrame(() => window.scrollTo(0, 0));
+    }
+  };
+  if (window.visualViewport) window.visualViewport.addEventListener('resize', keepVisible);
+  window.addEventListener('resize', keepVisible);
   els.touchInput.addEventListener('keydown', (e) => {
     if (e.key === 'Escape') {
       e.preventDefault();

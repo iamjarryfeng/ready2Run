@@ -2129,6 +2129,41 @@ body.touch-mode .touch-input {
   }
 }
 
+/* Mobile: when the soft keyboard is open, focus on the word card only */
+@media (max-width: 640px) {
+  body.kb-open .topbar,
+  body.kb-open .practice-head,
+  body.kb-open .stats-row,
+  body.kb-open .progress-track,
+  body.kb-open .controls,
+  body.kb-open .keyboard-wrap {
+    display: none !important;
+  }
+
+  body.kb-open .view#view-practice {
+    padding-top: 10px;
+    padding-bottom: 10px;
+  }
+
+  body.kb-open .stage {
+    min-height: 210px;
+    padding: 18px 14px 14px;
+  }
+
+  body.kb-open .word {
+    font-size: clamp(2rem, 12vw, 2.9rem);
+    margin: 4px 0 8px;
+  }
+
+  body.kb-open .phonetic-row {
+    margin-bottom: 4px;
+  }
+
+  body.kb-open .stage-foot {
+    margin-top: 12px;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
