@@ -70,5 +70,14 @@
     "category": "专业英语",
     "count": 1700,
     "file": "it.json"
+  },
+  {
+    "id": "toeic",
+    "name": "托业 TOEIC",
+    "fullName": "托业考试词汇",
+    "description": "托业 TOEIC 职场与商务英语高频词汇",
+    "category": "商务英语",
+    "count": 1685,
+    "file": "toeic.json"
   }
 ]

@@ -46,5 +46,11 @@
     "total": 1700,
     "covered": 1066,
     "pct": "62.7"
+  },
+  {
+    "id": "toeic",
+    "total": 1685,
+    "covered": 919,
+    "pct": "54.5"
   }
 ]

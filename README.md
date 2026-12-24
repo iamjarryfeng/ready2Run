@@ -6,7 +6,7 @@
   <a href="https://119.28.56.76.sslip.io"><img src="https://img.shields.io/badge/Live%20Demo-Try%20Now-10b981?style=flat-square&logo=googlechrome&logoColor=white" alt="Live Demo" /></a>
   <a href="https://github.com/iamjarryfeng/ready2Run/actions/workflows/ci.yml"><img src="https://github.com/iamjarryfeng/ready2Run/actions/workflows/ci.yml/badge.svg" alt="CI" /></a>
   <img src="https://img.shields.io/badge/Node.js-%E2%89%A5%2022.5%20%C2%B7%200%20deps-3ddc97?style=flat-square&logo=node.js&logoColor=white" alt="Node.js ≥ 22.5 · 0 dependencies" />
-  <img src="https://img.shields.io/badge/ready2Run-8%20dicts%20%C2%B7%2020%2C576%20words%20%C2%B7%2010%2C654%20cloze-6f8bff?style=flat-square" alt="8 dictionaries · 20,576 words · 10,654 cloze sentences" />
+  <img src="https://img.shields.io/badge/ready2Run-9%20dicts%20%C2%B7%2022%2C261%20words%20%C2%B7%2011%2C573%20cloze-6f8bff?style=flat-square" alt="9 dictionaries · 22,261 words · 11,573 cloze sentences" />
   <img src="https://img.shields.io/badge/license-GPL--3.0-ff5d73?style=flat-square" alt="License GPL-3.0" />
 </p>
 
@@ -216,7 +216,7 @@ flowchart LR
 
 ## 📚 词库与句子覆盖
 
-内置 **8 个词库、20,576 个单词**，以及 **10,654 道句子填空题**：
+内置 **9 个词库、22,261 个单词**，以及 **11,573 道句子填空题**：
 
 | 词库 | 分类 | 词数 | 句子填空题 | 覆盖率 |
 | --- | --- | ---: | ---: | ---: |
@@ -226,9 +226,10 @@ flowchart LR
 | **雅思 IELTS** | 出国考试 | 3,575 | 1,518 | 42.5% |
 | **托福 TOEFL** | 出国考试 | 4,264 | 1,369 | 32.1% |
 | **GRE 1500** | 出国考试 | 1,530 | 261 | 17.1% |
+| **托业 TOEIC** | 商务英语 | 1,685 | 919 | 54.5% |
 | **新概念英语 2** | 经典教材 | 830 | 602 | 72.5% |
 | **程序员英语** IT / 编程词汇 | 专业英语 | 1,700 | 1,066 | 62.7% |
-| **合计** | | **20,576** | **10,654** | |
+| **合计** | | **22,261** | **11,573** | |
 
 > 句子填空仅包含在双语例句语料中出现过的单词（含复数、过去式、进行时等屈折变化形式）。
 
@@ -262,7 +263,7 @@ ready2Run/
 │   ├── sw.js                  # Service Worker（离线缓存）
 │   └── js/app.js              # 前端全部逻辑
 ├── data/
-│   ├── dicts/                 # 8 个词库 + index.json 元信息
+│   ├── dicts/                 # 9 个词库 + index.json 元信息
 │   ├── sentences/             # 句子填空题目 + 覆盖统计 + 语料许可说明
 │   └── ready2run.db           # SQLite 数据库（运行时生成，已加入 .gitignore）
 ├── docs/                      # README 图片资源（banner / screenshots / social preview）
@@ -359,7 +360,7 @@ ready2Run/
 - 📕 **Priority-based mistake notebook** — every word has a priority from Lv.1 to Lv.5. Repeated mistakes escalate priority; correct reviews lower it until the word is mastered and removed. Words are always reviewed from highest to lowest priority.
 - 📊 **Statistics** — totals, best WPM, accuracy, a 7-day activity chart, and recent session history.
 - 🗄️ **Built-in SQLite persistence** — powered by Node.js `node:sqlite`; no external database or native addon required.
-- 🎨 **Polished UI** — dark / light themes, responsive layout, 8 dictionaries (CET-4/6, IELTS, TOEFL, GRE, Kaoyan, NCE 2, IT English), 20,576 words and 10,654 cloze sentences.
+- 🎨 **Polished UI** — dark / light themes, responsive layout, 9 dictionaries (CET-4/6, IELTS, TOEFL, TOEIC, GRE, Kaoyan, NCE 2, IT English), 22,261 words and 11,573 cloze sentences.
 
 ### Quick start
 
