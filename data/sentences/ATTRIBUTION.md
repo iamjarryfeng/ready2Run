@@ -13,7 +13,8 @@
 3. 以词库单词（含常见屈折变化形式：复数、过去式、进行时、比较级等）作为整词匹配；
 4. 每个单词选取得分最高、且未被其他单词占用的例句，并挖去目标词生成填空题；
 5. 中文翻译优先选择简体中文版本；
-6. 人工清理了明显与词义不符的专有名词/派生词误匹配（如 `hamlet` 与《哈姆雷特》、`moth` 与 `mother` 等）；其中 `hamlet` 词条使用项目自编例句 *He lives in a small hamlet near the river.*
+6. 人工清理了明显与词义不符的专有名词/派生词误匹配（如 `hamlet` 与《哈姆雷特》、`moth` 与 `mother` 等）；其中 `hamlet` 词条使用项目自编例句 *He lives in a small hamlet near the river.*；
+7. 人工替换了 19 条不适合学习场景的粗俗 / 成人向例句（如 `committee`、`tiny`、`mattress`、`shove` 等），统一改为项目自编的干净例句。
 
 字段说明：
 
