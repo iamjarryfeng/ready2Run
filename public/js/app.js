@@ -64,6 +64,7 @@ const els = {
   wordDisplay: $('#wordDisplay'),
   transDisplay: $('#transDisplay'),
   stageHint: $('#stageHint'),
+  spaceHint: $('#spaceHint'),
   wrongFlag: $('#wrongFlag'),
   btnRestart: $('#btnRestart'),
   btnSkip: $('#btnSkip'),
@@ -771,6 +772,7 @@ function beginWord() {
   errorAt = -1;
   wordErrored = false;
   els.wrongFlag.hidden = true;
+  if (els.spaceHint) els.spaceHint.hidden = !currentWord.name.includes(' ');
   els.stageHint.textContent = TOUCH_MODE ? '轻点输入区域，使用手机键盘输入' : '开始输入即可计时';
   els.stageHint.classList.toggle('hidden', !!(session && session.started));
   renderWord();
@@ -868,7 +870,8 @@ function handleChar(key) {
   session.keys++;
   daily.keys = (daily.keys || 0) + 1;
 
-  if (key.toLowerCase() === expected.toLowerCase()) {
+  const typedMatches = expected === ' ' ? key === ' ' || key === '·' : key.toLowerCase() === expected.toLowerCase();
+  if (typedMatches) {
     session.correctChars++;
     typed++;
     errorAt = -1;
