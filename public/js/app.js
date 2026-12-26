@@ -1023,7 +1023,13 @@ function renderWordExample() {
     els.exampleEn.textContent = q.en;
   }
   els.exampleZh.textContent = q.zh || '';
-  els.exampleSource.textContent = q.source === 'AI' ? 'AI 组句' : `例句 · ${q.source || 'Tatoeba'}`;
+  if (q.source === 'AI') {
+    els.exampleSource.textContent = '';
+    els.exampleSource.hidden = true;
+  } else {
+    els.exampleSource.hidden = false;
+    els.exampleSource.textContent = `例句 · ${q.source || 'Tatoeba'}`;
+  }
   els.wordExample.classList.remove('hidden');
 }
 
