@@ -63,6 +63,19 @@ for (const meta of dicts) {
   }
 }
 
+// Example sentences (typing page)
+const EXAMPLE_DIR = path.join(ROOT, 'data', 'examples');
+for (const meta of dicts) {
+  const exFile = path.join(EXAMPLE_DIR, meta.id + '.json');
+  if (!fs.existsSync(exFile)) {
+    fail(`${meta.id}: missing examples file`);
+    continue;
+  }
+  const ex = JSON.parse(fs.readFileSync(exFile, 'utf8'));
+  for (const [word, item] of Object.entries(ex)) {
+    if (!item.en || !item.zh) fail(`${meta.id}: example for "${word}" missing en/zh`);
+  }
+}
 console.log(`\nTotal: ${totalWords} words, ${totalSentences} cloze questions`);
 if (errors) {
   console.error(`\n✗ ${errors} problem(s) found`);

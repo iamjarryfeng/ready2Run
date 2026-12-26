@@ -62,10 +62,14 @@ const els = {
   touchInput: $('#touchInput'),
   phoneticRow: $('#phoneticRow'),
   wordDisplay: $('#wordDisplay'),
+  wordTypes: $('#wordTypes'),
   transDisplay: $('#transDisplay'),
+  wordExample: $('#wordExample'),
+  exampleEn: $('#exampleEn'),
+  exampleZh: $('#exampleZh'),
+  exampleSource: $('#exampleSource'),
   stageHint: $('#stageHint'),
   spaceHint: $('#spaceHint'),
-  wrongFlag: $('#wrongFlag'),
   btnRestart: $('#btnRestart'),
   btnSkip: $('#btnSkip'),
   btnSpeak: $('#btnSpeak'),
@@ -394,6 +398,8 @@ let currentView = 'practice';
 let toastTimer = null;
 let modalDismissHandler = null;
 let typingDictId = null;
+const examplesCache = new Map();
+let currentExamples = null;
 
 // cloze (fill-in-the-blank) mode
 let clozeCache = new Map();
@@ -741,7 +747,9 @@ async function selectDict(id, { silent = false } = {}) {
     return;
   }
   if (currentDictId !== id) return;
+  currentExamples = examplesCache.get(id) || null;
   startDictSession();
+  loadExamplesFor(id);
   if (currentView === 'practice') focusPracticeStage();
   if (!silent) toast(`已切换到 ${meta.name} · ${meta.count} 词`);
   closeSidebar();
@@ -776,6 +784,7 @@ function startWrongBookReview(names = null) {
   stopTimer();
   mode = 'wrongbook';
   typingDictId = null;
+  currentExamples = null;
   words = entries.map((w) => ({
     name: w.name,
     trans: w.trans || [],
@@ -802,13 +811,15 @@ function beginWord() {
   typed = 0;
   errorAt = -1;
   wordErrored = false;
-  els.wrongFlag.hidden = true;
   if (els.spaceHint) els.spaceHint.hidden = !currentWord.name.includes(' ');
   els.stageHint.textContent = TOUCH_MODE ? '轻点输入区域，使用手机键盘输入' : '开始输入即可计时';
   els.stageHint.classList.toggle('hidden', !!(session && session.started));
+  currentExamples = mode === 'dict' ? examplesCache.get(currentDictId) || null : null;
   renderWord();
   renderPhonetic();
+  renderWordTypes();
   renderTrans();
+  renderWordExample();
   updateKeyboardHighlight();
   updateStatsDisplays();
   if (TOUCH_MODE && currentView === 'practice') focusPracticeStage();
@@ -884,6 +895,98 @@ function renderTrans() {
   els.transDisplay.replaceChildren(frag);
 }
 
+const POS_NAMES = {
+  n: 'n.', v: 'v.', vt: 'vt.', vi: 'vi.', adj: 'adj.', a: 'adj.', adv: 'adv.', ad: 'adv.',
+  prep: 'prep.', conj: 'conj.', pron: 'pron.', num: 'num.', art: 'art.', int: 'int.',
+  interj: 'interj.', aux: 'aux.', modal: 'modal', abbr: 'abbr.', pl: 'pl.',
+};
+const POS_RE = /(?<![A-Za-z])(interj|adj|adv|prep|conj|pron|num|art|aux|modal|abbr|pl|vt|vi|ad|int|n|v|a)\./g;
+
+function extractWordTypes(trans) {
+  const out = [];
+  const seen = new Set();
+  for (const line of trans || []) {
+    POS_RE.lastIndex = 0;
+    let m;
+    while ((m = POS_RE.exec(line))) {
+      const label = POS_NAMES[m[1].toLowerCase()] || m[1].toLowerCase() + '.';
+      if (!seen.has(label)) {
+        seen.add(label);
+        out.push(label);
+      }
+    }
+  }
+  return out;
+}
+
+function renderWordTypes() {
+  if (!els.wordTypes) return;
+  const types = currentWord ? extractWordTypes(currentWord.trans) : [];
+  if (!types.length) {
+    els.wordTypes.classList.add('hidden');
+    els.wordTypes.replaceChildren();
+    return;
+  }
+  els.wordTypes.replaceChildren(
+    ...types.map((t) => {
+      const span = document.createElement('span');
+      span.className = 'word-type';
+      span.textContent = t;
+      return span;
+    })
+  );
+  els.wordTypes.classList.remove('hidden');
+}
+
+async function fetchExamples(id) {
+  if (examplesCache.has(id)) return examplesCache.get(id);
+  const res = await fetch(`/api/examples/${encodeURIComponent(id)}`);
+  if (!res.ok) throw new Error('加载例句失败');
+  const data = await res.json();
+  examplesCache.set(id, data);
+  return data;
+}
+
+async function loadExamplesFor(id) {
+  let map = examplesCache.get(id);
+  if (!map) {
+    try {
+      map = await fetchExamples(id);
+    } catch {
+      return;
+    }
+  }
+  if (mode !== 'dict' || currentDictId !== id) return;
+  currentExamples = map;
+  if (currentWord) renderWordExample();
+}
+
+function renderWordExample() {
+  if (!els.wordExample) return;
+  const q = currentWord && mode === 'dict' && currentExamples ? currentExamples[currentWord.name] : null;
+  if (!q || !q.en) {
+    els.wordExample.classList.add('hidden');
+    return;
+  }
+  const target = q.form || currentWord.name;
+  const escaped = target.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  const re = new RegExp(escaped, 'i');
+  const m = q.en.match(re);
+  els.exampleEn.replaceChildren();
+  if (m && m.index !== undefined) {
+    const idx = m.index;
+    els.exampleEn.append(document.createTextNode(q.en.slice(0, idx)));
+    const strong = document.createElement('strong');
+    strong.textContent = q.en.slice(idx, idx + m[0].length);
+    els.exampleEn.append(strong, document.createTextNode(q.en.slice(idx + m[0].length)));
+  } else {
+    els.exampleEn.textContent = q.en;
+  }
+  els.exampleZh.textContent = q.zh || '';
+  els.exampleSource.textContent = q.source === 'AI' ? 'AI 组句' : `例句 · ${q.source || 'Tatoeba'}`;
+  els.wordExample.classList.remove('hidden');
+}
+
 /* ------------------------------ typing handling ---------------------------- */
 
 function handleChar(key) {
@@ -922,7 +1025,6 @@ function handleChar(key) {
     if (state.settings.errorSound) playErrorSound();
     pulseKey(key);
     renderWord();
-    els.wrongFlag.hidden = false;
   }
   updateStatsDisplays();
   saveState();
@@ -950,7 +1052,6 @@ function completeWord() {
     else playCorrectSound();
   }
   inputLocked = true;
-  els.wrongFlag.hidden = true;
   updateWrongBadge();
   updateDailyMini();
   updateStatsDisplays();

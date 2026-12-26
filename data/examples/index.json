@@ -1,0 +1,74 @@
+[
+  {
+    "id": "cet4",
+    "total": 2607,
+    "covered": 2606,
+    "ai": 1560,
+    "tatoeba": 1045,
+    "fallback": 1
+  },
+  {
+    "id": "cet6",
+    "total": 2345,
+    "covered": 2345,
+    "ai": 1647,
+    "tatoeba": 698,
+    "fallback": 0
+  },
+  {
+    "id": "kaoyan",
+    "total": 3725,
+    "covered": 3719,
+    "ai": 2471,
+    "tatoeba": 1246,
+    "fallback": 2
+  },
+  {
+    "id": "ielts",
+    "total": 3575,
+    "covered": 3542,
+    "ai": 2531,
+    "tatoeba": 1000,
+    "fallback": 11
+  },
+  {
+    "id": "toefl",
+    "total": 4264,
+    "covered": 4254,
+    "ai": 3201,
+    "tatoeba": 1049,
+    "fallback": 4
+  },
+  {
+    "id": "gre",
+    "total": 1530,
+    "covered": 1517,
+    "ai": 1302,
+    "tatoeba": 203,
+    "fallback": 12
+  },
+  {
+    "id": "nce2",
+    "total": 830,
+    "covered": 810,
+    "ai": 392,
+    "tatoeba": 367,
+    "fallback": 51
+  },
+  {
+    "id": "it",
+    "total": 1700,
+    "covered": 1066,
+    "ai": 0,
+    "tatoeba": 0,
+    "fallback": 1066
+  },
+  {
+    "id": "toeic",
+    "total": 1685,
+    "covered": 1637,
+    "ai": 941,
+    "tatoeba": 687,
+    "fallback": 9
+  }
+]

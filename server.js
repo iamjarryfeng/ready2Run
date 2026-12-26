@@ -17,6 +17,7 @@ const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const PUBLIC_DIR = path.join(__dirname, 'public');
 const DICT_DIR = path.join(__dirname, 'data', 'dicts');
 const SENTENCE_DIR = path.join(__dirname, 'data', 'sentences');
+const EXAMPLES_DIR = path.join(__dirname, 'data', 'examples');
 
 const PORT = Number(process.env.PORT) || 3000;
 const HOST = process.env.HOST || '127.0.0.1';
@@ -69,6 +70,22 @@ async function loadSentences(id) {
     sentenceCache.set(id, await fsp.readFile(path.join(SENTENCE_DIR, id + '.json'), 'utf8'));
   }
   return sentenceCache.get(id);
+}
+
+/* --------------------------------- examples ------------------------------- */
+
+const exampleCache = new Map();
+
+async function loadExamples(id) {
+  if (!dictMeta.has(id)) return null;
+  if (!exampleCache.has(id)) {
+    try {
+      exampleCache.set(id, await fsp.readFile(path.join(EXAMPLES_DIR, id + '.json'), 'utf8'));
+    } catch {
+      return null;
+    }
+  }
+  return exampleCache.get(id);
 }
 
 /* --------------------------------- database -------------------------------- */
@@ -152,6 +169,13 @@ async function handleApi(req, res, url) {
   if (sentenceMatch && req.method === 'GET') {
     const raw = await loadSentences(sentenceMatch[1]);
     if (raw === null) return sendJson(req, res, 404, { error: 'Sentences not found' });
+    return sendJson(req, res, 200, raw, 'public, max-age=3600');
+  }
+
+  const exampleMatch = pathname.match(/^\/api\/examples\/([a-z0-9_-]+)$/);
+  if (exampleMatch && req.method === 'GET') {
+    const raw = await loadExamples(exampleMatch[1]);
+    if (raw === null) return sendJson(req, res, 404, { error: 'Examples not found' });
     return sendJson(req, res, 200, raw, 'public, max-age=3600');
   }
 
