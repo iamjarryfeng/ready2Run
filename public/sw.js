@@ -3,7 +3,7 @@
  * - Dictionary / cloze data API (GET): stale-while-revalidate with offline fallback
  * - /api/progress: network only (never cached)
  */
-const VERSION = 'v3';
+const VERSION = 'v4';
 const SHELL_CACHE = `ready2run-shell-${VERSION}`;
 const DATA_CACHE = `ready2run-data-${VERSION}`;
 
@@ -25,7 +25,7 @@ const SHELL_ASSETS = [
   '/sounds/correct.wav',
 ];
 
-const DATA_API_RE = /^\/api\/(dicts|dicts\/[a-z0-9_-]+|sentences|sentences\/[a-z0-9_-]+|examples|examples\/[a-z0-9_-]+)$/;
+const DATA_API_RE = /^\/api\/(dicts|dicts\/[a-z0-9_-]+|sentences|sentences\/[a-z0-9_-]+|examples|examples\/[a-z0-9_-]+|pos)$/;
 
 self.addEventListener('install', (event) => {
   event.waitUntil(

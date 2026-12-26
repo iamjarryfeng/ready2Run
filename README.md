@@ -87,10 +87,10 @@
 
 - **逐字母实时反馈**：已完成 / 当前位置（闪烁光标）/ 未输入 / 拼写错误（红色抖动）一目了然
 - **实时数据面板**：速度（WPM）、正确率、用时、进度条
-- **拼错必须订正**：错误按键不计入进度，订正后才能继续，并自动收入错词本
+- **拼错从头重拼**：Qwerty Learner 同款动效 —— 错误字母标红、整词抖动约 0.3 秒后清空已输入内容，从第一个字母重新开始，并自动收入错词本
 - **首键计时 · 离开暂停**：第一次按键才开始计时，切换到其他页面自动暂停
 - **屏幕虚拟键盘**：默认收起，点击即可展开/收起；实时高亮下一个应敲按键，支持直接用鼠标或手指点击按键输入，盲打练习好帮手
-- **单词详情**：拼写页同步展示词性标签（`n.` / `v.` / `adj.` 等）、中文释义与例句（Tatoeba 例句 / AI 组句），拼写错误仅以红色字母标识，不弹提示条
+- **单词详情**：拼写页同步展示词性标签（实词 6 类：名词/动词/形容词/副词/代词/数词；虚词 4 类：冠词/介词/连词/感叹词，悬停可看说明）、中文释义与例句（Tatoeba 例句 / AI 组句），拼写错误仅以红色字母 + 抖动标识，不弹提示条
 - **断点续练**：每个词库独立保存练习位置，下次打开接着上次继续
 - **乱序练习**：可随时打乱词库顺序；`Esc` 快速跳过当前词
 
@@ -266,6 +266,7 @@ ready2Run/
 ├── data/
 │   ├── dicts/                 # 9 个词库 + index.json 元信息
 │   ├── examples/              # 拼写页例句数据（Tatoeba / AI 组句）
+│   ├── pos.json               # 词性数据（ECDICT）
 │   ├── sentences/             # 句子填空题目 + 覆盖统计 + 语料许可说明
 │   └── ready2run.db           # SQLite 数据库（运行时生成，已加入 .gitignore）
 ├── docs/                      # README 图片资源（banner / screenshots / social preview）
@@ -298,6 +299,7 @@ ready2Run/
 | `GET` | `/api/sentences` | 获取各词库句子填空覆盖统计 |
 | `GET` | `/api/sentences/:id` | 获取指定词库的句子填空题目（支持 gzip） |
 | `GET` | `/api/examples/:id` | 获取指定词库拼写页例句（支持 gzip） |
+| `GET` | `/api/pos` | 获取词性映射表（ECDICT） |
 | `GET` | `/api/progress?clientId=...` | 获取该客户端保存的全部学习进度 |
 | `PUT` / `POST` | `/api/progress?clientId=...` | 保存学习进度（JSON，上限 1MB） |
 | `DELETE` | `/api/progress?clientId=...` | 删除学习进度 |
@@ -390,6 +392,7 @@ Licensed under **GPL-3.0**. Dictionary data derived from [qwerty-learner](https:
 - **词库数据**整理自开源项目 [RealKai42/qwerty-learner](https://github.com/RealKai42/qwerty-learner)（GPL-3.0）的公开词库，并做了去重与可键入性清洗。
 - **句子填空例句**来自 [Tatoeba](https://tatoeba.org/) 英汉双语语料，遵循 [CC-BY 2.0 FR](https://creativecommons.org/licenses/by/2.0/fr/) 许可协议，详见 [`data/sentences/ATTRIBUTION.md`](data/sentences/ATTRIBUTION.md)。
 - 界面中的单词发音依赖浏览器 Web Speech API；按键 / 错误 / 完成提示音素材与拼写页例句（含 AI 组句）来自 [RealKai42/qwerty-learner](https://github.com/RealKai42/qwerty-learner)（GPL-3.0）。
+- 拼写页词性数据 `data/pos.json` 来自开源词典项目 [ECDICT](https://github.com/skywind3000/ECDICT)（MIT License），并与词库释义中的词性标记互补。
 - 拼写页例句来源说明详见 [`data/examples/ATTRIBUTION.md`](data/examples/ATTRIBUTION.md)。
 
 ---

@@ -819,7 +819,10 @@ body.touch-mode .touch-input {
 
 .word .char.error {
   color: var(--danger);
-  animation: shake 0.28s ease;
+}
+
+.word.shake {
+  animation: shake 0.26s;
 }
 
 .word .char.space {
@@ -848,8 +851,11 @@ body.touch-mode .touch-input {
   25% {
     transform: translateX(-4px);
   }
-  75% {
+  50% {
     transform: translateX(4px);
+  }
+  75% {
+    transform: translateX(-2px);
   }
 }
 
@@ -883,6 +889,13 @@ body.touch-mode .touch-input {
   background: var(--accent-soft);
   border: 1px solid color-mix(in srgb, var(--accent) 28%, transparent);
   letter-spacing: 0.01em;
+  cursor: help;
+}
+
+.word-type.func {
+  color: var(--success);
+  background: color-mix(in srgb, var(--success) 12%, transparent);
+  border-color: color-mix(in srgb, var(--success) 30%, transparent);
 }
 
 .word-example {

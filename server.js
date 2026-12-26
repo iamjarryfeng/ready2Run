@@ -88,6 +88,21 @@ async function loadExamples(id) {
   return exampleCache.get(id);
 }
 
+/* ------------------------------ parts of speech --------------------------- */
+
+const POS_FILE = path.join(__dirname, 'data', 'pos.json');
+let posCache = null;
+async function loadPos() {
+  if (posCache === null) {
+    try {
+      posCache = await fsp.readFile(POS_FILE, 'utf8');
+    } catch {
+      posCache = '{}';
+    }
+  }
+  return posCache;
+}
+
 /* --------------------------------- database -------------------------------- */
 
 await migrateLegacyProgress();
@@ -177,6 +192,10 @@ async function handleApi(req, res, url) {
     const raw = await loadExamples(exampleMatch[1]);
     if (raw === null) return sendJson(req, res, 404, { error: 'Examples not found' });
     return sendJson(req, res, 200, raw, 'public, max-age=3600');
+  }
+
+  if (pathname === '/api/pos' && req.method === 'GET') {
+    return sendJson(req, res, 200, await loadPos(), 'public, max-age=3600');
   }
 
   if (pathname === '/api/progress') {

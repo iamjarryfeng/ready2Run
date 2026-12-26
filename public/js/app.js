@@ -400,6 +400,8 @@ let modalDismissHandler = null;
 let typingDictId = null;
 const examplesCache = new Map();
 let currentExamples = null;
+let posMap = null;
+let errorResetTimer = null;
 
 // cloze (fill-in-the-blank) mode
 let clozeCache = new Map();
@@ -807,6 +809,8 @@ function startWrongBookReview(names = null) {
 
 function beginWord() {
   if (!order.length) return;
+  clearTimeout(errorResetTimer);
+  errorResetTimer = null;
   currentWord = words[order[cursor]];
   typed = 0;
   errorAt = -1;
@@ -889,39 +893,62 @@ function renderTrans() {
   const frag = document.createDocumentFragment();
   for (const line of currentWord.trans || []) {
     const div = document.createElement('div');
-    div.textContent = line;
+    div.textContent = cleanMeaning(line);
     frag.appendChild(div);
   }
   els.transDisplay.replaceChildren(frag);
 }
 
-const POS_NAMES = {
-  n: 'n.', v: 'v.', vt: 'vt.', vi: 'vi.', adj: 'adj.', a: 'adj.', adv: 'adv.', ad: 'adv.',
-  prep: 'prep.', conj: 'conj.', pron: 'pron.', num: 'num.', art: 'art.', int: 'int.',
-  interj: 'interj.', aux: 'aux.', modal: 'modal', abbr: 'abbr.', pl: 'pl.',
+const POS_INFO = {
+  n: { label: 'n.', name: '名词', kind: '实词', desc: '人、事、物或抽象概念，分可数/不可数、专有/普通（book, water, Beijing）' },
+  v: { label: 'v.', name: '动词', kind: '实词', desc: '动作或状态：实义动词（及物/不及物）、系动词、助动词、情态动词（run, be, do, can）' },
+  adj: { label: 'adj.', name: '形容词', kind: '实词', desc: '修饰名词或代词，说明特征/状态（good, tall, boring）' },
+  adv: { label: 'adv.', name: '副词', kind: '实词', desc: '修饰动词、形容词、副词或全句，表方式、程度、时间等（quickly, very, here）' },
+  pron: { label: 'pron.', name: '代词', kind: '实词', desc: '替代名词或短语，如人称、物主、指示、疑问代词等（he, mine, this, who）' },
+  num: { label: 'num.', name: '数词', kind: '实词', desc: '数量或顺序，分基数词和序数词（one, first）' },
+  art: { label: 'art.', name: '冠词', kind: '虚词', desc: '限定名词，分不定冠词和定冠词（a, an, the）' },
+  prep: { label: 'prep.', name: '介词', kind: '虚词', desc: '放在名词/代词前表时间、地点、方向、关系（in, on, at, for）' },
+  conj: { label: 'conj.', name: '连词', kind: '虚词', desc: '连接词、短语或句子，分并列连词和从属连词（and, but, because）' },
+  int: { label: 'int.', name: '感叹词', kind: '虚词', desc: '表达强烈情绪或招呼（wow, oh, ouch）' },
 };
-const POS_RE = /(?<![A-Za-z])(interj|adj|adv|prep|conj|pron|num|art|aux|modal|abbr|pl|vt|vi|ad|int|n|v|a)\./g;
+const POS_ALIAS = { a: 'adj', ad: 'adv', vt: 'v', vi: 'v', interj: 'int', aux: 'v', modal: 'v', pl: 'n', abbr: '' };
+const POS_TOKEN_SRC = 'interj|adj|adv|prep|conj|pron|num|art|aux|modal|abbr|pl|vt|vi|ad|int|n|v|a';
+const POS_RE = new RegExp(`(?<![A-Za-z])(${POS_TOKEN_SRC})\\.`, 'gi');
+const POS_LEAD_RE = new RegExp(`^\\s*(?:(?:${POS_TOKEN_SRC})\\s*\\.\\s*(?:[&/,，、]?\\s*(?:${POS_TOKEN_SRC})\\s*\\.\\s*)*)+`, 'i');
+const POS_PAREN_RE = new RegExp(`\\s*[\\(（]\\s*(?:${POS_TOKEN_SRC})\\s*\\.\\s*[\\)）]`, 'gi');
+const POS_INLINE_RE = new RegExp(`(?<![A-Za-z])(?:${POS_TOKEN_SRC})\\.\\s*`, 'gi');
 
-function extractWordTypes(trans) {
+function extractWordTypes(trans, wordName) {
   const out = [];
   const seen = new Set();
+  const add = (rawKey) => {
+    const key = Object.prototype.hasOwnProperty.call(POS_ALIAS, rawKey) ? POS_ALIAS[rawKey] : rawKey;
+    if (!key || !POS_INFO[key] || seen.has(key)) return;
+    seen.add(key);
+    out.push(key);
+  };
   for (const line of trans || []) {
     POS_RE.lastIndex = 0;
     let m;
-    while ((m = POS_RE.exec(line))) {
-      const label = POS_NAMES[m[1].toLowerCase()] || m[1].toLowerCase() + '.';
-      if (!seen.has(label)) {
-        seen.add(label);
-        out.push(label);
-      }
-    }
+    while ((m = POS_RE.exec(line))) add(m[1].toLowerCase());
+  }
+  if (wordName && posMap) {
+    const fromDict = posMap[wordName.toLowerCase()] || [];
+    for (const t of fromDict) add(String(t).toLowerCase());
   }
   return out;
 }
 
+function cleanMeaning(line) {
+  let out = line.replace(POS_LEAD_RE, '').replace(POS_PAREN_RE, '');
+  out = out.replace(POS_INLINE_RE, '');
+  out = out.replace(/\s+/g, ' ').replace(/\s*([，；：、。？！])\s*/g, '$1').trim();
+  return out || line.trim();
+}
+
 function renderWordTypes() {
   if (!els.wordTypes) return;
-  const types = currentWord ? extractWordTypes(currentWord.trans) : [];
+  const types = currentWord ? extractWordTypes(currentWord.trans, currentWord.name) : [];
   if (!types.length) {
     els.wordTypes.classList.add('hidden');
     els.wordTypes.replaceChildren();
@@ -929,13 +956,26 @@ function renderWordTypes() {
   }
   els.wordTypes.replaceChildren(
     ...types.map((t) => {
+      const info = POS_INFO[t];
       const span = document.createElement('span');
-      span.className = 'word-type';
-      span.textContent = t;
+      span.className = 'word-type' + (info.kind === '虚词' ? ' func' : '');
+      span.textContent = `${info.label} ${info.name}`;
+      span.title = `${info.kind} · ${info.name} ${info.label}：${info.desc}`;
       return span;
     })
   );
   els.wordTypes.classList.remove('hidden');
+}
+
+async function loadPosMap() {
+  try {
+    const res = await fetch('/api/pos');
+    if (!res.ok) return;
+    posMap = await res.json();
+    if (currentWord) renderWordTypes();
+  } catch {
+    /* ignore */
+  }
 }
 
 async function fetchExamples(id) {
@@ -1025,6 +1065,22 @@ function handleChar(key) {
     if (state.settings.errorSound) playErrorSound();
     pulseKey(key);
     renderWord();
+    // Qwerty Learner style: show the wrong letter in red, shake the word, then restart from the first letter
+    els.wordDisplay.classList.remove('shake');
+    void els.wordDisplay.offsetWidth;
+    els.wordDisplay.classList.add('shake');
+    inputLocked = true;
+    clearTimeout(errorResetTimer);
+    errorResetTimer = setTimeout(() => {
+      els.wordDisplay.classList.remove('shake');
+      inputLocked = false;
+      if (!currentWord || !session || session.finished) return;
+      typed = 0;
+      errorAt = -1;
+      renderWord();
+      updateKeyboardHighlight();
+      updateStatsDisplays();
+    }, 300);
   }
   updateStatsDisplays();
   saveState();
@@ -2744,6 +2800,7 @@ async function init() {
   if (TOUCH_MODE) document.body.classList.add('touch-mode');
   initPWA();
   ensureSoundBuffers();
+  loadPosMap();
   buildKeyboard();
   bindEvents();
   syncSettingsUI();
