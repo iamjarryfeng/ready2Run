@@ -787,7 +787,10 @@ body.touch-mode .touch-input {
 .word .char {
   position: relative;
   display: inline-block;
-  transition: color 0.1s ease, transform 0.12s ease;
+  padding: 0.02em 0.035em;
+  margin: -0.02em -0.035em;
+  border-radius: 0.16em;
+  transition: color 0.12s ease, background-color 0.12s ease, box-shadow 0.12s ease, transform 0.12s ease;
 }
 
 .word .char.pending {
@@ -799,23 +802,28 @@ body.touch-mode .touch-input {
 }
 
 .word .char.active {
-  color: var(--text-2);
+  color: var(--accent);
+  background: var(--accent-soft);
+  box-shadow: 0 0 0 1.5px color-mix(in srgb, var(--accent) 38%, transparent);
 }
 
 .word .char.active::after {
   content: "";
   position: absolute;
-  left: 2px;
-  right: 2px;
-  bottom: -4px;
+  left: 20%;
+  right: 20%;
+  bottom: -0.16em;
   height: 3px;
   border-radius: 3px;
   background: var(--accent);
+  box-shadow: 0 0 8px var(--accent-glow);
   animation: caretPulse 1s ease-in-out infinite;
 }
 
 .word .char.error {
   color: var(--danger);
+  background: var(--danger-soft);
+  box-shadow: 0 0 0 1.5px color-mix(in srgb, var(--danger) 42%, transparent);
   animation: shake 0.28s ease;
 }
 
