@@ -386,7 +386,7 @@ Licensed under **GPL-3.0**. Dictionary data derived from [qwerty-learner](https:
 - 本项目代码基于 **[GNU General Public License v3.0](LICENSE)** 开源。
 - **词库数据**整理自开源项目 [RealKai42/qwerty-learner](https://github.com/RealKai42/qwerty-learner)（GPL-3.0）的公开词库，并做了去重与可键入性清洗。
 - **句子填空例句**来自 [Tatoeba](https://tatoeba.org/) 英汉双语语料，遵循 [CC-BY 2.0 FR](https://creativecommons.org/licenses/by/2.0/fr/) 许可协议，详见 [`data/sentences/ATTRIBUTION.md`](data/sentences/ATTRIBUTION.md)。
-- 界面中的单词发音依赖浏览器 Web Speech API，不包含任何第三方音频资源。
+- 界面中的单词发音依赖浏览器 Web Speech API；按键 / 错误 / 完成提示音素材来自 [RealKai42/qwerty-learner](https://github.com/RealKai42/qwerty-learner)（GPL-3.0）。
 
 ---
 

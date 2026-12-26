@@ -3,7 +3,7 @@
  * - Dictionary / cloze data API (GET): stale-while-revalidate with offline fallback
  * - /api/progress: network only (never cached)
  */
-const VERSION = 'v1';
+const VERSION = 'v2';
 const SHELL_CACHE = `ready2run-shell-${VERSION}`;
 const DATA_CACHE = `ready2run-data-${VERSION}`;
 
@@ -20,6 +20,9 @@ const SHELL_ASSETS = [
   '/assets/icons/apple-touch-icon.png',
   '/assets/donate/wechat.png',
   '/assets/donate/alipay.png',
+  '/sounds/key-sound/Default.wav',
+  '/sounds/beep.wav',
+  '/sounds/correct.wav',
 ];
 
 const DATA_API_RE = /^\/api\/(dicts|dicts\/[a-z0-9_-]+|sentences|sentences\/[a-z0-9_-]+)$/;

@@ -500,27 +500,58 @@ function getAudioCtx() {
   return audioCtx;
 }
 
-function beep(freq, duration, type = 'sine', volume = 0.03) {
+// Sound effects (key click / wrong beep / word-complete chime) sampled from
+// Qwerty Learner (RealKai42/qwerty-learner, GPL-3.0).
+const SOUND_FILES = {
+  key: '/sounds/key-sound/Default.wav',
+  wrong: '/sounds/beep.wav',
+  correct: '/sounds/correct.wav',
+};
+const soundBuffers = {};
+const soundLoading = {};
+
+function ensureSoundBuffers() {
   const ctx = getAudioCtx();
   if (!ctx) return;
+  for (const [name, url] of Object.entries(SOUND_FILES)) {
+    if (soundBuffers[name] || soundLoading[name]) continue;
+    soundLoading[name] = fetch(url)
+      .then((res) => {
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        return res.arrayBuffer();
+      })
+      .then((buf) => ctx.decodeAudioData(buf))
+      .then((audio) => {
+        soundBuffers[name] = audio;
+      })
+      .catch(() => {})
+      .finally(() => {
+        soundLoading[name] = null;
+      });
+  }
+}
+
+function playSample(name, volume = 1) {
+  const ctx = getAudioCtx();
+  if (!ctx) return;
+  if (!soundBuffers[name]) ensureSoundBuffers();
+  const buffer = soundBuffers[name];
+  if (!buffer) return;
   try {
-    const osc = ctx.createOscillator();
+    const source = ctx.createBufferSource();
+    source.buffer = buffer;
     const gain = ctx.createGain();
-    osc.type = type;
-    osc.frequency.value = freq;
-    const now = ctx.currentTime;
-    gain.gain.setValueAtTime(volume, now);
-    gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
-    osc.connect(gain).connect(ctx.destination);
-    osc.start(now);
-    osc.stop(now + duration + 0.02);
+    gain.gain.value = volume;
+    source.connect(gain).connect(ctx.destination);
+    source.start(0);
   } catch {
     /* ignore */
   }
 }
 
-const playErrorSound = () => beep(170, 0.1, 'square', 0.025);
-const playTickSound = () => beep(920, 0.035, 'sine', 0.02);
+const playKeySound = () => playSample('key', 0.85);
+const playErrorSound = () => playSample('wrong', 0.8);
+const playCorrectSound = () => playSample('correct', 0.8);
 
 /* -------------------------------- daily stats ------------------------------ */
 
@@ -816,7 +847,7 @@ function renderWord() {
     } else {
       span.classList.add('pending');
     }
-    span.textContent = ch === ' ' ? '\u00a0' : ch;
+    span.textContent = ch === ' ' ? '␣' : ch;
     frag.appendChild(span);
   }
   els.wordDisplay.replaceChildren(frag);
@@ -880,6 +911,7 @@ function handleChar(key) {
       completeWord();
       return;
     }
+    if (state.settings.errorSound) playKeySound();
     renderWord();
     updateKeyboardHighlight();
   } else {
@@ -913,7 +945,10 @@ function completeWord() {
 
   if (mode === 'dict') state.positions[currentDictId] = cursor + 1;
 
-  if (state.settings.errorSound) playTickSound();
+  if (state.settings.errorSound) {
+    if (wordErrored) playKeySound();
+    else playCorrectSound();
+  }
   inputLocked = true;
   els.wrongFlag.hidden = true;
   updateWrongBadge();
@@ -2598,7 +2633,7 @@ function bindEvents() {
     }
   }
   // unlock audio context on first interaction
-  window.addEventListener('pointerdown', () => getAudioCtx(), { once: true });
+  window.addEventListener('pointerdown', () => { getAudioCtx(); ensureSoundBuffers(); }, { once: true });
 }
 
 /* ----------------------------------- init ---------------------------------- */
@@ -2607,6 +2642,7 @@ async function init() {
   applyTheme();
   if (TOUCH_MODE) document.body.classList.add('touch-mode');
   initPWA();
+  ensureSoundBuffers();
   buildKeyboard();
   bindEvents();
   syncSettingsUI();

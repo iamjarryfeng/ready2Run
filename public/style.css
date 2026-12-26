@@ -787,43 +787,38 @@ body.touch-mode .touch-input {
 .word .char {
   position: relative;
   display: inline-block;
-  padding: 0.02em 0.035em;
-  margin: -0.02em -0.035em;
-  border-radius: 0.16em;
-  transition: color 0.12s ease, background-color 0.12s ease, box-shadow 0.12s ease, transform 0.12s ease;
+  transition: color 0.12s ease, transform 0.12s ease;
 }
 
+/* Qwerty Learner style: untyped neutral, typed green, wrong red — no boxes */
 .word .char.pending {
-  color: var(--faint);
+  color: var(--muted);
+  opacity: 0.72;
 }
 
 .word .char.done {
-  color: var(--text);
+  color: var(--success);
 }
 
 .word .char.active {
-  color: var(--accent);
-  background: var(--accent-soft);
-  box-shadow: 0 0 0 1.5px color-mix(in srgb, var(--accent) 38%, transparent);
+  color: var(--muted);
+  opacity: 0.9;
 }
 
 .word .char.active::after {
   content: "";
   position: absolute;
-  left: 20%;
-  right: 20%;
-  bottom: -0.16em;
+  left: 2px;
+  right: 2px;
+  bottom: -4px;
   height: 3px;
   border-radius: 3px;
   background: var(--accent);
-  box-shadow: 0 0 8px var(--accent-glow);
   animation: caretPulse 1s ease-in-out infinite;
 }
 
 .word .char.error {
   color: var(--danger);
-  background: var(--danger-soft);
-  box-shadow: 0 0 0 1.5px color-mix(in srgb, var(--danger) 42%, transparent);
   animation: shake 0.28s ease;
 }
 
@@ -831,27 +826,8 @@ body.touch-mode .touch-input {
   min-width: 0.5em;
 }
 
-.word .char.space.pending::before {
-  content: "";
-  position: absolute;
-  left: 14%;
-  right: 14%;
-  bottom: 0.24em;
-  height: 3px;
-  border-radius: 3px;
-  background: var(--faint);
-  opacity: 0.7;
-}
-
-.word .char.space.done::before {
-  content: "";
-  position: absolute;
-  left: 14%;
-  right: 14%;
-  bottom: 0.24em;
-  height: 3px;
-  border-radius: 3px;
-  background: var(--text);
+.word .char.space.pending {
+  opacity: 0.5;
 }
 
 @keyframes caretPulse {
