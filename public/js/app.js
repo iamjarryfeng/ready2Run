@@ -63,6 +63,8 @@ const els = {
   phoneticRow: $('#phoneticRow'),
   wordDisplay: $('#wordDisplay'),
   wordTypes: $('#wordTypes'),
+  imeHint: $('#imeHint'),
+  clozeImeHint: $('#clozeImeHint'),
   transDisplay: $('#transDisplay'),
   wordExample: $('#wordExample'),
   exampleEn: $('#exampleEn'),
@@ -198,6 +200,40 @@ function formatDateTime(ts) {
 function formatPhone(p) {
   if (!p) return '';
   return '/' + p.replace(/'/g, 'ˈ').replace(/:/g, 'ː') + '/';
+}
+
+function normalizeImeText(str) {
+  return str
+    .replace(/[\uFF01-\uFF5E]/g, (c) => String.fromCharCode(c.charCodeAt(0) - 0xfee0))
+    .replace(/\u3000/g, ' ');
+}
+
+function isLatinInputText(str) {
+  return !/[^\x20-\x7e]/.test(str);
+}
+
+function showTypingImeHint() {
+  if (!els.imeHint) return;
+  els.imeHint.classList.remove('hidden');
+  clearTimeout(imeHintTimer);
+  imeHintTimer = setTimeout(() => els.imeHint.classList.add('hidden'), 5000);
+}
+
+function hideTypingImeHint() {
+  clearTimeout(imeHintTimer);
+  if (els.imeHint) els.imeHint.classList.add('hidden');
+}
+
+function showClozeImeHint() {
+  if (!els.clozeImeHint) return;
+  els.clozeImeHint.classList.remove('hidden');
+  clearTimeout(clozeImeHintTimer);
+  clozeImeHintTimer = setTimeout(() => els.clozeImeHint.classList.add('hidden'), 5000);
+}
+
+function hideClozeImeHint() {
+  clearTimeout(clozeImeHintTimer);
+  if (els.clozeImeHint) els.clozeImeHint.classList.add('hidden');
 }
 
 /* --------------------------------- state ---------------------------------- */
@@ -402,6 +438,8 @@ const examplesCache = new Map();
 let currentExamples = null;
 let posMap = null;
 let errorResetTimer = null;
+let imeHintTimer = null;
+let clozeImeHintTimer = null;
 
 // cloze (fill-in-the-blank) mode
 let clozeCache = new Map();
@@ -815,6 +853,7 @@ function beginWord() {
   typed = 0;
   errorAt = -1;
   wordErrored = false;
+  hideTypingImeHint();
   if (els.spaceHint) els.spaceHint.hidden = !currentWord.name.includes(' ');
   els.stageHint.textContent = TOUCH_MODE ? '轻点输入区域，使用手机键盘输入' : state.settings.dictation ? '默写模式：根据释义和发音拼写单词' : '开始输入即可计时';
   els.stageHint.classList.toggle('hidden', !!(session && session.started));
@@ -1579,6 +1618,7 @@ function renderClozeQuestion() {
   const hasOther = ans.replace(/[A-Za-z]/g, '').length > 0;
   els.clozeLen.textContent = hasOther ? `共 ${ans.length} 个字符` : `共 ${ans.length} 个字母`;
   els.clozeZh.textContent = q.zh;
+  hideClozeImeHint();
 
   els.clozeFeedback.className = 'cloze-feedback';
   els.clozeFeedback.replaceChildren();
@@ -2504,7 +2544,7 @@ function onKeyDown(e) {
   if (currentView !== 'practice') return;
   const t = e.target;
   if (t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA' || t.tagName === 'SELECT' || t.isContentEditable)) return;
-  if (e.metaKey || e.ctrlKey || e.altKey || e.isComposing) return;
+  if (e.metaKey || e.ctrlKey || e.altKey || e.isComposing || e.keyCode === 229) return;
 
   if (e.key === 'Escape') {
     e.preventDefault();
@@ -2601,14 +2641,32 @@ function bindEvents() {
     if (TOUCH_MODE && currentView === 'practice') focusPracticeStage();
   });
   els.stage.addEventListener('click', () => focusPracticeStage());
-  els.touchInput.addEventListener('input', () => {
-    const val = els.touchInput.value;
+  let touchComposing = false;
+  const consumeTouchInput = () => {
+    const raw = els.touchInput.value;
     els.touchInput.value = '';
-    if (currentView !== 'practice') return;
+    if (currentView !== 'practice' || !raw) return;
+    const val = normalizeImeText(raw);
+    if (!isLatinInputText(val)) {
+      showTypingImeHint();
+      return;
+    }
+    hideTypingImeHint();
     for (const ch of val) {
       if (!currentWord || !session || session.finished || inputLocked) break;
       handleChar(ch);
     }
+  };
+  els.touchInput.addEventListener('compositionstart', () => {
+    touchComposing = true;
+  });
+  els.touchInput.addEventListener('compositionend', () => {
+    touchComposing = false;
+    consumeTouchInput();
+  });
+  els.touchInput.addEventListener('input', (e) => {
+    if (touchComposing || e.isComposing) return;
+    consumeTouchInput();
   });
   const practiceView = document.getElementById('view-practice');
   if (practiceView) {
@@ -2660,6 +2718,7 @@ function bindEvents() {
     handleChar(keyEl.dataset.key);
   });
   els.touchInput.addEventListener('keydown', (e) => {
+    if (e.isComposing || e.keyCode === 229) return;
     if (e.key === 'Escape') {
       e.preventDefault();
       skipWord();
@@ -2669,12 +2728,35 @@ function bindEvents() {
   });
 
   // cloze controls
-  els.clozeInput.addEventListener('input', () => {
+  let clozeComposing = false;
+  const consumeClozeInput = () => {
     if (clozePhase !== 'active' || !clozeCurrent) return;
+    const raw = els.clozeInput.value;
+    if (!raw) return;
+    const val = normalizeImeText(raw);
+    if (!isLatinInputText(val)) {
+      els.clozeInput.value = '';
+      showClozeImeHint();
+      return;
+    }
+    hideClozeImeHint();
+    if (val !== raw) els.clozeInput.value = val;
     ensureClozeStarted();
     if (els.clozeInput.value.length >= clozeCurrent.answer.length) submitCloze();
+  };
+  els.clozeInput.addEventListener('compositionstart', () => {
+    clozeComposing = true;
+  });
+  els.clozeInput.addEventListener('compositionend', () => {
+    clozeComposing = false;
+    consumeClozeInput();
+  });
+  els.clozeInput.addEventListener('input', (e) => {
+    if (clozeComposing || e.isComposing) return;
+    consumeClozeInput();
   });
   els.clozeInput.addEventListener('keydown', (e) => {
+    if (e.isComposing || e.keyCode === 229) return;
     if (e.key === 'Enter') {
       e.preventDefault();
       e.stopPropagation();

@@ -136,6 +136,8 @@
         </div>
         <div class="progress-track"><div class="progress-fill" id="progressFill"></div></div>
 
+        <div class="ime-hint hidden" id="imeHint" role="status">检测到中文输入法，请切换为英文键盘后再输入（也可在设置中开启虚拟键盘）</div>
+
         <div class="stage" id="stage" tabindex="0" aria-label="打字练习区域">
           <input
             type="text"
@@ -233,6 +235,7 @@
             <button class="btn primary" id="clozeSubmit">确认</button>
           </div>
 
+          <div class="ime-hint hidden" id="clozeImeHint" role="status">检测到中文输入法，请切换为英文键盘后再输入</div>
           <div class="cloze-feedback" id="clozeFeedback" aria-live="polite"></div>
           <div class="cloze-answer-info hidden" id="clozeAnswerInfo"></div>
 

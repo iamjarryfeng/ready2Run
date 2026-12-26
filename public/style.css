@@ -706,6 +706,23 @@ kbd {
   transition: width 0.35s var(--ease);
 }
 
+.ime-hint {
+  max-width: 640px;
+  margin: 0 auto 14px;
+  padding: 8px 14px;
+  border-radius: var(--radius-md);
+  background: color-mix(in srgb, var(--warning) 12%, transparent);
+  border: 1px solid color-mix(in srgb, var(--warning) 35%, transparent);
+  color: var(--warning);
+  font-size: 13px;
+  font-weight: 600;
+  text-align: center;
+}
+
+.cloze-card .ime-hint {
+  margin: 10px 0 0;
+}
+
 .stage {
   position: relative;
   display: flex;
