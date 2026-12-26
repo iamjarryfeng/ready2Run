@@ -2112,7 +2112,7 @@ function openDonateModal() {
   if (currentView === 'practice') pauseTimer();
   else if (currentView === 'cloze') pauseClozeTimer();
   const html = `
-    <h2 class="modal-title"><svg class="title-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M17 8h1a4 4 0 0 1 0 8h-1"/><path d="M3 8h14v9a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4Z"/><path d="M6 2v2"/><path d="M10 2v2"/><path d="M14 2v2"/></svg>请作者喝杯咖啡</h2>
+    <h2 class="modal-title"><svg class="title-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M17 8h1a4 4 0 0 1 0 8h-1"/><path d="M3 8h14v9a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4Z"/><path d="M6 2v2"/><path d="M10 2v2"/><path d="M14 2v2"/></svg>支持作者</h2>
     <p class="modal-sub">ready2Run 永久免费、无广告。如果它帮到了你，欢迎自愿打赏支持作者。</p>
     <div class="donate-tabs" role="tablist">
       <button class="donate-tab active" data-donate-tab="wechat" role="tab" type="button">微信赞赏</button>
