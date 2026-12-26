@@ -2357,6 +2357,21 @@ body.touch-mode .touch-input {
   }
 
   body.kb-open .word-example {
+    margin-top: 8px;
+    padding: 8px 12px;
+    max-width: 100%;
+  }
+
+  body.kb-open .example-en {
+    font-size: 13px;
+    line-height: 1.5;
+  }
+
+  body.kb-open .example-zh {
+    font-size: 12px;
+  }
+
+  body.kb-open .example-source {
     display: none;
   }
 }
