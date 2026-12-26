@@ -2579,9 +2579,23 @@ function bindEvents() {
     if (currentWord) speak(currentWord.name);
     if (TOUCH_MODE && currentView === 'practice') focusPracticeStage();
   });
+  let phoneticTouchHandled = false;
+  els.phoneticRow.addEventListener('pointerdown', (e) => {
+    const btn = e.target.closest('.phonetic-btn');
+    if (!btn || !currentWord || !TOUCH_MODE) return;
+    // Keep focus on the hidden input so the mobile soft keyboard stays open
+    e.preventDefault();
+    phoneticTouchHandled = true;
+    speak(currentWord.name, btn.dataset.accent);
+    if (currentView === 'practice') focusPracticeStage();
+    setTimeout(() => {
+      phoneticTouchHandled = false;
+    }, 350);
+  });
   els.phoneticRow.addEventListener('click', (e) => {
     const btn = e.target.closest('.phonetic-btn');
     if (!btn || !currentWord) return;
+    if (phoneticTouchHandled) return;
     btn.blur();
     speak(currentWord.name, btn.dataset.accent);
     if (TOUCH_MODE && currentView === 'practice') focusPracticeStage();
