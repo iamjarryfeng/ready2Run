@@ -2433,7 +2433,7 @@ async function resetAllData() {
 
 /* ---------------------------------- views ---------------------------------- */
 
-const VIEW_TITLES = { practice: '练习', cloze: '句子填空', wrongbook: '错词本', stats: '数据统计', settings: '设置' };
+const VIEW_TITLES = { practice: '单词', cloze: '句子', wrongbook: '错词本', stats: '数据', settings: '设置' };
 
 function showView(name) {
   if (currentView === 'practice' && name !== 'practice') pauseTimer();
