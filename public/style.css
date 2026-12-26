@@ -1097,63 +1097,8 @@ body.touch-mode .touch-input {
 }
 
 /* ------------------------------- Virtual keyboard -------------------------- */
-.keyboard-panel {
-  margin-top: 22px;
-}
-
-.keyboard-toggle {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  width: 100%;
-  padding: 10px 14px;
-  border-radius: var(--radius-md);
-  border: 1px solid var(--border);
-  background: var(--panel);
-  color: var(--text-2);
-  font-size: 13px;
-  font-weight: 600;
-  transition: all 0.15s ease;
-}
-
-.keyboard-toggle:hover {
-  border-color: var(--accent);
-  color: var(--accent);
-}
-
-.keyboard-panel.open .keyboard-toggle {
-  border-color: color-mix(in srgb, var(--accent) 45%, transparent);
-  background: var(--accent-soft);
-  color: var(--accent);
-}
-
-.keyboard-toggle .kt-left {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-}
-
-.keyboard-toggle .kt-right {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  font-size: 12px;
-  font-weight: 500;
-  color: var(--muted);
-}
-
-.keyboard-toggle .kt-chevron {
-  display: inline-block;
-  transition: transform 0.2s ease;
-}
-
-.keyboard-panel.open .kt-chevron {
-  transform: rotate(180deg);
-}
-
 .keyboard-wrap {
-  margin-top: 10px;
+  margin-top: 22px;
 }
 
 .key {
@@ -2323,7 +2268,7 @@ body.touch-mode .touch-input {
   body.kb-open .topbar,
   body.kb-open .practice-head,
   body.kb-open .controls,
-  body.kb-open .keyboard-panel {
+  body.kb-open .keyboard-wrap {
     display: none !important;
   }
 

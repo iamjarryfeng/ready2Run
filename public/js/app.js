@@ -52,7 +52,6 @@ const els = {
   dictDesc: $('#dictDesc'),
   optShuffle: $('#optShuffle'),
   optAutoSpeak: $('#optAutoSpeak'),
-  optKeyboard: $('#optKeyboard'),
   statWpm: $('#statWpm'),
   statAccuracy: $('#statAccuracy'),
   statTime: $('#statTime'),
@@ -73,9 +72,6 @@ const els = {
   btnRestart: $('#btnRestart'),
   btnSkip: $('#btnSkip'),
   btnSpeak: $('#btnSpeak'),
-  keyboardPanel: $('#keyboardPanel'),
-  keyboardToggle: $('#keyboardToggle'),
-  keyboardToggleHint: $('#keyboardToggleHint'),
   keyboardWrap: $('#keyboardWrap'),
   keyboard: $('#keyboard'),
   // cloze
@@ -207,7 +203,7 @@ function formatPhone(p) {
 
 function createDefaultState(clientId) {
   return {
-    version: 3,
+    version: 4,
     clientId: clientId || getCookie('r2r_client') || getCookie('ql_client') || randomId(),
     settings: {
       theme: 'light',
@@ -242,14 +238,15 @@ function normalizeState(input) {
   const num = (v) => (Number.isFinite(Number(v)) && Number(v) > 0 ? Number(v) : 0);
   const legacy = Number(input.version) < 2;
   const legacyTheme = Number(input.version) < 3;
+  const legacyKeyboard = Number(input.version) < 4;
   return {
-    version: 3,
+    version: 4,
     clientId: /^[A-Za-z0-9_-]{8,64}$/.test(input.clientId || '') ? input.clientId : def.clientId,
     settings: {
       theme: legacyTheme ? 'light' : (s.theme === 'dark' ? 'dark' : 'light'),
       accent: s.accent === 'uk' ? 'uk' : 'us',
       autoSpeak: s.autoSpeak !== false,
-      showKeyboard: legacy ? false : s.showKeyboard === true,
+      showKeyboard: legacyKeyboard ? false : s.showKeyboard === true,
       errorSound: s.errorSound !== false,
       shuffle: s.shuffle === true,
       clozeShuffle: s.clozeShuffle === true,
@@ -2344,16 +2341,8 @@ function syncSettingsUI() {
   els.setErrorSound.checked = s.errorSound;
   els.optShuffle.checked = s.shuffle;
   els.optAutoSpeak.checked = s.autoSpeak;
-  els.optKeyboard.checked = s.showKeyboard;
   els.clozeShuffle.checked = s.clozeShuffle;
-  setKeyboardExpanded(s.showKeyboard);
-}
-
-function setKeyboardExpanded(expanded) {
-  els.keyboardWrap.classList.toggle('hidden', !expanded);
-  els.keyboardPanel.classList.toggle('open', expanded);
-  els.keyboardToggle.setAttribute('aria-expanded', expanded ? 'true' : 'false');
-  els.keyboardToggleHint.textContent = expanded ? '点击收起' : '点击展开';
+  els.keyboardWrap.classList.toggle('hidden', !s.showKeyboard);
 }
 
 function setTheme(theme) {
@@ -2550,7 +2539,6 @@ function bindEvents() {
     }
   });
   els.optAutoSpeak.addEventListener('change', () => setSetting('autoSpeak', els.optAutoSpeak.checked));
-  els.optKeyboard.addEventListener('change', () => setSetting('showKeyboard', els.optKeyboard.checked));
 
   // practice controls
   els.btnRestart.addEventListener('click', (e) => {
@@ -2626,10 +2614,6 @@ function bindEvents() {
   };
   if (window.visualViewport) window.visualViewport.addEventListener('resize', keepVisible);
   window.addEventListener('resize', keepVisible);
-  els.keyboardToggle.addEventListener('click', (e) => {
-    e.currentTarget.blur();
-    setSetting('showKeyboard', !state.settings.showKeyboard);
-  });
   els.keyboard.addEventListener('click', (e) => {
     const keyEl = e.target.closest('.key');
     if (!keyEl || keyEl.dataset.key === undefined) return;

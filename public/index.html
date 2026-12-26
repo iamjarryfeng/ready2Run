@@ -110,9 +110,6 @@
             <label class="chip-toggle" title="切换到新单词时自动朗读">
               <input type="checkbox" id="optAutoSpeak" /><span>自动发音</span>
             </label>
-            <label class="chip-toggle" title="展开可点击的屏幕虚拟键盘并提示下一个按键">
-              <input type="checkbox" id="optKeyboard" /><span>虚拟键盘</span>
-            </label>
           </div>
         </div>
 
@@ -171,14 +168,8 @@
           <span class="shortcut-hint">按 <kbd>Esc</kbd> 跳过当前词</span>
         </div>
 
-        <div class="keyboard-panel" id="keyboardPanel">
-          <button type="button" class="keyboard-toggle" id="keyboardToggle" aria-expanded="false" aria-controls="keyboardWrap">
-            <span class="kt-left"><span class="kt-icon">⌨</span> 虚拟键盘</span>
-            <span class="kt-right"><span id="keyboardToggleHint">点击展开</span><span class="kt-chevron">▾</span></span>
-          </button>
-          <div class="keyboard-wrap hidden" id="keyboardWrap">
-            <div class="keyboard" id="keyboard" role="group" aria-label="虚拟键盘（可点击输入）"></div>
-          </div>
+        <div class="keyboard-wrap hidden" id="keyboardWrap">
+          <div class="keyboard" id="keyboard" role="group" aria-label="虚拟键盘（可点击输入）"></div>
         </div>
       </section>
 
@@ -322,7 +313,7 @@
           <div class="setting-row">
             <div>
               <div class="setting-name">虚拟键盘</div>
-              <div class="setting-desc">展开屏幕虚拟键盘，可直接点击按键输入并高亮下一个按键（默认收起）</div>
+              <div class="setting-desc">开启后在练习区下方显示可点击的虚拟键盘并提示下一个按键（默认关闭）</div>
             </div>
             <label class="switch"><input type="checkbox" id="setKeyboard" /><span></span></label>
           </div>
