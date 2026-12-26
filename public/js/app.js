@@ -2112,7 +2112,7 @@ function openDonateModal() {
   if (currentView === 'practice') pauseTimer();
   else if (currentView === 'cloze') pauseClozeTimer();
   const html = `
-    <h2>☕ 请作者喝杯咖啡</h2>
+    <h2 class="modal-title"><svg class="title-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M17 8h1a4 4 0 0 1 0 8h-1"/><path d="M3 8h14v9a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4Z"/><path d="M6 2v2"/><path d="M10 2v2"/><path d="M14 2v2"/></svg>请作者喝杯咖啡</h2>
     <p class="modal-sub">ready2Run 永久免费、无广告。如果它帮到了你，欢迎自愿打赏支持作者。</p>
     <div class="donate-tabs" role="tablist">
       <button class="donate-tab active" data-donate-tab="wechat" role="tab" type="button">微信赞赏</button>
@@ -2124,7 +2124,7 @@ function openDonateModal() {
       </div>
       <p class="donate-tip" id="donateTip"></p>
     </div>
-    <p class="donate-note">打赏完全自愿，不影响任何功能使用 · 感谢你的支持 ❤</p>
+    <p class="donate-note">打赏完全自愿，不影响任何功能使用 · 感谢你的支持</p>
     <div class="modal-actions"><button class="btn" type="button" data-donate-close>关闭</button></div>
   `;
   showModal(html, closeDonateModal);
@@ -2272,7 +2272,7 @@ function updateInstallButton() {
 
 function showInstallGuide() {
   const html = isIOSDevice()
-    ? `<h2>📲 安装到主屏幕</h2>
+    ? `<h2 class="modal-title"><svg class="title-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 21h14"/></svg>安装到主屏幕</h2>
        <p class="modal-sub">把 ready2Run 添加到主屏幕，像 App 一样全屏使用，支持离线练习。</p>
        <ol class="install-steps">
          <li>点击 Safari 底部（或顶部）的 <b>分享</b> 按钮</li>
@@ -2280,7 +2280,7 @@ function showInstallGuide() {
          <li>点击右上角 <b>「添加」</b>，桌面就会出现 ready2Run 图标</li>
        </ol>
        <div class="modal-actions"><button class="btn primary" type="button" data-install-close>知道了</button></div>`
-    : `<h2>📲 安装到桌面</h2>
+    : `<h2 class="modal-title"><svg class="title-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 21h14"/></svg>安装到桌面</h2>
        <p class="modal-sub">ready2Run 支持离线使用，安装后像原生 App 一样打开。</p>
        <ol class="install-steps">
          <li>Chrome / Edge：点击地址栏右侧的 <b>安装</b> 图标，或浏览器菜单 →「安装 ready2Run」</li>

@@ -75,8 +75,8 @@
       </div>
 
       <div class="sidebar-footer">
-        <button class="install-btn hidden" id="installBtn" type="button" title="把 ready2Run 安装到桌面，像 App 一样离线使用">📲 安装到桌面</button>
-        <button class="donate-btn" id="donateBtn" type="button" title="如果 ready2Run 帮到了你，欢迎请作者喝杯咖啡">❤ 请作者喝咖啡</button>
+        <button class="install-btn hidden" id="installBtn" type="button" title="把 ready2Run 安装到桌面，像 App 一样离线使用"><svg class="side-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 21h14"/></svg> 安装到桌面</button>
+        <button class="donate-btn" id="donateBtn" type="button" title="如果 ready2Run 帮到了你，欢迎请作者喝杯咖啡"><svg class="side-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M17 8h1a4 4 0 0 1 0 8h-1"/><path d="M3 8h14v9a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4Z"/><path d="M6 2v2"/><path d="M10 2v2"/><path d="M14 2v2"/></svg> 请作者喝咖啡</button>
         <div class="daily-mini">
           <span>今日已练</span>
           <strong id="dailyMiniCount">0 词</strong>
@@ -164,9 +164,9 @@
         </div>
 
         <div class="controls">
-          <button class="btn" id="btnRestart" title="从头开始本轮练习">↻ 重新开始</button>
-          <button class="btn" id="btnSkip" title="跳过当前单词">→ 跳过</button>
-          <button class="btn" id="btnSpeak" title="朗读当前单词">♪ 朗读</button>
+          <button class="btn" id="btnRestart" title="从头开始本轮练习"><svg class="btn-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg> 重新开始</button>
+          <button class="btn" id="btnSkip" title="跳过当前单词"><svg class="btn-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg> 跳过</button>
+          <button class="btn" id="btnSpeak" title="朗读当前单词"><svg class="btn-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M11 5 6 9H2v6h4l5 4V5Z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M18.8 5.2a9 9 0 0 1 0 13.6"/></svg> 朗读</button>
           <span class="controls-spacer"></span>
           <span class="shortcut-hint">按 <kbd>Esc</kbd> 跳过当前词</span>
         </div>
@@ -193,7 +193,7 @@
             <label class="chip-toggle" title="随机打乱题目顺序">
               <input type="checkbox" id="clozeShuffle" /><span>乱序</span>
             </label>
-            <button class="btn" id="clozeRestart" title="从头开始本轮句子填空">↻ 重新开始</button>
+            <button class="btn" id="clozeRestart" title="从头开始本轮句子填空"><svg class="btn-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg> 重新开始</button>
           </div>
         </div>
 
@@ -243,12 +243,12 @@
           <div class="cloze-answer-info hidden" id="clozeAnswerInfo"></div>
 
           <div class="cloze-actions">
-            <button class="btn" id="clozePlay" title="朗读整句英文，通过听力寻找线索">🔊 播放句子</button>
-            <button class="btn" id="clozeHint" title="逐步显示单词的前缀或后缀字母">💡 提示（前缀 / 后缀）</button>
-            <button class="btn danger-ghost" id="clozeReveal" title="显示原单词并加入错词本">看答案</button>
-            <button class="btn" id="clozeSkip" title="跳过本题（不计入成绩）">跳过 →</button>
+            <button class="btn" id="clozePlay" title="朗读整句英文，通过听力寻找线索"><svg class="btn-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M11 5 6 9H2v6h4l5 4V5Z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M18.8 5.2a9 9 0 0 1 0 13.6"/></svg> 播放句子</button>
+            <button class="btn" id="clozeHint" title="逐步显示单词的前缀或后缀字母"><svg class="btn-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18h6"/><path d="M10 22h4"/><path d="M12 2a7 7 0 0 0-4 12.7c.6.5 1 1.3 1 2.3h6c0-1 .4-1.8 1-2.3A7 7 0 0 0 12 2Z"/></svg> 提示（前缀 / 后缀）</button>
+            <button class="btn danger-ghost" id="clozeReveal" title="显示原单词并加入错词本"><svg class="btn-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg> 看答案</button>
+            <button class="btn" id="clozeSkip" title="跳过本题（不计入成绩）"><svg class="btn-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg> 跳过</button>
             <span class="controls-spacer"></span>
-            <button class="btn primary hidden" id="clozeNext">下一题 →</button>
+            <button class="btn primary hidden" id="clozeNext">下一题 <svg class="btn-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg></button>
           </div>
         </div>
 
@@ -360,10 +360,10 @@
           <h2>支持作者</h2>
           <div class="setting-row">
             <div>
-              <div class="setting-name">请作者喝杯咖啡 ☕</div>
+              <div class="setting-name">请作者喝杯咖啡</div>
               <div class="setting-desc">ready2Run 永久免费、无广告。如果它帮到了你，欢迎自愿打赏支持</div>
             </div>
-            <button class="btn" id="btnDonateSettings">❤ 打赏支持</button>
+            <button class="btn" id="btnDonateSettings"><svg class="side-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M17 8h1a4 4 0 0 1 0 8h-1"/><path d="M3 8h14v9a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4Z"/><path d="M6 2v2"/><path d="M10 2v2"/><path d="M14 2v2"/></svg> 打赏支持</button>
           </div>
         </div>
 
