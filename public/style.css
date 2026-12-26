@@ -956,6 +956,17 @@ body.touch-mode .touch-input {
   padding-bottom: 1px;
 }
 
+.example-blank {
+  display: inline-block;
+  min-width: 3.4em;
+  margin: 0 4px;
+  border-bottom: 2px solid var(--accent);
+  color: transparent;
+  line-height: 1.2;
+  vertical-align: baseline;
+  user-select: none;
+}
+
 .example-zh {
   margin-top: 3px;
   font-size: 13px;

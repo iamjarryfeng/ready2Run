@@ -52,6 +52,7 @@ const els = {
   dictDesc: $('#dictDesc'),
   optShuffle: $('#optShuffle'),
   optAutoSpeak: $('#optAutoSpeak'),
+  optDictation: $('#optDictation'),
   statWpm: $('#statWpm'),
   statAccuracy: $('#statAccuracy'),
   statTime: $('#statTime'),
@@ -213,6 +214,7 @@ function createDefaultState(clientId) {
       errorSound: true,
       shuffle: false,
       clozeShuffle: false,
+      dictation: false,
     },
     stats: {
       totalWords: 0,
@@ -250,6 +252,7 @@ function normalizeState(input) {
       errorSound: s.errorSound !== false,
       shuffle: s.shuffle === true,
       clozeShuffle: s.clozeShuffle === true,
+      dictation: s.dictation === true,
     },
     stats: {
       totalWords: num(st.totalWords),
@@ -813,7 +816,7 @@ function beginWord() {
   errorAt = -1;
   wordErrored = false;
   if (els.spaceHint) els.spaceHint.hidden = !currentWord.name.includes(' ');
-  els.stageHint.textContent = TOUCH_MODE ? '轻点输入区域，使用手机键盘输入' : '开始输入即可计时';
+  els.stageHint.textContent = TOUCH_MODE ? '轻点输入区域，使用手机键盘输入' : state.settings.dictation ? '默写模式：根据释义和发音拼写单词' : '开始输入即可计时';
   els.stageHint.classList.toggle('hidden', !!(session && session.started));
   currentExamples = mode === 'dict' ? examplesCache.get(currentDictId) || null : null;
   renderWord();
@@ -824,7 +827,7 @@ function beginWord() {
   updateKeyboardHighlight();
   updateStatsDisplays();
   if (TOUCH_MODE && currentView === 'practice') focusPracticeStage();
-  if (state.settings.autoSpeak) speak(currentWord.name);
+  if (state.settings.autoSpeak || state.settings.dictation) speak(currentWord.name);
 }
 
 function focusPracticeStage() {
@@ -846,6 +849,7 @@ function focusPracticeStage() {
 function renderWord() {
   if (!currentWord) return;
   const word = currentWord.name;
+  const dictation = state.settings.dictation === true;
   const frag = document.createDocumentFragment();
   for (let i = 0; i < word.length; i++) {
     const ch = word[i];
@@ -859,7 +863,11 @@ function renderWord() {
     } else {
       span.classList.add('pending');
     }
-    span.textContent = ch === ' ' ? '␣' : ch;
+    if (dictation && i >= typed) {
+      span.textContent = ch === ' ' ? '␣' : '_';
+    } else {
+      span.textContent = ch === ' ' ? '␣' : ch;
+    }
     frag.appendChild(span);
   }
   els.wordDisplay.replaceChildren(frag);
@@ -1013,9 +1021,16 @@ function renderWordExample() {
   if (m && m.index !== undefined) {
     const idx = m.index;
     els.exampleEn.append(document.createTextNode(q.en.slice(0, idx)));
-    const strong = document.createElement('strong');
-    strong.textContent = q.en.slice(idx, idx + m[0].length);
-    els.exampleEn.append(strong, document.createTextNode(q.en.slice(idx + m[0].length)));
+    if (state.settings.dictation) {
+      const blank = document.createElement('span');
+      blank.className = 'example-blank';
+      blank.textContent = '____';
+      els.exampleEn.append(blank, document.createTextNode(q.en.slice(idx + m[0].length)));
+    } else {
+      const strong = document.createElement('strong');
+      strong.textContent = q.en.slice(idx, idx + m[0].length);
+      els.exampleEn.append(strong, document.createTextNode(q.en.slice(idx + m[0].length)));
+    }
   } else {
     els.exampleEn.textContent = q.en;
   }
@@ -2341,6 +2356,7 @@ function syncSettingsUI() {
   els.setErrorSound.checked = s.errorSound;
   els.optShuffle.checked = s.shuffle;
   els.optAutoSpeak.checked = s.autoSpeak;
+  els.optDictation.checked = s.dictation === true;
   els.clozeShuffle.checked = s.clozeShuffle;
   els.keyboardWrap.classList.toggle('hidden', !s.showKeyboard);
 }
@@ -2539,6 +2555,15 @@ function bindEvents() {
     }
   });
   els.optAutoSpeak.addEventListener('change', () => setSetting('autoSpeak', els.optAutoSpeak.checked));
+  els.optDictation.addEventListener('change', () => {
+    state.settings.dictation = els.optDictation.checked;
+    syncSettingsUI();
+    renderWord();
+    renderWordExample();
+    updateKeyboardHighlight();
+    if (state.settings.dictation && currentWord) speak(currentWord.name);
+    saveState();
+  });
 
   // practice controls
   els.btnRestart.addEventListener('click', (e) => {
