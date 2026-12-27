@@ -2321,7 +2321,7 @@ function applyTheme() {
   document.documentElement.dataset.theme = theme;
   els.themeToggle.textContent = theme === 'dark' ? '☀' : '☾';
   const meta = document.querySelector('meta[name="theme-color"]');
-  if (meta) meta.setAttribute('content', theme === 'light' ? '#f3f5fb' : '#0c0e15');
+  if (meta) meta.setAttribute('content', theme === 'light' ? '#f1ede4' : '#131210');
   try {
     localStorage.setItem(THEME_KEY, theme);
   } catch {}
