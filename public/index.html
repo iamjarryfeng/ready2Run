@@ -221,21 +221,22 @@
             <span class="cloze-tag" id="clozeTag"></span>
             <span class="cloze-len" id="clozeLen"></span>
           </div>
-          <div class="cloze-sentence" id="clozeSentence"></div>
-          <div class="cloze-zh" id="clozeZh"></div>
-
-          <div class="cloze-input-row">
+          <div class="cloze-passage" id="clozePassage">
+            <div class="cloze-sentence" id="clozeSentence"></div>
             <input
               type="text"
               id="clozeInput"
-              class="cloze-input"
-              placeholder="输入缺失的单词，输完整后自动判定"
+              class="cloze-capture"
               autocomplete="off"
-              autocapitalize="off"
+              autocapitalize="none"
               autocorrect="off"
               spellcheck="false"
+              inputmode="latin"
+              lang="en"
+              enterkeyhint="done"
+              aria-label="输入缺失的单词"
             />
-            <button class="btn primary" id="clozeSubmit">确认</button>
+            <div class="cloze-zh" id="clozeZh"></div>
           </div>
 
           <div class="ime-hint hidden" id="clozeImeHint" role="status">检测到中文输入法，请切换为英文键盘后再输入</div>

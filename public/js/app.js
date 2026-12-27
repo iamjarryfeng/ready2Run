@@ -95,7 +95,6 @@ const els = {
   clozeSentence: $('#clozeSentence'),
   clozeZh: $('#clozeZh'),
   clozeInput: $('#clozeInput'),
-  clozeSubmit: $('#clozeSubmit'),
   clozeFeedback: $('#clozeFeedback'),
   clozeAnswerInfo: $('#clozeAnswerInfo'),
   clozePlay: $('#clozePlay'),
@@ -456,6 +455,11 @@ let clozeSession = null;
 let clozePhase = 'idle'; // idle | active | correct | revealed | transition | finished
 let clozeHintPrefix = 0;
 let clozeHintSuffix = 0;
+let clozeTyped = 0;
+let clozeErrorAt = -1;
+let clozeLocked = false;
+let clozeWordErrored = false;
+let clozeErrorTimer = null;
 let clozeTimer = null;
 let clozeNextTimer = null;
 
@@ -1615,6 +1619,12 @@ function renderClozeQuestion() {
   clozePhase = 'active';
   clozeHintPrefix = 0;
   clozeHintSuffix = 0;
+  clozeTyped = 0;
+  clozeErrorAt = -1;
+  clozeLocked = false;
+  clozeWordErrored = false;
+  clearTimeout(clozeErrorTimer);
+  clozeErrorTimer = null;
   const q = clozeCurrent;
   const ans = q.answer;
 
@@ -1630,11 +1640,6 @@ function renderClozeQuestion() {
   els.clozeAnswerInfo.replaceChildren();
 
   els.clozeInput.value = '';
-  els.clozeInput.maxLength = ans.length;
-  els.clozeInput.disabled = false;
-  els.clozeInput.className = 'cloze-input';
-  els.clozeInput.placeholder = '输入缺失的单词，输完整后自动判定';
-  els.clozeSubmit.disabled = false;
   els.clozeHint.disabled = false;
   els.clozeReveal.disabled = false;
   els.clozeSkip.disabled = false;
@@ -1689,6 +1694,12 @@ function renderClozeBlank() {
       slot.classList.add('fixed');
       slot.textContent = ch;
     } else if (clozePhase === 'correct' || clozePhase === 'revealed') {
+      slot.textContent = ch;
+    } else if (i < clozeTyped) {
+      slot.classList.add('typed');
+      slot.textContent = ch;
+    } else if (i === clozeErrorAt) {
+      slot.classList.add('error');
       slot.textContent = ch;
     } else if (i < clozeHintPrefix || i >= n - clozeHintSuffix) {
       slot.classList.add('revealed');
@@ -1759,33 +1770,47 @@ function clozeGiveHint() {
   focusClozeInput();
 }
 
-function submitCloze() {
-  if (!clozeCurrent || clozePhase !== 'active') return;
-  const ans = clozeCurrent.answer;
-  const val = els.clozeInput.value.trim();
-  if (!val) {
-    focusClozeInput();
-    return;
-  }
+function handleClozeChar(key) {
+  if (!clozeCurrent || clozePhase !== 'active' || clozeLocked) return;
   ensureClozeStarted();
-  if (val.length < ans.length) {
-    setClozeFeedback('info', `还差 ${ans.length - val.length} 个字母，输完整后会自动判定`);
-    focusClozeInput();
-    return;
-  }
-  if (val.toLowerCase() === ans.toLowerCase()) {
-    resolveClozeCorrect();
+  const ans = clozeCurrent.answer;
+  const expected = ans[clozeTyped];
+  if (expected === undefined) return;
+  if (key.toLowerCase() === expected.toLowerCase()) {
+    clozeTyped++;
+    clozeErrorAt = -1;
+    if (clozeTyped >= ans.length) {
+      if (state.settings.errorSound) {
+        if (clozeWordErrored) playKeySound();
+        else playCorrectSound();
+      }
+      resolveClozeCorrect();
+      return;
+    }
+    if (state.settings.errorSound) playKeySound();
+    renderClozeBlank();
     return;
   }
   clozeSession.wrongSubmits++;
-  els.clozeInput.classList.remove('correct');
-  els.clozeInput.classList.add('error');
-  els.clozeInput.style.animation = 'none';
-  void els.clozeInput.offsetWidth;
-  els.clozeInput.style.animation = '';
-  setClozeFeedback('err', '✗ 拼写不正确，再试一次（可以点击「播放」听一听）');
-  els.clozeInput.focus();
-  els.clozeInput.select();
+  clozeErrorAt = clozeTyped;
+  clozeWordErrored = true;
+  if (state.settings.errorSound) playErrorSound();
+  renderClozeBlank();
+  const blank = document.getElementById('clozeBlank');
+  if (blank) {
+    blank.classList.remove('shake');
+    void blank.offsetWidth;
+    blank.classList.add('shake');
+  }
+  clozeLocked = true;
+  clearTimeout(clozeErrorTimer);
+  clozeErrorTimer = setTimeout(() => {
+    clozeLocked = false;
+    clozeErrorAt = -1;
+    if (!clozeCurrent || clozePhase !== 'active') return;
+    clozeTyped = 0;
+    renderClozeBlank();
+  }, 300);
 }
 
 function renderClozeAnswerInfo() {
@@ -1809,7 +1834,6 @@ function advanceClozeSave() {
 }
 
 function lockClozeActiveControls() {
-  els.clozeSubmit.disabled = true;
   els.clozeHint.disabled = true;
   els.clozeReveal.disabled = true;
   els.clozeSkip.disabled = true;
@@ -1827,10 +1851,12 @@ function resolveClozeCorrect() {
   updateWrongBadge();
   updateDailyMini();
   advanceClozeSave();
+  clearTimeout(clozeErrorTimer);
+  clozeErrorTimer = null;
+  clozeLocked = false;
+  clozeErrorAt = -1;
+  clozeTyped = q.answer.length;
   renderClozeBlank();
-  els.clozeInput.classList.remove('error');
-  els.clozeInput.classList.add('correct');
-  els.clozeInput.value = q.answer;
   lockClozeActiveControls();
   setClozeFeedback('ok', '✓ 回答正确！即将进入下一题…');
   renderClozeAnswerInfo();
@@ -1857,10 +1883,11 @@ function revealClozeAnswer() {
   updateWrongBadge();
   updateDailyMini();
   advanceClozeSave();
+  clearTimeout(clozeErrorTimer);
+  clozeErrorTimer = null;
+  clozeLocked = false;
+  clozeErrorAt = -1;
   renderClozeBlank();
-  els.clozeInput.classList.remove('error');
-  els.clozeInput.classList.add('revealed-answer');
-  els.clozeInput.value = q.answer;
   lockClozeActiveControls();
   els.clozeNext.classList.remove('hidden');
   setClozeFeedback('warn', '已显示答案 · 已加入错词本');
@@ -2536,12 +2563,27 @@ function onKeyDown(e) {
     return;
   }
   if (currentView === 'cloze') {
-    if (e.key === 'Enter' && (clozePhase === 'correct' || clozePhase === 'revealed')) {
-      const t = e.target;
-      if (!(t && t.tagName === 'BUTTON')) {
+    const t = e.target;
+    if (e.key === 'Enter') {
+      if ((clozePhase === 'correct' || clozePhase === 'revealed') && !(t && t.tagName === 'BUTTON')) {
         e.preventDefault();
         clozeNext();
       }
+      return;
+    }
+    if (e.key === 'Escape') {
+      if (clozePhase === 'active') {
+        e.preventDefault();
+        clozeSkip();
+      }
+      return;
+    }
+    if (t && t.tagName === 'INPUT') return;
+    if (e.metaKey || e.ctrlKey || e.altKey || e.isComposing || e.keyCode === 229) return;
+    if (e.key.length === 1 && clozePhase === 'active') {
+      e.preventDefault();
+      focusClozeInput();
+      handleClozeChar(e.key);
     }
     return;
   }
@@ -2737,25 +2779,20 @@ function bindEvents() {
   // cloze controls
   let clozeComposing = false;
   const consumeClozeInput = () => {
-    if (!clozeCurrent) return;
-    if (clozePhase !== 'active') {
-      if ((clozePhase === 'correct' || clozePhase === 'revealed') && els.clozeInput.value !== clozeCurrent.answer) {
-        els.clozeInput.value = clozeCurrent.answer;
-      }
-      return;
-    }
     const raw = els.clozeInput.value;
+    els.clozeInput.value = '';
+    if (!clozeCurrent || clozePhase !== 'active') return;
     if (!raw) return;
     const val = normalizeImeText(raw);
     if (!isLatinInputText(val)) {
-      els.clozeInput.value = '';
       showClozeImeHint();
       return;
     }
     hideClozeImeHint();
-    if (val !== raw) els.clozeInput.value = val;
-    ensureClozeStarted();
-    if (els.clozeInput.value.length >= clozeCurrent.answer.length) submitCloze();
+    for (const ch of val) {
+      if (clozePhase !== 'active' || clozeLocked) break;
+      handleClozeChar(ch);
+    }
   };
   els.clozeInput.addEventListener('pointerdown', () => {
     if (TOUCH_MODE && currentView === 'cloze') clozePointerActive = true;
@@ -2809,8 +2846,7 @@ function bindEvents() {
     if (e.key === 'Enter') {
       e.preventDefault();
       e.stopPropagation();
-      if (clozePhase === 'active') submitCloze();
-      else if (clozePhase === 'correct' || clozePhase === 'revealed') clozeNext();
+      if (clozePhase === 'correct' || clozePhase === 'revealed') clozeNext();
     } else if (e.key === 'Escape') {
       e.preventDefault();
       e.stopPropagation();
@@ -2825,11 +2861,6 @@ function bindEvents() {
   });
   els.clozeRestart.addEventListener('pointerdown', (e) => {
     if (TOUCH_MODE) e.preventDefault();
-  });
-  els.clozeSubmit.addEventListener('click', (e) => {
-    e.currentTarget.blur();
-    submitCloze();
-    focusClozeInput();
   });
   els.clozePlay.addEventListener('click', (e) => {
     e.currentTarget.blur();
