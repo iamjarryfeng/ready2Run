@@ -1790,19 +1790,7 @@ function submitCloze() {
 
 function renderClozeAnswerInfo() {
   const q = clozeCurrent;
-  const phones = [];
-  if (q.usphone) phones.push({ accent: 'us', tag: '美', text: formatPhone(q.usphone) });
-  if (q.ukphone) phones.push({ accent: 'uk', tag: '英', text: formatPhone(q.ukphone) });
-  phones.sort((a, b) => (a.accent === state.settings.accent ? -1 : 0) - (b.accent === state.settings.accent ? -1 : 0));
-  const differs = q.answer.toLowerCase() !== q.word.toLowerCase();
-  els.clozeAnswerInfo.innerHTML = `
-    <div class="cloze-answer-word">
-      <span>${esc(q.answer)}</span>
-      ${differs ? `<span class="base-form">原形：${esc(q.word)}</span>` : ''}
-    </div>
-    ${phones.length ? `<div class="cloze-answer-phon">${phones.map((p) => `<button class="phonetic-btn" data-accent="${p.accent}" title="点击朗读${p.tag}音"><span class="tag">${p.tag}</span>${esc(p.text)}</button>`).join('')}</div>` : ''}
-    <div class="cloze-answer-trans">${(q.trans || []).map((t) => `<span>${esc(t)}</span>`).join('')}</div>
-  `;
+  els.clozeAnswerInfo.innerHTML = `<div class="cloze-answer-trans">${(q.trans || []).map((t) => `<span>${esc(t)}</span>`).join('')}</div>`;
   els.clozeAnswerInfo.classList.remove('hidden');
 }
 
@@ -1865,10 +1853,7 @@ function revealClozeAnswer() {
   els.clozeInput.value = q.answer;
   lockClozeActiveControls();
   els.clozeNext.classList.remove('hidden');
-  setClozeFeedback(
-    'warn',
-    `已显示原单词：${q.answer}${q.answer.toLowerCase() !== q.word.toLowerCase() ? `（原形 ${q.word}）` : ''} · 已加入错词本`
-  );
+  setClozeFeedback('warn', '已显示答案 · 已加入错词本');
   renderClozeAnswerInfo();
   updateClozeStats();
   saveState();
