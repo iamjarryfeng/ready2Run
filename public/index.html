@@ -112,7 +112,7 @@
             <label class="chip-toggle" title="随机打乱词库顺序">
               <input type="checkbox" id="optShuffle" /><span>乱序</span>
             </label>
-            <label class="chip-toggle" title="切换到新单词时自动朗读">
+            <label class="chip-toggle" title="切换单词时自动朗读">
               <input type="checkbox" id="optAutoSpeak" /><span>发音</span>
             </label>
             <label class="chip-toggle" title="默写模式：隐藏单词，根据释义与发音拼写">
@@ -165,7 +165,7 @@
             <p class="example-source" id="exampleSource"></p>
           </div>
           <div class="stage-foot">
-            <span class="stage-hint" id="stageHint">开始输入即可计时</span>
+            <span class="stage-hint" id="stageHint"></span>
             <span class="space-hint" id="spaceHint" hidden>空格请按空格键</span>
           </div>
         </div>
@@ -174,8 +174,6 @@
           <button class="btn" id="btnRestart" title="从头开始本轮练习"><svg class="btn-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg> 重新开始</button>
           <button class="btn" id="btnSkip" title="跳过当前单词"><svg class="btn-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg> 跳过</button>
           <button class="btn" id="btnSpeak" title="朗读当前单词"><svg class="btn-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M11 5 6 9H2v6h4l5 4V5Z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M18.8 5.2a9 9 0 0 1 0 13.6"/></svg> 朗读</button>
-          <span class="controls-spacer"></span>
-          <span class="shortcut-hint">按 <kbd>Esc</kbd> 跳过当前词</span>
         </div>
 
         <div class="keyboard-wrap hidden" id="keyboardWrap">
@@ -259,9 +257,8 @@
         </div>
 
         <div class="empty-state hidden" id="clozeEmpty">
-          <div class="empty-icon">📭</div>
-          <strong>该词库暂无可用例句</strong>
-          <span>句子填空需要例句数据，请从左侧切换其他词库试试。</span>
+          <strong>暂无句子填空</strong>
+          <span>该词库暂时没有可用题目，请切换其他词库。</span>
         </div>
       </section>
 
@@ -270,7 +267,7 @@
         <div class="page-head">
           <div>
             <h1>学习计划</h1>
-            <p class="subtitle">每天用同一组单词完成跟打和句子填空，加深记忆</p>
+            <p class="subtitle">同一组单词，两种练法</p>
           </div>
           <div class="page-actions">
             <button class="btn" id="planNewBatch" type="button" title="从词库中换下一组单词，并重置今日进度">换一组</button>
@@ -292,14 +289,11 @@
               </div>
               <div class="plan-custom-goal">
                 <input type="number" id="planGoalInput" min="1" max="200" step="1" inputmode="numeric" aria-label="自定义每日单词量" />
+                <span class="plan-goal-unit">词 / 天</span>
                 <button class="btn" id="planGoalSave" type="button">应用</button>
               </div>
             </div>
-            <div class="plan-field">
-              <label for="planDictSelect">目标词库</label>
-              <select id="planDictSelect" class="plan-select"></select>
-            </div>
-            <p class="plan-hint">单词页与句子页使用同一组单词，各完成一轮即达成今日计划；「换一组」会重置今日进度。</p>
+            <p class="plan-hint">两边都完成即达成；换一组重置进度；词库在左侧切换。</p>
             <div class="plan-progress" id="planProgress"></div>
             <div class="plan-status" id="planStatus"></div>
           </div>
@@ -318,10 +312,10 @@
         <div class="page-head">
           <div>
             <h1>错词本</h1>
-            <p class="subtitle">拼写错误的单词会自动收录；重复答错会提升优先级，复习时高优先级优先出现，答对降低优先级，归零后移出</p>
+            <p class="subtitle">拼错或看答案自动收录；再错升优先级，复习答对降级，归零移出</p>
           </div>
           <div class="page-actions">
-            <button class="btn primary" id="reviewWrongBtn">▶ 复习错词</button>
+            <button class="btn primary" id="reviewWrongBtn"><svg class="btn-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m8 5 11 7-11 7Z"/></svg> 复习错词</button>
             <button class="btn danger-ghost" id="clearWrongBtn">清空</button>
           </div>
         </div>
@@ -333,7 +327,6 @@
         <div class="page-head">
           <div>
             <h1>数据统计</h1>
-            <p class="subtitle">每一次敲击都算数 —— 看看你的学习轨迹</p>
           </div>
         </div>
         <div class="overview-grid" id="overviewGrid"></div>
@@ -357,7 +350,6 @@
         <div class="page-head">
           <div>
             <h1>设置</h1>
-            <p class="subtitle">个性化你的学习体验</p>
           </div>
         </div>
 
@@ -366,7 +358,6 @@
           <div class="setting-row">
             <div>
               <div class="setting-name">主题</div>
-              <div class="setting-desc">选择界面配色风格</div>
             </div>
             <div class="segmented" id="themeSeg">
               <button data-value="dark">深色</button>
@@ -376,7 +367,7 @@
           <div class="setting-row">
             <div>
               <div class="setting-name">虚拟键盘</div>
-              <div class="setting-desc">开启后在练习区下方显示可点击的虚拟键盘并提示下一个按键（默认关闭）</div>
+              <div class="setting-desc">在练习区下方显示可点击键盘</div>
             </div>
             <label class="switch"><input type="checkbox" id="setKeyboard" /><span></span></label>
           </div>
@@ -387,7 +378,7 @@
           <div class="setting-row">
             <div>
               <div class="setting-name">发音口音</div>
-              <div class="setting-desc">用于自动发音与朗读按钮</div>
+              <div class="setting-desc">自动发音与朗读使用的口音</div>
             </div>
             <div class="segmented" id="accentSeg">
               <button data-value="us">美音 US</button>
@@ -397,14 +388,14 @@
           <div class="setting-row">
             <div>
               <div class="setting-name">自动发音</div>
-              <div class="setting-desc">切换到新单词时自动朗读</div>
+              <div class="setting-desc">切换单词时自动朗读</div>
             </div>
             <label class="switch"><input type="checkbox" id="setAutoSpeak" /><span></span></label>
           </div>
           <div class="setting-row">
             <div>
               <div class="setting-name">音效</div>
-              <div class="setting-desc">按键声、输错提示音与拼对完成音</div>
+              <div class="setting-desc">按键、错误与完成音效</div>
             </div>
             <label class="switch"><input type="checkbox" id="setErrorSound" /><span></span></label>
           </div>
@@ -415,7 +406,7 @@
           <div class="setting-row">
             <div>
               <div class="setting-name">自愿打赏</div>
-              <div class="setting-desc">ready2Run 永久免费、无广告。如果它帮到了你，欢迎自愿打赏支持</div>
+              <div class="setting-desc">ready2Run 免费无广告，欢迎自愿支持</div>
             </div>
             <button class="btn" id="btnDonateSettings"><svg class="side-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M17 8h1a4 4 0 0 1 0 8h-1"/><path d="M3 8h14v9a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4Z"/><path d="M6 2v2"/><path d="M10 2v2"/><path d="M14 2v2"/></svg> 打赏支持</button>
           </div>
@@ -426,14 +417,14 @@
           <div class="setting-row">
             <div>
               <div class="setting-name">导出学习数据</div>
-              <div class="setting-desc">将进度、错词本与统计数据导出为 JSON 文件</div>
+              <div class="setting-desc">导出进度、错词本与统计为 JSON</div>
             </div>
             <button class="btn" id="btnExport">导出</button>
           </div>
           <div class="setting-row">
             <div>
               <div class="setting-name">导入学习数据</div>
-              <div class="setting-desc">从之前导出的 JSON 文件恢复进度</div>
+              <div class="setting-desc">从导出的 JSON 文件恢复进度</div>
             </div>
             <button class="btn" id="btnImport">导入</button>
             <input type="file" id="importFile" accept="application/json,.json" hidden />
@@ -441,13 +432,13 @@
           <div class="setting-row">
             <div>
               <div class="setting-name">重置所有数据</div>
-              <div class="setting-desc">清空进度、错词本与统计数据，此操作不可撤销</div>
+              <div class="setting-desc">清空进度、错词本与统计，不可撤销</div>
             </div>
             <button class="btn danger-ghost" id="btnReset">重置</button>
           </div>
         </div>
 
-        <p class="about">ready2Run · 准备开润 · 使用 Node.js 原生 HTTP 模块构建 · 语料来自开源社区词库</p>
+        <p class="about">ready2Run · 准备开润 · Node.js 原生 HTTP · 零依赖</p>
       </section>
     </main>
   </div>

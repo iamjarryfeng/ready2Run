@@ -487,13 +487,14 @@ kbd {
   display: flex;
   align-items: center;
   gap: 12px;
-  height: 60px;
-  padding: 0 28px;
+  height: 52px;
+  padding: 0 24px;
   background: var(--bg);
   border-bottom: 1px solid var(--border);
 }
 
 .topbar-title {
+  display: none;
   font-size: 15px;
   font-weight: 600;
 }
@@ -548,7 +549,7 @@ kbd {
   width: 100%;
   max-width: 1040px;
   margin: 0 auto;
-  padding: 28px 28px 56px;
+  padding: 24px 28px 48px;
   animation: viewIn 0.3s var(--ease);
 }
 
@@ -569,7 +570,7 @@ kbd {
   justify-content: space-between;
   gap: 16px;
   flex-wrap: wrap;
-  margin-bottom: 24px;
+  margin-bottom: 20px;
 }
 
 .page-head h1,
@@ -1152,6 +1153,13 @@ body.touch-mode .touch-input {
   transform: none;
 }
 
+.btn.primary:disabled {
+  opacity: 1;
+  background: var(--panel-3);
+  border-color: var(--border);
+  color: var(--muted);
+}
+
 /* ------------------------------- Virtual keyboard -------------------------- */
 .keyboard-wrap {
   margin-top: 22px;
@@ -1355,10 +1363,10 @@ body.touch-mode .touch-input {
 }
 
 .cloze-zh {
-  margin-top: 20px;
-  padding-top: 18px;
-  border-top: 1px dashed var(--border);
-  font-size: 16px;
+  margin-top: 16px;
+  padding-top: 0;
+  border-top: 0;
+  font-size: 15.5px;
   line-height: 1.7;
   color: var(--text-2);
 }
@@ -1598,6 +1606,12 @@ body.touch-mode .touch-input {
   box-shadow: 0 0 0 3px var(--accent-soft);
 }
 
+.plan-goal-unit {
+  font-size: 12.5px;
+  color: var(--muted);
+  white-space: nowrap;
+}
+
 .plan-select {
   width: 100%;
   padding: 9px 10px;
@@ -1698,14 +1712,6 @@ body.touch-mode .touch-input {
 
 .plan-words-panel {
   margin-bottom: 0;
-  max-height: 640px;
-  display: flex;
-  flex-direction: column;
-}
-
-.plan-words {
-  overflow-y: auto;
-  padding-right: 4px;
 }
 
 .plan-word-row {
@@ -1764,9 +1770,6 @@ body.touch-mode .touch-input {
     grid-template-columns: 1fr;
   }
 
-  .plan-words-panel {
-    max-height: none;
-  }
 }
 
 @media (max-width: 640px) {
@@ -1946,10 +1949,7 @@ body.touch-mode .touch-input {
   flex-direction: column;
   align-items: center;
   gap: 8px;
-  padding: 64px 24px;
-  border-radius: var(--radius-lg);
-  border: 1px dashed var(--border-strong);
-  background: var(--panel);
+  padding: 52px 24px;
   text-align: center;
   color: var(--muted);
 }
@@ -2496,6 +2496,10 @@ body.touch-mode .touch-input {
 
 /* ------------------------------- Responsive -------------------------------- */
 @media (max-width: 960px) {
+  .topbar-title {
+    display: block;
+  }
+
   .sidebar {
     transform: translateX(-100%);
     box-shadow: var(--shadow);

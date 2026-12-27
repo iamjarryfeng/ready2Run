@@ -109,7 +109,6 @@ const els = {
   planGoalOptions: $('#planGoalOptions'),
   planGoalInput: $('#planGoalInput'),
   planGoalSave: $('#planGoalSave'),
-  planDictSelect: $('#planDictSelect'),
   planProgress: $('#planProgress'),
   planStatus: $('#planStatus'),
   planWordsMeta: $('#planWordsMeta'),
@@ -680,7 +679,7 @@ function updateDailyMini() {
     const len = entry.words.length;
     const wordDone = countPlanDone(entry, 'word');
     const clozeDone = countPlanDone(entry, 'cloze');
-    if (label) label.textContent = '今日计划';
+    if (label) label.textContent = '跟打 / 句子';
     els.dailyMiniCount.textContent = `${wordDone}/${len} · ${clozeDone}/${len}`;
     els.dailyMiniCount.title = `单词跟打 ${wordDone}/${len}，句子填空 ${clozeDone}/${len}`;
     return;
@@ -808,9 +807,6 @@ async function renderPlanView() {
   if (!dicts.length) return;
   const dictId = dicts.some((d) => d.id === currentDictId) ? currentDictId : dicts[0].id;
   const meta = dicts.find((d) => d.id === dictId);
-  els.planDictSelect.innerHTML = dicts
-    .map((d) => `<option value="${esc(d.id)}"${d.id === dictId ? ' selected' : ''}>${esc(d.name)} · ${d.count} 词</option>`)
-    .join('');
   els.planGoalInput.value = String(state.plan.dailyGoal);
   els.planGoalOptions.querySelectorAll('.plan-chip').forEach((btn) => {
     btn.classList.toggle('active', Number(btn.dataset.goal) === state.plan.dailyGoal);
@@ -850,7 +846,7 @@ async function renderPlanView() {
   els.planStatus.className = `plan-status${doneAll ? ' done' : ''}`;
   els.planStatus.textContent = doneAll
     ? '今日计划已完成'
-    : `待完成：单词 ${Math.max(0, total - wordDone)} 个，句子 ${Math.max(0, total - clozeDone)} 个`;
+    : `待完成 · 单词 ${Math.max(0, total - wordDone)} · 句子 ${Math.max(0, total - clozeDone)}`;
   els.planWordsMeta.textContent = `${planDateLabel()} · ${meta.name}`;
   const wordSet = new Set(entry.wordDone.map((w) => w.toLowerCase()));
   const clozeSet = new Set(entry.clozeDone.map((w) => w.toLowerCase()));
@@ -938,7 +934,7 @@ function updatePracticeDesc() {
   const entry = getTodayPlan(currentDictId);
   if (meta && entry) {
     const done = countPlanDone(entry, 'word');
-    els.dictDesc.textContent = `今日计划 · 与句子页共用 ${entry.words.length} 个单词 · 已完成 ${done}/${entry.words.length}`;
+    els.dictDesc.textContent = `今日计划 · 共用 ${entry.words.length} 词 · 跟打 ${done}/${entry.words.length}`;
   } else if (meta) {
     els.dictDesc.textContent = meta.description;
   }
@@ -1207,8 +1203,11 @@ function beginWord() {
   wordErrored = false;
   hideTypingImeHint();
   if (els.spaceHint) els.spaceHint.hidden = !currentWord.name.includes(' ');
-  els.stageHint.textContent = TOUCH_MODE ? '轻点输入区域，使用手机键盘输入' : state.settings.dictation ? '默写模式：根据释义和发音拼写单词' : '开始输入即可计时';
-  els.stageHint.classList.toggle('hidden', !!(session && session.started));
+  let hint = '';
+  if (TOUCH_MODE) hint = '轻点输入区域，使用手机键盘输入';
+  else if (state.settings.dictation) hint = '根据释义和发音拼写单词';
+  els.stageHint.textContent = hint;
+  els.stageHint.classList.toggle('hidden', !hint || !!(session && session.started));
   currentExamples = mode === 'dict' ? examplesCache.get(currentDictId) || null : null;
   renderWord();
   renderPhonetic();
@@ -1759,9 +1758,8 @@ function updateWrongBadge() {
 function renderWrongBook() {
   if (!state.wrongBook.length) {
     els.wrongList.innerHTML = `<div class="empty-state">
-      <div class="empty-icon">🎉</div>
-      <strong>错词本空空如也</strong>
-      <span>拼写错误或在句子填空中查看答案的单词会自动收录到这里；重复答错会提升优先级，复习答对会降低优先级，归零后移出。</span>
+      <strong>错词本为空</strong>
+      <span>拼错或看答案的单词会自动收录；再错升优先级，答对降级，归零移出。</span>
     </div>`;
     els.reviewWrongBtn.disabled = true;
     els.clearWrongBtn.disabled = true;
@@ -2000,7 +1998,7 @@ function renderClozeQuestion() {
   const q = clozeCurrent;
   const ans = q.answer;
 
-  els.clozeTag.textContent = `${dictName(clozeLoadedId)} · 第 ${clozeCursor + 1} 题 / ${clozeOrder.length}`;
+  els.clozeTag.textContent = `第 ${clozeCursor + 1} 题 / ${clozeOrder.length}`;
   const hasOther = ans.replace(/[A-Za-z]/g, '').length > 0;
   els.clozeLen.textContent = hasOther ? `共 ${ans.length} 个字符` : `共 ${ans.length} 个字母`;
   els.clozeZh.textContent = q.zh;
@@ -2113,13 +2111,13 @@ function updateClozeDesc() {
     const doneSet = new Set(entry.clozeDone.map((w) => w.toLowerCase()));
     const done = clozeOrder.filter((qi) => doneSet.has(clozeQuestions[qi].word.toLowerCase())).length;
     els.clozeDictTitle.textContent = `${meta?.name || dictName(clozeLoadedId)} · 句子填空`;
-    els.clozeDictDesc.textContent = `今日计划 · 与单词页共用 ${entry.words.length} 个单词 · 已完成 ${done}/${clozeOrder.length}`;
+    els.clozeDictDesc.textContent = `今日计划 · 共用 ${entry.words.length} 词 · 填空 ${done}/${clozeOrder.length}`;
     return;
   }
   if (meta && clozeQuestions) {
     els.clozeDictTitle.textContent = `${meta.name} · 句子填空`;
     els.clozeDictDesc.textContent = clozeQuestions.length
-      ? `共 ${clozeQuestions.length} 道题 · 根据句意补全缺失的单词（词库共 ${meta.count} 词）`
+      ? `共 ${clozeQuestions.length} 道题 · 补全缺失的单词`
       : '';
   }
 }
@@ -2472,10 +2470,10 @@ function renderStats() {
   const st = state.stats;
   const accuracy = st.totalKeys ? Math.round(((st.totalKeys - st.totalErrors) / st.totalKeys) * 100) : 100;
   const cards = [
-    { label: '累计练习单词', value: st.totalWords, unit: '词' },
-    { label: '累计练习时长', value: escapeHtml(formatDuration(st.totalTimeMs)), unit: '', raw: true },
+    { label: '累计单词', value: st.totalWords, unit: '词' },
+    { label: '累计时长', value: escapeHtml(formatDuration(st.totalTimeMs)), unit: '', raw: true },
     { label: '最佳速度', value: st.bestWpm, unit: 'WPM' },
-    { label: '平均正确率', value: accuracy, unit: '%' },
+    { label: '正确率', value: accuracy, unit: '%' },
     { label: '练习次数', value: st.sessions.length, unit: '次' },
   ];
   els.overviewGrid.innerHTML = cards
@@ -2522,7 +2520,7 @@ function renderStats() {
 
   // sessions
   if (!st.sessions.length) {
-    els.sessionList.innerHTML = '<div class="list-empty">还没有练习记录，完成一轮练习后就会出现在这里。</div>';
+    els.sessionList.innerHTML = '<div class="list-empty">暂无练习记录</div>';
     return;
   }
   const rows = st.sessions
@@ -3053,7 +3051,6 @@ function bindEvents() {
       setPlanGoal(els.planGoalInput.value);
     }
   });
-  els.planDictSelect.addEventListener('change', () => selectPlanDict(els.planDictSelect.value));
   els.planNewBatch.addEventListener('click', (e) => {
     e.currentTarget.blur();
     newPlanBatch();
