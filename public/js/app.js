@@ -92,6 +92,7 @@ const els = {
   clozeTime: $('#clozeTime'),
   clozeProgressFill: $('#clozeProgressFill'),
   clozeCard: $('#clozeCard'),
+  clozeActions: $('#clozeActions'),
   clozeTag: $('#clozeTag'),
   clozeLen: $('#clozeLen'),
   clozeSentence: $('#clozeSentence'),
@@ -2205,6 +2206,7 @@ function renderClozeBlank() {
     if (!isLetter) {
       slot.classList.add('fixed');
       slot.textContent = ch;
+      if (clozePhase === 'active' && i === clozeTyped) slot.classList.add('current');
     } else if (clozePhase === 'correct' || clozePhase === 'revealed') {
       slot.textContent = ch;
     } else if (i < clozeTyped) {
@@ -2213,12 +2215,15 @@ function renderClozeBlank() {
     } else if (i === clozeErrorAt) {
       slot.classList.add('error');
       slot.textContent = ch;
-    } else if (i < clozeHintPrefix || i >= n - clozeHintSuffix) {
-      slot.classList.add('revealed');
-      slot.textContent = ch;
     } else {
-      slot.classList.add('empty');
-      slot.textContent = '·';
+      if (i < clozeHintPrefix || i >= n - clozeHintSuffix) {
+        slot.classList.add('revealed');
+        slot.textContent = ch;
+      } else {
+        slot.classList.add('empty');
+        slot.textContent = '·';
+      }
+      if (clozePhase === 'active' && i === clozeTyped) slot.classList.add('current');
     }
     frag.appendChild(slot);
   }
@@ -3521,6 +3526,9 @@ function bindEvents() {
     if (e.target.closest('input')) return;
     // Keep focus on the answer input so the keyboard / compact layout stays while tapping card content
     e.preventDefault();
+  });
+  els.clozeActions.addEventListener('pointerdown', (e) => {
+    if (TOUCH_MODE) e.preventDefault();
   });
   els.clozeRestart.addEventListener('pointerdown', (e) => {
     if (TOUCH_MODE) e.preventDefault();
