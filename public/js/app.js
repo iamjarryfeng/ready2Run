@@ -1706,9 +1706,9 @@ function setClozeFeedback(kind, text) {
 }
 
 function focusClozeInput() {
-  if (currentView !== 'cloze' || !els.clozeInput || els.clozeInput.disabled) return;
+  if (currentView !== 'cloze' || !els.clozeInput) return;
   requestAnimationFrame(() => {
-    if (currentView !== 'cloze' || els.clozeInput.disabled) return;
+    if (currentView !== 'cloze') return;
     try {
       els.clozeInput.focus({ preventScroll: true });
     } catch {
@@ -1825,7 +1825,6 @@ function resolveClozeCorrect() {
   updateDailyMini();
   advanceClozeSave();
   renderClozeBlank();
-  els.clozeInput.disabled = true;
   els.clozeInput.classList.remove('error');
   els.clozeInput.classList.add('correct');
   els.clozeInput.value = q.answer;
@@ -1856,7 +1855,6 @@ function revealClozeAnswer() {
   updateDailyMini();
   advanceClozeSave();
   renderClozeBlank();
-  els.clozeInput.disabled = true;
   els.clozeInput.classList.remove('error');
   els.clozeInput.classList.add('revealed-answer');
   els.clozeInput.value = q.answer;
@@ -1870,7 +1868,7 @@ function revealClozeAnswer() {
   updateClozeStats();
   saveState();
   speak(q.en);
-  els.clozeNext.focus();
+  focusClozeInput();
 }
 
 function clozeNext() {
@@ -2730,7 +2728,13 @@ function bindEvents() {
   // cloze controls
   let clozeComposing = false;
   const consumeClozeInput = () => {
-    if (clozePhase !== 'active' || !clozeCurrent) return;
+    if (!clozeCurrent) return;
+    if (clozePhase !== 'active') {
+      if ((clozePhase === 'correct' || clozePhase === 'revealed') && els.clozeInput.value !== clozeCurrent.answer) {
+        els.clozeInput.value = clozeCurrent.answer;
+      }
+      return;
+    }
     const raw = els.clozeInput.value;
     if (!raw) return;
     const val = normalizeImeText(raw);
@@ -2767,6 +2771,12 @@ function bindEvents() {
       e.stopPropagation();
       if (clozePhase === 'active') clozeSkip();
     }
+  });
+  els.clozeCard.addEventListener('pointerdown', (e) => {
+    if (TOUCH_MODE && e.target.closest('button')) e.preventDefault();
+  });
+  els.clozeRestart.addEventListener('pointerdown', (e) => {
+    if (TOUCH_MODE) e.preventDefault();
   });
   els.clozeSubmit.addEventListener('click', (e) => {
     e.currentTarget.blur();
