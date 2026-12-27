@@ -241,7 +241,7 @@ function hideClozeImeHint() {
 
 function createDefaultState(clientId) {
   return {
-    version: 4,
+    version: 5,
     clientId: clientId || getCookie('r2r_client') || getCookie('ql_client') || randomId(),
     settings: {
       theme: 'light',
@@ -251,7 +251,7 @@ function createDefaultState(clientId) {
       errorSound: true,
       shuffle: false,
       clozeShuffle: false,
-      clozeAutoSpeak: false,
+      clozeAutoSpeak: true,
       dictation: false,
     },
     stats: {
@@ -279,8 +279,9 @@ function normalizeState(input) {
   const legacy = Number(input.version) < 2;
   const legacyTheme = Number(input.version) < 3;
   const legacyKeyboard = Number(input.version) < 4;
+  const legacyClozeSpeak = Number(input.version) < 5;
   return {
-    version: 4,
+    version: 5,
     clientId: /^[A-Za-z0-9_-]{8,64}$/.test(input.clientId || '') ? input.clientId : def.clientId,
     settings: {
       theme: legacyTheme ? 'light' : (s.theme === 'dark' ? 'dark' : 'light'),
@@ -290,7 +291,7 @@ function normalizeState(input) {
       errorSound: s.errorSound !== false,
       shuffle: s.shuffle === true,
       clozeShuffle: s.clozeShuffle === true,
-      clozeAutoSpeak: s.clozeAutoSpeak === true,
+      clozeAutoSpeak: legacyClozeSpeak ? true : s.clozeAutoSpeak !== false,
       dictation: s.dictation === true,
     },
     stats: {
