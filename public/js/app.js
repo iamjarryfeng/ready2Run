@@ -13,6 +13,7 @@ const DAILY_GOAL = 20; // words
 
 const TOUCH_MODE = window.matchMedia('(pointer: coarse)').matches || navigator.maxTouchPoints > 0;
 let practicePointerActive = false;
+let clozePointerActive = false;
 
 const MAX_PRIORITY = 5;
 const PRIORITY_LABELS = ['', '低', '中', '高', '很高', '极高'];
@@ -2486,6 +2487,11 @@ function showView(name) {
     document.body.classList.remove('kb-open');
     practicePointerActive = false;
   }
+  if (name !== 'cloze') {
+    if (TOUCH_MODE && els.clozeInput) els.clozeInput.blur();
+    document.body.classList.remove('cloze-kb-open');
+    clozePointerActive = false;
+  }
   currentView = name;
   $$('.view').forEach((v) => v.classList.toggle('hidden', v.id !== `view-${name}`));
   $$('.nav-item').forEach((b) => b.classList.toggle('active', b.dataset.view === name));
@@ -2706,6 +2712,9 @@ function bindEvents() {
     if (TOUCH_MODE && currentView === 'practice' && document.activeElement === els.touchInput && document.body.classList.contains('kb-open')) {
       requestAnimationFrame(() => window.scrollTo(0, 0));
     }
+    if (TOUCH_MODE && currentView === 'cloze' && document.activeElement === els.clozeInput && document.body.classList.contains('cloze-kb-open')) {
+      requestAnimationFrame(() => window.scrollTo(0, 0));
+    }
   };
   if (window.visualViewport) window.visualViewport.addEventListener('resize', keepVisible);
   window.addEventListener('resize', keepVisible);
@@ -2748,6 +2757,39 @@ function bindEvents() {
     ensureClozeStarted();
     if (els.clozeInput.value.length >= clozeCurrent.answer.length) submitCloze();
   };
+  const clozeView = document.getElementById('view-cloze');
+  if (clozeView) {
+    clozeView.addEventListener(
+      'pointerdown',
+      (e) => {
+        if (!TOUCH_MODE || currentView !== 'cloze') return;
+        if (!e.target.closest('#clozeInput')) return;
+        clozePointerActive = true;
+        document.body.classList.add('cloze-kb-open');
+        const align = () => {
+          if (document.activeElement === els.clozeInput) window.scrollTo(0, 0);
+        };
+        requestAnimationFrame(align);
+        setTimeout(align, 320);
+      },
+      true
+    );
+  }
+  els.clozeInput.addEventListener('focus', () => {
+    if (!TOUCH_MODE) return;
+    if (clozePointerActive) {
+      document.body.classList.add('cloze-kb-open');
+      const align = () => {
+        if (currentView === 'cloze' && document.activeElement === els.clozeInput) window.scrollTo(0, 0);
+      };
+      requestAnimationFrame(align);
+      setTimeout(align, 320);
+    }
+  });
+  els.clozeInput.addEventListener('blur', () => {
+    document.body.classList.remove('cloze-kb-open');
+    clozePointerActive = false;
+  });
   els.clozeInput.addEventListener('compositionstart', () => {
     clozeComposing = true;
   });
