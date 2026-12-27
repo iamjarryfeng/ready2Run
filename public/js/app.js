@@ -1739,7 +1739,7 @@ function clozeGiveHint() {
   ensureClozeStarted();
   const n = clozeCurrent.answer.length;
   if (clozeHintPrefix + clozeHintSuffix >= n - 1) {
-    toast('前缀和后缀提示已用完，点击「看答案」查看完整单词');
+    toast('前缀和后缀提示已用完，点击「答案」查看完整单词');
     focusClozeInput();
     return;
   }
@@ -1778,7 +1778,7 @@ function submitCloze() {
   els.clozeInput.style.animation = 'none';
   void els.clozeInput.offsetWidth;
   els.clozeInput.style.animation = '';
-  setClozeFeedback('err', '✗ 拼写不正确，再试一次（可以点击「播放句子」听一听）');
+  setClozeFeedback('err', '✗ 拼写不正确，再试一次（可以点击「播放」听一听）');
   els.clozeInput.focus();
   els.clozeInput.select();
 }
