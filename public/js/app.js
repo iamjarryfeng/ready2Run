@@ -1866,7 +1866,7 @@ function resolveClozeCorrect() {
   lockClozeActiveControls();
   if (hadMistake) {
     els.clozeNext.classList.remove('hidden');
-    setClozeFeedback('warn', '本题曾拼错，已加入错词本');
+    setClozeFeedback('warn', '有拼错字母，已加入错词本');
   } else {
     els.clozeNext.classList.add('hidden');
     setClozeFeedback('ok', '回答正确');
