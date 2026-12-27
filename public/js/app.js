@@ -2783,9 +2783,15 @@ function bindEvents() {
       setTimeout(align, 320);
     }
   });
+  let clozeBlurTimer = null;
   els.clozeInput.addEventListener('blur', () => {
-    document.body.classList.remove('cloze-kb-open');
-    clozePointerActive = false;
+    clearTimeout(clozeBlurTimer);
+    clozeBlurTimer = setTimeout(() => {
+      if (document.activeElement !== els.clozeInput) {
+        document.body.classList.remove('cloze-kb-open');
+        clozePointerActive = false;
+      }
+    }, 120);
   });
   els.clozeInput.addEventListener('compositionstart', () => {
     clozeComposing = true;
@@ -2812,7 +2818,10 @@ function bindEvents() {
     }
   });
   els.clozeCard.addEventListener('pointerdown', (e) => {
-    if (TOUCH_MODE && e.target.closest('button')) e.preventDefault();
+    if (!TOUCH_MODE) return;
+    if (e.target.closest('input')) return;
+    // Keep focus on the answer input so the keyboard / compact layout stays while tapping card content
+    e.preventDefault();
   });
   els.clozeRestart.addEventListener('pointerdown', (e) => {
     if (TOUCH_MODE) e.preventDefault();
@@ -2863,10 +2872,14 @@ function bindEvents() {
     btn.blur();
     speak(clozeCurrent.word, btn.dataset.accent);
   });
-  els.clozeSentence.addEventListener('click', () => focusClozeInput());
+  const activateClozeInput = () => {
+    if (TOUCH_MODE && currentView === 'cloze') clozePointerActive = true;
+    focusClozeInput();
+  };
+  els.clozeSentence.addEventListener('click', activateClozeInput);
   els.clozeCard.addEventListener('click', (e) => {
     if (e.target.closest('button, input')) return;
-    focusClozeInput();
+    activateClozeInput();
   });
 
   // wrong book
