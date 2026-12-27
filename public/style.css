@@ -1581,6 +1581,16 @@ body.touch-mode .touch-input {
   text-align: center;
 }
 
+.cloze-zh-hl {
+  margin: 0 2px;
+  padding: 1px 4px;
+  border-radius: 4px;
+  border-bottom: 2px solid color-mix(in srgb, var(--accent) 65%, transparent);
+  background: var(--accent-soft);
+  color: var(--text);
+  font-weight: 650;
+}
+
 .cloze-zh::before {
   content: "译";
   display: inline-block;

@@ -2144,7 +2144,7 @@ function renderClozeQuestion() {
   els.clozeTag.textContent = `第 ${clozeCursor + 1} 题 / ${clozeOrder.length}`;
   const hasOther = ans.replace(/[A-Za-z]/g, '').length > 0;
   els.clozeLen.textContent = hasOther ? `共 ${ans.length} 个字符` : `共 ${ans.length} 个字母`;
-  els.clozeZh.textContent = q.zh;
+  renderClozeZh(q);
   hideClozeImeHint();
 
   els.clozeFeedback.className = 'cloze-feedback';
@@ -2187,6 +2187,21 @@ function renderClozeSentence() {
   frag.append(before, blank, after);
   els.clozeSentence.replaceChildren(frag);
   renderClozeBlank();
+}
+
+function renderClozeZh(q) {
+  const zh = q.zh || '';
+  els.clozeZh.replaceChildren();
+  const hl = Array.isArray(q.zh_hl) && q.zh_hl.length === 2 ? q.zh_hl : null;
+  if (hl && hl[0] >= 0 && hl[1] > hl[0] && hl[1] <= zh.length) {
+    els.clozeZh.append(document.createTextNode(zh.slice(0, hl[0])));
+    const mark = document.createElement('mark');
+    mark.className = 'cloze-zh-hl';
+    mark.textContent = zh.slice(hl[0], hl[1]);
+    els.clozeZh.append(mark, document.createTextNode(zh.slice(hl[1])));
+  } else {
+    els.clozeZh.textContent = zh;
+  }
 }
 
 function renderClozeBlank() {
