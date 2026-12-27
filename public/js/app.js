@@ -1842,31 +1842,44 @@ function lockClozeActiveControls() {
 
 function resolveClozeCorrect() {
   const q = clozeCurrent;
+  const hadMistake = clozeWordErrored;
   clearClozeNextTimer();
+  clearTimeout(clozeErrorTimer);
+  clozeErrorTimer = null;
   clozePhase = 'correct';
   clozeSession.correct++;
   clozeSession.done++;
   const daily = getDaily();
   daily.words = (daily.words || 0) + 1;
-  handleCorrectWord(q.word, { reviewed: false });
+  if (hadMistake) {
+    addToWrongBook({ name: q.word, trans: q.trans, usphone: q.usphone, ukphone: q.ukphone }, clozeLoadedId, { reviewed: false });
+  } else {
+    handleCorrectWord(q.word, { reviewed: false });
+  }
   updateWrongBadge();
   updateDailyMini();
   advanceClozeSave();
-  clearTimeout(clozeErrorTimer);
-  clozeErrorTimer = null;
   clozeLocked = false;
   clozeErrorAt = -1;
   clozeTyped = q.answer.length;
   renderClozeBlank();
   lockClozeActiveControls();
-  setClozeFeedback('ok', '✓ 回答正确！即将进入下一题…');
+  if (hadMistake) {
+    els.clozeNext.classList.remove('hidden');
+    setClozeFeedback('ok', '✓ 拼写正确 · 本题曾拼错，已加入错词本，请记忆后进入下一题');
+  } else {
+    els.clozeNext.classList.add('hidden');
+    setClozeFeedback('ok', '✓ 回答正确！即将进入下一题…');
+  }
   renderClozeAnswerInfo();
   updateClozeStats();
   saveState();
-  if (state.settings.autoSpeak) speak(q.en);
-  clozeNextTimer = setTimeout(() => {
-    if (clozePhase === 'correct') clozeNext();
-  }, 900);
+  if (hadMistake || state.settings.autoSpeak) speak(q.en);
+  if (!hadMistake) {
+    clozeNextTimer = setTimeout(() => {
+      if (clozePhase === 'correct') clozeNext();
+    }, 900);
+  }
 }
 
 function revealClozeAnswer() {
