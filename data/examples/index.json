@@ -26,10 +26,10 @@
   {
     "id": "ielts",
     "total": 3575,
-    "covered": 3542,
-    "ai": 2531,
-    "tatoeba": 1000,
-    "fallback": 11
+    "covered": 3575,
+    "ai": 2565,
+    "tatoeba": 1010,
+    "fallback": 0
   },
   {
     "id": "toefl",
