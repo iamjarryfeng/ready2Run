@@ -67,8 +67,8 @@
     "id": "toeic",
     "total": 1685,
     "covered": 1685,
-    "ai": 989,
-    "tatoeba": 696,
+    "ai": 990,
+    "tatoeba": 695,
     "fallback": 0
   }
 ]

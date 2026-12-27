@@ -6,7 +6,7 @@
   <a href="https://119.28.56.76.sslip.io"><img src="https://img.shields.io/badge/Live%20Demo-Try%20Now-10b981?style=flat-square&logo=googlechrome&logoColor=white" alt="Live Demo" /></a>
   <a href="https://github.com/iamjarryfeng/ready2Run/actions/workflows/ci.yml"><img src="https://github.com/iamjarryfeng/ready2Run/actions/workflows/ci.yml/badge.svg" alt="CI" /></a>
   <img src="https://img.shields.io/badge/Node.js-%E2%89%A5%2022.5%20%C2%B7%200%20deps-3ddc97?style=flat-square&logo=node.js&logoColor=white" alt="Node.js ≥ 22.5 · 0 dependencies" />
-  <img src="https://img.shields.io/badge/ready2Run-9%20dicts%20%C2%B7%2022%2C261%20words%20%C2%B7%2011%2C573%20cloze-c9481f?style=flat-square" alt="9 dictionaries · 22,261 words · 11,573 cloze sentences" />
+  <img src="https://img.shields.io/badge/ready2Run-9%20dicts%20%C2%B7%2022%2C261%20words%20%C2%B7%2021%2C627%20cloze-c9481f?style=flat-square" alt="9 dictionaries · 22,261 words · 21,627 cloze sentences" />
   <img src="https://img.shields.io/badge/license-GPL--3.0-ff5d73?style=flat-square" alt="License GPL-3.0" />
 </p>
 
@@ -221,22 +221,22 @@ flowchart LR
 
 ## 📚 词库与句子覆盖
 
-内置 **9 个词库、22,261 个单词**，以及 **11,573 道句子填空题**：
+内置 **9 个词库、22,261 个单词**，以及 **21,627 道句子填空题**：
 
 | 词库 | 分类 | 词数 | 句子填空题 | 覆盖率 |
 | --- | --- | ---: | ---: | ---: |
-| **CET-4** 大学英语四级 | 大学英语 | 2,607 | 2,262 | 86.8% |
-| **CET-6** 大学英语六级 | 大学英语 | 2,345 | 1,481 | 63.2% |
-| **考研英语** | 考试备考 | 3,725 | 2,095 | 56.2% |
-| **雅思 IELTS** | 出国考试 | 3,575 | 1,518 | 42.5% |
-| **托福 TOEFL** | 出国考试 | 4,264 | 1,369 | 32.1% |
-| **GRE 1500** | 出国考试 | 1,530 | 261 | 17.1% |
-| **托业 TOEIC** | 商务英语 | 1,685 | 919 | 54.5% |
-| **新概念英语 2** | 经典教材 | 830 | 602 | 72.5% |
+| **CET-4** 大学英语四级 | 大学英语 | 2,607 | 2,607 | 100.0% |
+| **CET-6** 大学英语六级 | 大学英语 | 2,345 | 2,345 | 100.0% |
+| **考研英语** | 考试备考 | 3,725 | 3,725 | 100.0% |
+| **雅思 IELTS** | 出国考试 | 3,575 | 3,575 | 100.0% |
+| **托福 TOEFL** | 出国考试 | 4,264 | 4,264 | 100.0% |
+| **GRE 1500** | 出国考试 | 1,530 | 1,530 | 100.0% |
+| **托业 TOEIC** | 商务英语 | 1,685 | 1,685 | 100.0% |
+| **新概念英语 2** | 经典教材 | 830 | 830 | 100.0% |
 | **程序员英语** IT / 编程词汇 | 专业英语 | 1,700 | 1,066 | 62.7% |
-| **合计** | | **22,261** | **11,573** | |
+| **合计** | | **22,261** | **21,627** | |
 
-> 句子填空仅包含在双语例句语料中出现过的单词（含复数、过去式、进行时等屈折变化形式）。
+> 句子填空由 Tatoeba 双语语料与拼写页例句（`form` 变形匹配）生成；除程序员英语外，其余 8 个词库的全部单词均有对应填空题。
 >
 > 拼写页例句覆盖：除程序员英语（1,066 / 1,700）外，其余 8 个词库均已 100% 覆盖。
 
@@ -371,7 +371,7 @@ ready2Run/
 - 📕 **Priority-based mistake notebook** — every word has a priority from Lv.1 to Lv.5. Repeated mistakes escalate priority; correct reviews lower it until the word is mastered and removed. Words are always reviewed from highest to lowest priority.
 - 📊 **Statistics** — totals, best WPM, accuracy, a 7-day activity chart, and recent session history.
 - 🗄️ **Built-in SQLite persistence** — powered by Node.js `node:sqlite`; no external database or native addon required.
-- 🎨 **Polished UI** — dark / light themes, responsive layout, 9 dictionaries (CET-4/6, IELTS, TOEFL, TOEIC, GRE, Kaoyan, NCE 2, IT English), 22,261 words and 11,573 cloze sentences.
+- 🎨 **Polished UI** — dark / light themes, responsive layout, 9 dictionaries (CET-4/6, IELTS, TOEFL, TOEIC, GRE, Kaoyan, NCE 2, IT English), 22,261 words and 21,627 cloze sentences.
 
 ### Quick start
 
@@ -396,7 +396,7 @@ Licensed under **GPL-3.0**. Dictionary data derived from [qwerty-learner](https:
 
 - 本项目代码基于 **[GNU General Public License v3.0](LICENSE)** 开源。
 - **词库数据**整理自开源项目 [RealKai42/qwerty-learner](https://github.com/RealKai42/qwerty-learner)（GPL-3.0）的公开词库，并做了去重与可键入性清洗。
-- **句子填空例句**来自 [Tatoeba](https://tatoeba.org/) 英汉双语语料，遵循 [CC-BY 2.0 FR](https://creativecommons.org/licenses/by/2.0/fr/) 许可协议，详见 [`data/sentences/ATTRIBUTION.md`](data/sentences/ATTRIBUTION.md)。
+- **句子填空例句**来自 [Tatoeba](https://tatoeba.org/) 英汉双语语料（[CC-BY 2.0 FR](https://creativecommons.org/licenses/by/2.0/fr/)）及由拼写页例句转换的项目自编/AI 例句，详见 [`data/sentences/ATTRIBUTION.md`](data/sentences/ATTRIBUTION.md)。
 - 界面中的单词发音依赖浏览器 Web Speech API；按键 / 错误 / 完成提示音素材与拼写页例句（含 AI 组句）来自 [RealKai42/qwerty-learner](https://github.com/RealKai42/qwerty-learner)（GPL-3.0）。
 - 拼写页词性数据 `data/pos.json` 来自开源词典项目 [ECDICT](https://github.com/skywind3000/ECDICT)（MIT License），并与词库释义中的词性标记互补。
 - 拼写页例句来源说明详见 [`data/examples/ATTRIBUTION.md`](data/examples/ATTRIBUTION.md)。
