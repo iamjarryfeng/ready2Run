@@ -2576,20 +2576,21 @@ function finishClozeSession() {
 
 function renderResultWords(wordLog) {
   if (!Array.isArray(wordLog) || !wordLog.length) return '';
-  const items = wordLog
+  const wrongItems = wordLog.filter((w) => w.wrongCount > 0 || w.peeked);
+  if (!wrongItems.length) return '';
+  const items = wrongItems
     .map((w) => {
       const trans = Array.isArray(w.trans) && w.trans.length ? w.trans[0] : '';
-      const tag = w.peeked ? '看过答案' : w.wrongCount > 0 ? `拼错 ${w.wrongCount} 次` : '';
-      const cls = w.peeked ? ' peeked' : w.wrongCount > 0 ? ' wrong' : '';
+      const tag = w.peeked ? '看过答案' : `拼错 ${w.wrongCount} 次`;
+      const cls = w.peeked ? ' peeked' : ' wrong';
       return `<button type="button" class="result-word${cls}" data-say="${esc(w.name)}" title="点击朗读 ${esc(w.name)}">
-        <span class="rw-head"><strong>${esc(w.name)}</strong>${tag ? `<em>${esc(tag)}</em>` : ''}</span>
+        <span class="rw-head"><strong>${esc(w.name)}</strong><em>${esc(tag)}</em></span>
         <span class="rw-trans">${esc(trans)}</span>
       </button>`;
     })
     .join('');
-  const needReview = wordLog.filter((w) => w.wrongCount > 0 || w.peeked).length;
   return `<div class="result-words">
-    <div class="result-words-head"><span>本轮单词</span><span>点击朗读 · ${needReview > 0 ? `需复习 ${needReview} 个` : '全部一次拼对'}</span></div>
+    <div class="result-words-head"><span>本轮错词</span><span>点击朗读</span></div>
     <div class="result-word-list">${items}</div>
   </div>`;
 }
@@ -2625,7 +2626,7 @@ function showClozeSummary(r) {
   if (wrongWords.length > 0) buttons.push('<button class="btn primary" data-cz="review-wrong">复习本轮错词</button>');
   buttons.push(`<button class="btn${wrongWords.length > 0 ? '' : ' primary'}" data-cz="again">再来一轮</button>`);
   buttons.push('<button class="btn" data-cz="back-wrongbook">查看错词本</button>');
-  const note = wrongWords.length > 0 ? `错词 ${wrongWords.length} 个 · 已加入错词本` : '本轮无错词';
+  const note = wrongWords.length > 0 ? '错词已加入错词本' : '本轮无错词';
   const html = `
     <h2>句子填空完成</h2>
     <p class="modal-sub">${esc(r.name)} · 共完成 ${r.done} 道题</p>
@@ -2866,7 +2867,7 @@ function showSummary(r) {
     buttons.push('<button class="btn" data-action="back-wrongbook">查看错词本</button>');
   }
 
-  const note = r.wrong > 0 ? `错词 ${r.wrong} 个 · 已加入错词本` : '本轮无错词';
+  const note = r.wrong > 0 ? '错词已加入错词本' : '本轮无错词';
   const html = `
     <h2>${r.kind === 'wrongbook' ? '错词复习完成' : '本轮练习完成'}</h2>
     <p class="modal-sub">${esc(r.dictName)} · 共完成 ${r.words} 个单词</p>
