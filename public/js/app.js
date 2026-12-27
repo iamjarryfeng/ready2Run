@@ -38,6 +38,7 @@ function compareWrongEntries(a, b) {
 
 const els = {
   sidebar: $('#sidebar'),
+  sidebarCloseBtn: $('#sidebarCloseBtn'),
   backdrop: $('#backdrop'),
   menuBtn: $('#menuBtn'),
   topbarTitle: $('#topbarTitle'),
@@ -879,6 +880,7 @@ async function selectPlanDict(id) {
   invalidatePlanSessions();
   saveState();
   renderDictList();
+  closeSidebar();
   await ensureTodayPlan(id);
   if (currentView !== 'plan' || currentDictId !== id) return;
   await renderPlanView();
@@ -944,10 +946,12 @@ function updatePracticeDesc() {
 
 function openSidebar() {
   els.sidebar.classList.add('open');
+  if (els.menuBtn) els.menuBtn.setAttribute('aria-expanded', 'true');
 }
 
 function closeSidebar() {
   els.sidebar.classList.remove('open');
+  if (els.menuBtn) els.menuBtn.setAttribute('aria-expanded', 'false');
 }
 
 function renderDictList() {
@@ -2959,6 +2963,11 @@ function toast(msg, ms = 2200) {
 /* ---------------------------------- events --------------------------------- */
 
 function onKeyDown(e) {
+  if (e.key === 'Escape' && els.sidebar.classList.contains('open')) {
+    e.preventDefault();
+    closeSidebar();
+    return;
+  }
   if (!els.modal.classList.contains('hidden')) {
     if (e.key === 'Escape') {
       e.preventDefault();
@@ -3016,7 +3025,11 @@ function bindEvents() {
 
   // nav
   $$('.nav-item').forEach((btn) => btn.addEventListener('click', () => showView(btn.dataset.view)));
-  els.menuBtn.addEventListener('click', () => els.sidebar.classList.toggle('open'));
+  els.menuBtn.addEventListener('click', () => {
+    if (els.sidebar.classList.contains('open')) closeSidebar();
+    else openSidebar();
+  });
+  els.sidebarCloseBtn.addEventListener('click', closeSidebar);
   els.backdrop.addEventListener('click', closeSidebar);
 
   // theme toggle
