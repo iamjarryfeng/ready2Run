@@ -1790,7 +1790,17 @@ function submitCloze() {
 
 function renderClozeAnswerInfo() {
   const q = clozeCurrent;
-  els.clozeAnswerInfo.innerHTML = `<div class="cloze-answer-trans">${(q.trans || []).map((t) => `<span>${esc(t)}</span>`).join('')}</div>`;
+  const types = extractWordTypes(q.trans || [], q.word);
+  const typesHtml = types.length
+    ? `<div class="word-types cloze-answer-types">${types
+        .map((t) => {
+          const info = POS_INFO[t];
+          const title = `${info.kind} · ${info.name} ${info.label}：${info.desc}`;
+          return `<span class="word-type${info.kind === '虚词' ? ' func' : ''}" title="${esc(title)}">${esc(info.label)} ${esc(info.name)}</span>`;
+        })
+        .join('')}</div>`
+    : '';
+  els.clozeAnswerInfo.innerHTML = `${typesHtml}<div class="cloze-answer-trans">${(q.trans || []).map((t) => `<span>${esc(t)}</span>`).join('')}</div>`;
   els.clozeAnswerInfo.classList.remove('hidden');
 }
 

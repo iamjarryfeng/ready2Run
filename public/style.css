@@ -1445,6 +1445,11 @@ body.touch-mode .touch-input {
   margin-top: 8px;
 }
 
+.cloze-answer-types {
+  justify-content: flex-start;
+  margin: 0 0 8px;
+}
+
 .cloze-answer-trans {
   display: flex;
   flex-direction: column;
