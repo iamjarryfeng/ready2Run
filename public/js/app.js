@@ -39,6 +39,7 @@ function compareWrongEntries(a, b) {
 const els = {
   sidebar: $('#sidebar'),
   sidebarCloseBtn: $('#sidebarCloseBtn'),
+  railDonateBtn: $('#railDonateBtn'),
   backdrop: $('#backdrop'),
   menuBtn: $('#menuBtn'),
   topbarTitle: $('#topbarTitle'),
@@ -246,6 +247,123 @@ function showClozeImeHint() {
 function hideClozeImeHint() {
   clearTimeout(clozeImeHintTimer);
   if (els.clozeImeHint) els.clozeImeHint.classList.add('hidden');
+}
+
+/* ------------------------------- celebration ------------------------------- */
+
+let lastConfettiAt = 0;
+
+function prefersReducedMotion() {
+  return typeof window !== 'undefined' && window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+}
+
+function fireConfetti({ strong = false } = {}) {
+  if (typeof document === 'undefined' || !document.body || prefersReducedMotion()) return;
+  const now = performance.now();
+  if (now - lastConfettiAt < 900) return;
+  lastConfettiAt = now;
+
+  const canvas = document.createElement('canvas');
+  canvas.className = 'confetti-canvas';
+  canvas.setAttribute('aria-hidden', 'true');
+  document.body.appendChild(canvas);
+  const ctx = canvas.getContext('2d');
+  if (!ctx) {
+    canvas.remove();
+    return;
+  }
+  const dpr = Math.min(2, window.devicePixelRatio || 1);
+  const W = window.innerWidth;
+  const H = window.innerHeight;
+  canvas.width = Math.round(W * dpr);
+  canvas.height = Math.round(H * dpr);
+  canvas.style.width = `${W}px`;
+  canvas.style.height = `${H}px`;
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+  const colors = ['#c9481f', '#e07a4a', '#2c7a4d', '#d9a441', '#1b1915', '#8a3a1c'];
+  const bursts = strong
+    ? [
+        { x: 0.02, y: 0.76, angle: 62, count: 58, spread: 100, delay: 40, speed: 20 },
+        { x: 0.98, y: 0.76, angle: 118, count: 58, spread: 100, delay: 120, speed: 20 },
+        { x: 0.5, y: 0.84, angle: 90, count: 60, spread: 140, delay: 300, speed: 19 },
+        { x: 0.06, y: 0.82, angle: 68, count: 36, spread: 85, delay: 560, speed: 17 },
+        { x: 0.94, y: 0.82, angle: 112, count: 36, spread: 85, delay: 620, speed: 17 },
+      ]
+    : [
+        { x: 0.02, y: 0.76, angle: 60, count: 50, spread: 100, delay: 100, speed: 19 },
+        { x: 0.98, y: 0.76, angle: 120, count: 50, spread: 100, delay: 220, speed: 19 },
+      ];
+  const particles = [];
+  const spawn = (b) => {
+    for (let i = 0; i < b.count; i++) {
+      const angle = ((b.angle + (Math.random() - 0.5) * b.spread) * Math.PI) / 180;
+      const speed = b.speed * (0.6 + Math.random() * 0.75);
+      particles.push({
+        x: b.x * W + (Math.random() - 0.5) * 12,
+        y: b.y * H + (Math.random() - 0.5) * 8,
+        vx: Math.cos(angle) * speed,
+        vy: -Math.sin(angle) * speed,
+        size: 5 + Math.random() * 6,
+        color: colors[Math.floor(Math.random() * colors.length)],
+        rot: Math.random() * Math.PI * 2,
+        vr: (Math.random() - 0.5) * 0.32,
+        tilt: Math.random() * Math.PI,
+        vt: 0.08 + Math.random() * 0.12,
+        life: 0,
+        maxLife: 120 + Math.random() * 50,
+      });
+    }
+  };
+
+  const start = performance.now();
+  let frame = 0;
+  const tick = (ts) => {
+    const elapsed = ts - start;
+    for (const b of bursts) {
+      if (!b.done && elapsed >= b.delay) {
+        b.done = true;
+        spawn(b);
+      }
+    }
+    ctx.clearRect(0, 0, W, H);
+    for (let i = particles.length - 1; i >= 0; i--) {
+      const p = particles[i];
+      p.life++;
+      p.vy += 0.32;
+      p.vx *= 0.992;
+      p.vy *= 0.992;
+      p.x += p.vx;
+      p.y += p.vy;
+      p.rot += p.vr;
+      p.tilt += p.vt;
+      if (p.life >= p.maxLife || p.y > H + 40) {
+        particles.splice(i, 1);
+        continue;
+      }
+      const fade = Math.min(1, (p.maxLife - p.life) / 28);
+      ctx.save();
+      ctx.translate(p.x, p.y);
+      ctx.rotate(p.rot);
+      ctx.scale(1, Math.max(0.25, Math.abs(Math.cos(p.tilt))));
+      ctx.globalAlpha = Math.max(0, fade);
+      ctx.fillStyle = p.color;
+      ctx.fillRect(-p.size / 2, -p.size * 0.35, p.size, p.size * 0.7);
+      ctx.restore();
+    }
+    if (particles.length || bursts.some((b) => !b.done)) {
+      frame = requestAnimationFrame(tick);
+    } else {
+      canvas.remove();
+    }
+  };
+  frame = requestAnimationFrame(tick);
+  setTimeout(() => {
+    if (canvas.isConnected) {
+      cancelAnimationFrame(frame);
+      canvas.remove();
+    }
+  }, 5200);
 }
 
 /* --------------------------------- state ---------------------------------- */
@@ -486,6 +604,7 @@ let currentWord = null;
 let typed = 0;
 let errorAt = -1;
 let wordErrored = false;
+let wordErrorCount = 0;
 let inputLocked = false;
 let session = null;
 let tickTimer = null;
@@ -719,8 +838,15 @@ function markPlanDone(dictId, kind, wordName) {
   if (!entry.words.some((w) => w.toLowerCase() === key)) return false;
   const arr = kind === 'word' ? entry.wordDone : entry.clozeDone;
   if (arr.some((w) => w.toLowerCase() === key)) return false;
+  const len = entry.words.length;
+  const wasComplete = countPlanDone(entry, 'word') >= len && countPlanDone(entry, 'cloze') >= len;
   arr.push(wordName);
   saveState();
+  const nowComplete = countPlanDone(entry, 'word') >= len && countPlanDone(entry, 'cloze') >= len;
+  if (!wasComplete && nowComplete) {
+    toast('今日计划已完成');
+    setTimeout(() => fireConfetti({ strong: true }), 120);
+  }
   return true;
 }
 
@@ -1051,6 +1177,7 @@ function newSession(kind) {
     correctChars: 0,
     wordsDone: 0,
     wrongWords: [],
+    wordLog: [],
     finished: false,
   };
 }
@@ -1205,6 +1332,7 @@ function beginWord() {
   typed = 0;
   errorAt = -1;
   wordErrored = false;
+  wordErrorCount = 0;
   hideTypingImeHint();
   if (els.spaceHint) els.spaceHint.hidden = !currentWord.name.includes(' ');
   let hint = '';
@@ -1474,6 +1602,7 @@ function handleChar(key) {
     daily.errors = (daily.errors || 0) + 1;
     errorAt = typed;
     wordErrored = true;
+    wordErrorCount++;
     if (state.settings.errorSound) playErrorSound();
     pulseKey(key);
     renderWord();
@@ -1506,6 +1635,12 @@ function completeWord() {
   const w = currentWord;
   const dictForWord = mode === 'dict' ? currentDictId : w.dictId || '';
   const reviewed = mode === 'wrongbook';
+  session.wordLog.push({
+    name: w.name,
+    trans: Array.isArray(w.trans) ? w.trans : [],
+    wrongCount: wordErrorCount || (wordErrored ? 1 : 0),
+    peeked: false,
+  });
   if (wordErrored) {
     session.wrongWords.push(w.name);
     addToWrongBook(w, dictForWord, { reviewed });
@@ -1606,6 +1741,7 @@ function finishSession() {
     return;
   }
 
+  fireConfetti();
   showSummary({
     kind: mode,
     dictName,
@@ -1615,6 +1751,7 @@ function finishSession() {
     words: session.wordsDone,
     wrong: session.wrongWords.length,
     wrongWords: session.wrongWords.slice(),
+    wordLog: session.wordLog.slice(),
   });
 }
 
@@ -1820,6 +1957,7 @@ function newClozeSession() {
     wrongSubmits: 0,
     hintsUsed: 0,
     revealedNames: [],
+    wordLog: [],
     finished: false,
   };
 }
@@ -2244,6 +2382,12 @@ function resolveClozeCorrect() {
   clozeSession.done++;
   const daily = getDaily();
   daily.words = (daily.words || 0) + 1;
+  clozeSession.wordLog.push({
+    name: q.word,
+    trans: Array.isArray(q.trans) ? q.trans : [],
+    wrongCount: hadMistake ? 1 : 0,
+    peeked: false,
+  });
   if (hadMistake) {
     addToWrongBook({ name: q.word, trans: q.trans, usphone: q.usphone, ukphone: q.ukphone }, clozeLoadedId, { reviewed: false });
   } else {
@@ -2285,6 +2429,12 @@ function revealClozeAnswer() {
   clozeSession.revealed++;
   clozeSession.done++;
   clozeSession.revealedNames.push(q.word);
+  clozeSession.wordLog.push({
+    name: q.word,
+    trans: Array.isArray(q.trans) ? q.trans : [],
+    wrongCount: 0,
+    peeked: true,
+  });
   const daily = getDaily();
   daily.words = (daily.words || 0) + 1;
   addToWrongBook({ name: q.word, trans: q.trans, usphone: q.usphone, ukphone: q.ukphone }, clozeLoadedId, { reviewed: false });
@@ -2405,6 +2555,11 @@ function finishClozeSession() {
     return;
   }
   els.clozeProgressFill.style.width = '100%';
+  const wrongWords = [];
+  for (const item of clozeSession.wordLog) {
+    if ((item.wrongCount > 0 || item.peeked) && !wrongWords.includes(item.name)) wrongWords.push(item.name);
+  }
+  fireConfetti();
   showClozeSummary({
     id,
     name,
@@ -2414,16 +2569,65 @@ function finishClozeSession() {
     accuracy,
     durationMs: elapsedMs,
     revealedNames: clozeSession.revealedNames.slice(),
+    wrongWords,
+    wordLog: clozeSession.wordLog.slice(),
+  });
+}
+
+function renderResultWords(wordLog) {
+  if (!Array.isArray(wordLog) || !wordLog.length) return '';
+  const items = wordLog
+    .map((w) => {
+      const trans = Array.isArray(w.trans) && w.trans.length ? w.trans[0] : '';
+      const tag = w.peeked ? '看过答案' : w.wrongCount > 0 ? `拼错 ${w.wrongCount} 次` : '';
+      const cls = w.peeked ? ' peeked' : w.wrongCount > 0 ? ' wrong' : '';
+      return `<button type="button" class="result-word${cls}" data-say="${esc(w.name)}" title="点击朗读 ${esc(w.name)}">
+        <span class="rw-head"><strong>${esc(w.name)}</strong>${tag ? `<em>${esc(tag)}</em>` : ''}</span>
+        <span class="rw-trans">${esc(trans)}</span>
+      </button>`;
+    })
+    .join('');
+  const needReview = wordLog.filter((w) => w.wrongCount > 0 || w.peeked).length;
+  return `<div class="result-words">
+    <div class="result-words-head"><span>本轮单词</span><span>点击朗读 · ${needReview > 0 ? `需复习 ${needReview} 个` : '全部一次拼对'}</span></div>
+    <div class="result-word-list">${items}</div>
+  </div>`;
+}
+
+function resultStripHtml(note) {
+  return `<div class="result-strip">
+    <span class="result-strip-note">${esc(note)}</span>
+    <button class="btn support-btn" type="button" data-support>
+      <svg class="btn-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M17 8h1a4 4 0 0 1 0 8h-1"/><path d="M3 8h14v9a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4Z"/><path d="M6 2v2M10 2v2M14 2v2"/></svg>
+      支持作者
+    </button>
+  </div>`;
+}
+
+function bindResultModalExtras() {
+  els.modalCard.querySelectorAll('[data-say]').forEach((btn) => {
+    btn.addEventListener('click', (e) => {
+      const word = btn.dataset.say;
+      if (word) speak(word);
+    });
+  });
+  els.modalCard.querySelectorAll('[data-support]').forEach((btn) => {
+    btn.addEventListener('click', (e) => {
+      e.currentTarget.blur();
+      openDonateModal();
+    });
   });
 }
 
 function showClozeSummary(r) {
+  const wrongWords = Array.isArray(r.wrongWords) ? r.wrongWords : [];
   const buttons = [];
-  if (r.revealed > 0) buttons.push('<button class="btn primary" data-cz="review-wrong">复习本轮错题</button>');
-  buttons.push(`<button class="btn${r.revealed > 0 ? '' : ' primary'}" data-cz="again">再来一轮</button>`);
+  if (wrongWords.length > 0) buttons.push('<button class="btn primary" data-cz="review-wrong">复习本轮错词</button>');
+  buttons.push(`<button class="btn${wrongWords.length > 0 ? '' : ' primary'}" data-cz="again">再来一轮</button>`);
   buttons.push('<button class="btn" data-cz="back-wrongbook">查看错词本</button>');
+  const note = wrongWords.length > 0 ? `错词 ${wrongWords.length} 个 · 已加入错词本` : '本轮无错词';
   const html = `
-    <h2>句子填空完成！</h2>
+    <h2>句子填空完成</h2>
     <p class="modal-sub">${esc(r.name)} · 共完成 ${r.done} 道题</p>
     <div class="summary-stats">
       <div class="summary-stat accent">
@@ -2443,19 +2647,26 @@ function showClozeSummary(r) {
         <span class="s-value">${formatTime(r.durationMs)}</span>
       </div>
     </div>
+    ${renderResultWords(r.wordLog)}
+    ${resultStripHtml(note)}
     <div class="modal-actions">${buttons.join('')}</div>
   `;
-  showModal(html, () => {
-    closeModal();
-    restartCloze();
-  });
+  showModal(
+    html,
+    () => {
+      closeModal();
+      restartCloze();
+    },
+    'summary-modal'
+  );
+  bindResultModalExtras();
   els.modalCard.querySelectorAll('[data-cz]').forEach((btn) => {
     btn.addEventListener('click', (e) => {
       e.currentTarget.blur();
       const action = btn.dataset.cz;
       if (action === 'review-wrong') {
         closeModal();
-        startWrongBookReview(r.revealedNames);
+        startWrongBookReview(wrongWords);
       } else if (action === 'again') {
         closeModal();
         restartCloze();
@@ -2550,14 +2761,16 @@ function escapeHtml(s) {
 
 /* ---------------------------------- modal ---------------------------------- */
 
-function showModal(html, onDismiss = null) {
+function showModal(html, onDismiss = null, extraClass = '') {
   modalDismissHandler = onDismiss;
+  els.modalCard.className = 'modal-card' + (extraClass ? ` ${extraClass}` : '');
   els.modalCard.innerHTML = html;
   els.modal.classList.remove('hidden');
 }
 
 function closeModal() {
   els.modal.classList.add('hidden');
+  els.modalCard.className = 'modal-card';
   els.modalCard.innerHTML = '';
   modalDismissHandler = null;
 }
@@ -2639,9 +2852,6 @@ function closeDonateModal() {
 }
 
 function showSummary(r) {
-  const wrongList = r.wrongWords.length
-    ? `<p class="modal-sub" style="margin-top:10px">本轮错词：${esc(r.wrongWords.slice(0, 12).join('、'))}${r.wrongWords.length > 12 ? ' 等' : ''}</p>`
-    : '';
   const buttons = [];
   if (r.kind === 'wrongbook') {
     const remaining = state.wrongBook.length;
@@ -2656,10 +2866,10 @@ function showSummary(r) {
     buttons.push('<button class="btn" data-action="back-wrongbook">查看错词本</button>');
   }
 
+  const note = r.wrong > 0 ? `错词 ${r.wrong} 个 · 已加入错词本` : '本轮无错词';
   const html = `
-    <h2>${r.kind === 'wrongbook' ? '错词复习完成！' : '本轮练习完成！'}</h2>
+    <h2>${r.kind === 'wrongbook' ? '错词复习完成' : '本轮练习完成'}</h2>
     <p class="modal-sub">${esc(r.dictName)} · 共完成 ${r.words} 个单词</p>
-    ${wrongList}
     <div class="summary-stats">
       <div class="summary-stat accent">
         <span class="s-label">速度</span>
@@ -2678,10 +2888,13 @@ function showSummary(r) {
         <span class="s-value">${r.wrong}</span>
       </div>
     </div>
+    ${renderResultWords(r.wordLog)}
+    ${resultStripHtml(note)}
     <div class="modal-actions">${buttons.join('')}</div>
   `;
 
-  showModal(html, () => dismissSummary(r));
+  showModal(html, () => dismissSummary(r), 'summary-modal');
+  bindResultModalExtras();
   els.modalCard.querySelectorAll('[data-action]').forEach((btn) => {
     btn.addEventListener('click', (e) => {
       e.currentTarget.blur();
@@ -3030,6 +3243,10 @@ function bindEvents() {
     else openSidebar();
   });
   els.sidebarCloseBtn.addEventListener('click', closeSidebar);
+  els.railDonateBtn.addEventListener('click', (e) => {
+    e.currentTarget.blur();
+    openDonateModal();
+  });
   els.backdrop.addEventListener('click', closeSidebar);
 
   // theme toggle
