@@ -1756,7 +1756,7 @@ function clozeGiveHint() {
   ensureClozeStarted();
   const n = clozeCurrent.answer.length;
   if (clozeHintPrefix + clozeHintSuffix >= n - 1) {
-    toast('前缀和后缀提示已用完，点击「答案」查看完整单词');
+    toast('提示已用完，可点击「答案」');
     focusClozeInput();
     return;
   }
@@ -1767,7 +1767,7 @@ function clozeGiveHint() {
   const parts = [];
   if (clozeHintPrefix) parts.push(`前缀 ${clozeHintPrefix} 个字母`);
   if (clozeHintSuffix) parts.push(`后缀 ${clozeHintSuffix} 个字母`);
-  setClozeFeedback('info', `提示：已显示${parts.join('、')}，请补全剩余字母`);
+  setClozeFeedback('info', `已显示${parts.join('、')}`);
   focusClozeInput();
 }
 
@@ -1866,10 +1866,10 @@ function resolveClozeCorrect() {
   lockClozeActiveControls();
   if (hadMistake) {
     els.clozeNext.classList.remove('hidden');
-    setClozeFeedback('ok', '✓ 拼写正确 · 本题曾拼错，已加入错词本，请记忆后进入下一题');
+    setClozeFeedback('warn', '本题曾拼错，已加入错词本');
   } else {
     els.clozeNext.classList.add('hidden');
-    setClozeFeedback('ok', '✓ 回答正确！即将进入下一题…');
+    setClozeFeedback('ok', '回答正确');
   }
   renderClozeAnswerInfo();
   updateClozeStats();
@@ -1904,7 +1904,7 @@ function revealClozeAnswer() {
   renderClozeBlank();
   lockClozeActiveControls();
   els.clozeNext.classList.remove('hidden');
-  setClozeFeedback('warn', '已显示答案 · 已加入错词本');
+  setClozeFeedback('warn', '已显示答案，已加入错词本');
   renderClozeAnswerInfo();
   updateClozeStats();
   saveState();
