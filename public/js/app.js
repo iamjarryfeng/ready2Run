@@ -103,6 +103,17 @@ const els = {
   clozeSkip: $('#clozeSkip'),
   clozeNext: $('#clozeNext'),
   clozeEmpty: $('#clozeEmpty'),
+  // plan
+  planMeta: $('#planMeta'),
+  planNewBatch: $('#planNewBatch'),
+  planGoalOptions: $('#planGoalOptions'),
+  planGoalInput: $('#planGoalInput'),
+  planGoalSave: $('#planGoalSave'),
+  planDictSelect: $('#planDictSelect'),
+  planProgress: $('#planProgress'),
+  planStatus: $('#planStatus'),
+  planWordsMeta: $('#planWordsMeta'),
+  planWordsList: $('#planWordsList'),
   // wrongbook
   wrongList: $('#wrongList'),
   reviewWrongBtn: $('#reviewWrongBtn'),
@@ -239,9 +250,50 @@ function hideClozeImeHint() {
 
 /* --------------------------------- state ---------------------------------- */
 
+const PLAN_MIN_GOAL = 1;
+const PLAN_MAX_GOAL = 200;
+const PLAN_DEFAULT_GOAL = 20;
+
+function clampPlanGoal(value) {
+  const n = Math.trunc(Number(value));
+  if (!Number.isFinite(n) || n < PLAN_MIN_GOAL) return PLAN_DEFAULT_GOAL;
+  return Math.min(PLAN_MAX_GOAL, n);
+}
+
+function normalizePlan(raw, fallbackDict) {
+  const p = raw && typeof raw === 'object' ? raw : {};
+  const plans = {};
+  if (p.plans && typeof p.plans === 'object') {
+    for (const [id, entry] of Object.entries(p.plans)) {
+      if (!entry || typeof entry !== 'object') continue;
+      const words = Array.isArray(entry.words)
+        ? entry.words.filter((w) => typeof w === 'string' && w.trim())
+        : [];
+      if (!words.length) continue;
+      const keys = new Set(words.map((w) => w.toLowerCase()));
+      const cleanDone = (arr) =>
+        Array.isArray(arr)
+          ? arr.filter((w) => typeof w === 'string' && keys.has(w.toLowerCase()))
+          : [];
+      plans[id] = {
+        date: typeof entry.date === 'string' ? entry.date : todayKey(),
+        start: Math.max(0, Math.trunc(Number(entry.start) || 0)),
+        words,
+        wordDone: cleanDone(entry.wordDone),
+        clozeDone: cleanDone(entry.clozeDone),
+      };
+    }
+  }
+  return {
+    dailyGoal: clampPlanGoal(p.dailyGoal),
+    dictId: typeof p.dictId === 'string' && p.dictId ? p.dictId : fallbackDict || 'ielts',
+    plans,
+  };
+}
+
 function createDefaultState(clientId) {
   return {
-    version: 5,
+    version: 6,
     clientId: clientId || getCookie('r2r_client') || getCookie('ql_client') || randomId(),
     settings: {
       theme: 'light',
@@ -267,6 +319,7 @@ function createDefaultState(clientId) {
     positions: {},
     clozePositions: {},
     currentDictId: 'ielts',
+    plan: { dailyGoal: PLAN_DEFAULT_GOAL, dictId: 'ielts', plans: {} },
   };
 }
 
@@ -280,8 +333,9 @@ function normalizeState(input) {
   const legacyTheme = Number(input.version) < 3;
   const legacyKeyboard = Number(input.version) < 4;
   const legacyClozeSpeak = Number(input.version) < 5;
+  const fallbackDict = typeof input.currentDictId === 'string' ? input.currentDictId : 'ielts';
   return {
-    version: 5,
+    version: 6,
     clientId: /^[A-Za-z0-9_-]{8,64}$/.test(input.clientId || '') ? input.clientId : def.clientId,
     settings: {
       theme: legacyTheme ? 'light' : (s.theme === 'dark' ? 'dark' : 'light'),
@@ -336,7 +390,8 @@ function normalizeState(input) {
     })(),
     positions: input.positions && typeof input.positions === 'object' ? input.positions : {},
     clozePositions: input.clozePositions && typeof input.clozePositions === 'object' ? input.clozePositions : {},
-    currentDictId: typeof input.currentDictId === 'string' ? input.currentDictId : 'ielts',
+    currentDictId: fallbackDict,
+    plan: normalizePlan(input.plan, fallbackDict),
   };
 }
 
@@ -619,8 +674,274 @@ function getDaily(date = new Date()) {
 }
 
 function updateDailyMini() {
+  const entry = typeof currentDictId === 'string' ? getTodayPlan(currentDictId) : null;
+  const label = els.dailyMiniCount.previousElementSibling;
+  if (entry && entry.words.length) {
+    const len = entry.words.length;
+    const wordDone = countPlanDone(entry, 'word');
+    const clozeDone = countPlanDone(entry, 'cloze');
+    if (label) label.textContent = '今日计划';
+    els.dailyMiniCount.textContent = `${wordDone}/${len} · ${clozeDone}/${len}`;
+    els.dailyMiniCount.title = `单词跟打 ${wordDone}/${len}，句子填空 ${clozeDone}/${len}`;
+    return;
+  }
   const d = getDaily();
-  els.dailyMiniCount.textContent = `${d.words || 0} 词${d.words >= DAILY_GOAL ? ' ✓' : ` / ${DAILY_GOAL}`}`;
+  const goal = state.plan?.dailyGoal || DAILY_GOAL;
+  if (label) label.textContent = '今日已练';
+  els.dailyMiniCount.title = '';
+  els.dailyMiniCount.textContent = `${d.words || 0} 词${d.words >= goal ? ' ✓' : ` / ${goal}`}`;
+}
+
+/* ---------------------------------- plan ----------------------------------- */
+
+function getTodayPlan(dictId = currentDictId) {
+  if (!dictId || !state.plan || !state.plan.plans) return null;
+  const entry = state.plan.plans[dictId];
+  if (!entry || entry.date !== todayKey() || !Array.isArray(entry.words) || !entry.words.length) return null;
+  return entry;
+}
+
+function isPlanModeDict(dictId = currentDictId) {
+  return !!getTodayPlan(dictId);
+}
+
+function countPlanDone(entry, kind) {
+  if (!entry || !Array.isArray(entry.words)) return 0;
+  const done = new Set((kind === 'word' ? entry.wordDone : entry.clozeDone).map((w) => w.toLowerCase()));
+  return entry.words.filter((w) => done.has(w.toLowerCase())).length;
+}
+
+function markPlanDone(dictId, kind, wordName) {
+  if (!dictId || !wordName) return false;
+  const entry = getTodayPlan(dictId);
+  if (!entry) return false;
+  const key = wordName.toLowerCase();
+  if (!entry.words.some((w) => w.toLowerCase() === key)) return false;
+  const arr = kind === 'word' ? entry.wordDone : entry.clozeDone;
+  if (arr.some((w) => w.toLowerCase() === key)) return false;
+  arr.push(wordName);
+  saveState();
+  return true;
+}
+
+function invalidatePlanSessions(dictId = null) {
+  if (!dictId || typingDictId === dictId) typingDictId = null;
+  if (!dictId || clozeLoadedId === dictId) {
+    clearClozeNextTimer();
+    clearTimeout(clozeErrorTimer);
+    clozeErrorTimer = null;
+    pauseClozeTimer();
+    clozeLoadedId = null;
+    clozeQuestions = null;
+    clozeOrder = [];
+    clozeCurrent = null;
+    clozePhase = 'idle';
+  }
+}
+
+async function ensureTodayPlan(dictId, { wordsData = null, reset = false, newStart = null } = {}) {
+  if (!dictId || !state.plan) return null;
+  let dictWords = wordsData;
+  if (!dictWords) {
+    try {
+      dictWords = await fetchDict(dictId);
+    } catch {
+      return null;
+    }
+  }
+  if (!dictWords || !dictWords.length) return null;
+  if (dictId === 'it') {
+    try {
+      const clozeList = await fetchCloze('it');
+      const covered = new Set(clozeList.map((q) => q.word.toLowerCase()));
+      const supported = dictWords.filter((w) => covered.has(w.name.toLowerCase()));
+      if (supported.length) dictWords = supported;
+    } catch {
+      /* fall back to full dictionary */
+    }
+  }
+  const total = dictWords.length;
+  const goal = clampPlanGoal(state.plan.dailyGoal);
+  const count = Math.min(goal, total);
+  const today = todayKey();
+  let entry = state.plan.plans[dictId];
+  const buildWords = (start) => {
+    const wordsList = [];
+    for (let i = 0; i < count; i++) wordsList.push(dictWords[(start + i) % total].name);
+    return wordsList;
+  };
+  let changed = false;
+  if (!entry) {
+    const base = Number.isInteger(state.positions[dictId]) ? state.positions[dictId] : 0;
+    const start = ((base % total) + total) % total;
+    entry = { date: today, start, words: buildWords(start), wordDone: [], clozeDone: [] };
+    state.plan.plans[dictId] = entry;
+    changed = true;
+  } else if (reset || entry.date !== today) {
+    const base =
+      newStart !== null && newStart !== undefined
+        ? newStart
+        : entry.date !== today && Array.isArray(entry.words) && entry.words.length
+          ? (Number(entry.start) || 0) + entry.words.length
+          : Number(entry.start) || 0;
+    const start = ((base % total) + total) % total;
+    entry = { date: today, start, words: buildWords(start), wordDone: [], clozeDone: [] };
+    state.plan.plans[dictId] = entry;
+    changed = true;
+  } else if (entry.words.length !== count) {
+    const start = ((Number(entry.start) || 0) % total + total) % total;
+    entry = { date: today, start, words: buildWords(start), wordDone: [], clozeDone: [] };
+    state.plan.plans[dictId] = entry;
+    changed = true;
+  }
+  if (!state.plan.plans[dictId]) state.plan.plans[dictId] = entry;
+  state.plan.dictId = dictId;
+  if (changed) {
+    invalidatePlanSessions(dictId);
+    saveState();
+  }
+  updateDailyMini();
+  return entry;
+}
+
+async function renderPlanView() {
+  if (!dicts.length) return;
+  const dictId = dicts.some((d) => d.id === currentDictId) ? currentDictId : dicts[0].id;
+  const meta = dicts.find((d) => d.id === dictId);
+  els.planDictSelect.innerHTML = dicts
+    .map((d) => `<option value="${esc(d.id)}"${d.id === dictId ? ' selected' : ''}>${esc(d.name)} · ${d.count} 词</option>`)
+    .join('');
+  els.planGoalInput.value = String(state.plan.dailyGoal);
+  els.planGoalOptions.querySelectorAll('.plan-chip').forEach((btn) => {
+    btn.classList.toggle('active', Number(btn.dataset.goal) === state.plan.dailyGoal);
+  });
+  let wordsData;
+  try {
+    wordsData = await fetchDict(dictId);
+  } catch {
+    toast('词库加载失败，请检查服务是否运行');
+    return;
+  }
+  if (currentView !== 'plan' || currentDictId !== dictId) return;
+  const entry = await ensureTodayPlan(dictId, { wordsData });
+  if (!entry || currentView !== 'plan' || currentDictId !== dictId) return;
+  const total = entry.words.length;
+  const wordDone = countPlanDone(entry, 'word');
+  const clozeDone = countPlanDone(entry, 'cloze');
+  els.planMeta.textContent = `${planDateLabel()} · ${meta.name} · ${total} 词`;
+  els.planProgress.innerHTML = `
+    <div class="plan-progress-row">
+      <div class="plan-progress-info">
+        <span class="plan-progress-label">单词跟打</span>
+        <strong class="plan-progress-value">${wordDone}<small>/${total}</small></strong>
+      </div>
+      <div class="plan-bar"><div style="width:${total ? (wordDone / total) * 100 : 0}%"></div></div>
+      <button class="btn" type="button" data-plan-go="practice">去跟打</button>
+    </div>
+    <div class="plan-progress-row">
+      <div class="plan-progress-info">
+        <span class="plan-progress-label">句子填空</span>
+        <strong class="plan-progress-value">${clozeDone}<small>/${total}</small></strong>
+      </div>
+      <div class="plan-bar"><div style="width:${total ? (clozeDone / total) * 100 : 0}%"></div></div>
+      <button class="btn" type="button" data-plan-go="cloze">去句子</button>
+    </div>`;
+  const doneAll = wordDone >= total && clozeDone >= total;
+  els.planStatus.className = `plan-status${doneAll ? ' done' : ''}`;
+  els.planStatus.textContent = doneAll
+    ? '今日计划已完成'
+    : `待完成：单词 ${Math.max(0, total - wordDone)} 个，句子 ${Math.max(0, total - clozeDone)} 个`;
+  els.planWordsMeta.textContent = `${planDateLabel()} · ${meta.name}`;
+  const wordSet = new Set(entry.wordDone.map((w) => w.toLowerCase()));
+  const clozeSet = new Set(entry.clozeDone.map((w) => w.toLowerCase()));
+  els.planWordsList.innerHTML = entry.words
+    .map((word, i) => {
+      const wd = wordSet.has(word.toLowerCase());
+      const cd = clozeSet.has(word.toLowerCase());
+      return `<div class="plan-word-row">
+        <span class="plan-word-index">${String(i + 1).padStart(2, '0')}</span>
+        <span class="plan-word-name">${esc(word)}</span>
+        <span class="plan-pill${wd ? ' done' : ''}" title="${wd ? '已完成跟打' : '待跟打'}">${wd ? '跟打 ✓' : '跟打'}</span>
+        <span class="plan-pill${cd ? ' done' : ''}" title="${cd ? '已完成句子填空' : '待句子填空'}">${cd ? '句子 ✓' : '句子'}</span>
+      </div>`;
+    })
+    .join('');
+}
+
+function planDateLabel() {
+  const d = new Date();
+  return `${d.getMonth() + 1}月${d.getDate()}日`;
+}
+
+async function selectPlanDict(id) {
+  const meta = dicts.find((d) => d.id === id);
+  if (!meta) return;
+  currentDictId = id;
+  state.currentDictId = id;
+  state.plan.dictId = id;
+  mode = 'dict';
+  invalidatePlanSessions();
+  saveState();
+  renderDictList();
+  await ensureTodayPlan(id);
+  if (currentView !== 'plan' || currentDictId !== id) return;
+  await renderPlanView();
+}
+
+async function setPlanGoal(value) {
+  const goal = Math.trunc(Number(value));
+  if (!Number.isFinite(goal) || goal < PLAN_MIN_GOAL || goal > PLAN_MAX_GOAL) {
+    toast(`请输入 ${PLAN_MIN_GOAL}–${PLAN_MAX_GOAL} 之间的数字`);
+    return;
+  }
+  if (state.plan.dailyGoal === goal) {
+    renderPlanView();
+    return;
+  }
+  state.plan.dailyGoal = goal;
+  let wordsData;
+  try {
+    wordsData = await fetchDict(currentDictId);
+  } catch {
+    toast('词库加载失败，请检查服务是否运行');
+    return;
+  }
+  await ensureTodayPlan(currentDictId, { wordsData, reset: true });
+  saveState();
+  updateDailyMini();
+  await renderPlanView();
+  toast(`每日计划已设为 ${goal} 个单词`);
+}
+
+async function newPlanBatch() {
+  if (!dicts.length) return;
+  const entry = getTodayPlan(currentDictId);
+  const base = entry ? entry.start + entry.words.length : 0;
+  let wordsData;
+  try {
+    wordsData = await fetchDict(currentDictId);
+  } catch {
+    toast('词库加载失败，请检查服务是否运行');
+    return;
+  }
+  await ensureTodayPlan(currentDictId, { wordsData, reset: true, newStart: base });
+  invalidatePlanSessions();
+  saveState();
+  updateDailyMini();
+  await renderPlanView();
+  toast('已换一组今日单词');
+}
+
+function updatePracticeDesc() {
+  if (mode !== 'dict') return;
+  const meta = dicts.find((d) => d.id === currentDictId);
+  const entry = getTodayPlan(currentDictId);
+  if (meta && entry) {
+    const done = countPlanDone(entry, 'word');
+    els.dictDesc.textContent = `今日计划 · 与句子页共用 ${entry.words.length} 个单词 · 已完成 ${done}/${entry.words.length}`;
+  } else if (meta) {
+    els.dictDesc.textContent = meta.description;
+  }
 }
 
 /* --------------------------------- sidebar --------------------------------- */
@@ -648,7 +969,9 @@ function renderDictList() {
     }
     const active = currentView === 'cloze'
       ? d.id === clozeLoadedId
-      : (mode === 'dict' && d.id === currentDictId);
+      : currentView === 'plan'
+        ? d.id === currentDictId
+        : (mode === 'dict' && d.id === currentDictId);
     html += `<button class="dict-item${active ? ' active' : ''}" data-id="${esc(d.id)}" title="${esc(d.description)}">
       <span class="dict-item-name">${esc(d.name)}</span>
       <span class="dict-item-count">${d.count}</span>
@@ -779,7 +1102,6 @@ async function selectDict(id, { silent = false } = {}) {
   if (!meta) return;
   currentDictId = id;
   state.currentDictId = id;
-  typingDictId = id;
   mode = 'dict';
   saveState();
   renderDictList();
@@ -796,6 +1118,11 @@ async function selectDict(id, { silent = false } = {}) {
     return;
   }
   if (currentDictId !== id) return;
+  await ensureTodayPlan(id, { wordsData: words });
+  if (currentDictId !== id) return;
+  typingDictId = id;
+  state.plan.dictId = id;
+  updateDailyMini();
   currentExamples = examplesCache.get(id) || null;
   startDictSession();
   loadExamplesFor(id);
@@ -807,15 +1134,31 @@ async function selectDict(id, { silent = false } = {}) {
 function startDictSession() {
   if (!words.length) return;
   stopTimer();
-  order = words.map((_, i) => i);
-  if (state.settings.shuffle) shuffleArray(order);
-  let pos = Number.isInteger(state.positions[currentDictId]) ? state.positions[currentDictId] : 0;
-  if (pos < 0 || pos >= order.length) pos = 0;
-  cursor = pos;
   mode = 'dict';
+  const planEntry = getTodayPlan(currentDictId);
+  if (planEntry && planEntry.words.length) {
+    const byName = new Map(words.map((w, i) => [w.name.toLowerCase(), i]));
+    const indices = [];
+    for (const name of planEntry.words) {
+      const idx = byName.get(name.toLowerCase());
+      if (idx !== undefined) indices.push(idx);
+    }
+    order = indices.length ? indices : words.map((_, i) => i);
+    if (state.settings.shuffle) shuffleArray(order);
+    const done = new Set(planEntry.wordDone.map((w) => w.toLowerCase()));
+    const firstPending = order.findIndex((idx) => !done.has(words[idx].name.toLowerCase()));
+    cursor = firstPending >= 0 ? firstPending : 0;
+  } else {
+    order = words.map((_, i) => i);
+    if (state.settings.shuffle) shuffleArray(order);
+    let pos = Number.isInteger(state.positions[currentDictId]) ? state.positions[currentDictId] : 0;
+    if (pos < 0 || pos >= order.length) pos = 0;
+    cursor = pos;
+  }
   session = newSession('dict');
   inputLocked = false;
   beginWord();
+  updatePracticeDesc();
   updateAllStats();
 }
 
@@ -1167,7 +1510,10 @@ function completeWord() {
     handleCorrectWord(w.name, { reviewed });
   }
 
-  if (mode === 'dict') state.positions[currentDictId] = cursor + 1;
+  if (mode === 'dict') {
+    if (isPlanModeDict()) markPlanDone(currentDictId, 'word', w.name);
+    else state.positions[currentDictId] = cursor + 1;
+  }
 
   if (state.settings.errorSound) {
     if (wordErrored) playKeySound();
@@ -1176,6 +1522,7 @@ function completeWord() {
   inputLocked = true;
   updateWrongBadge();
   updateDailyMini();
+  updatePracticeDesc();
   updateStatsDisplays();
   saveState();
 
@@ -1195,7 +1542,7 @@ function skipWord() {
   if (!currentWord || !session || session.finished || inputLocked) return;
   inputLocked = true;
   cursor++;
-  if (mode === 'dict') state.positions[currentDictId] = cursor;
+  if (mode === 'dict' && !isPlanModeDict()) state.positions[currentDictId] = cursor;
   saveState();
   setTimeout(() => {
     inputLocked = false;
@@ -1279,7 +1626,7 @@ function restartCurrent() {
       showView('wrongbook');
     }
   } else {
-    state.positions[currentDictId] = 0;
+    if (!isPlanModeDict()) state.positions[currentDictId] = 0;
     saveState();
     startDictSession();
   }
@@ -1579,11 +1926,12 @@ async function selectClozeDict(id) {
   }
   if (currentView !== 'cloze' || currentDictId !== id) return;
 
+  await ensureTodayPlan(id);
+  if (currentView !== 'cloze' || currentDictId !== id) return;
+  state.plan.dictId = id;
   clozeLoadedId = id;
   clozeQuestions = data;
-  els.clozeDictDesc.textContent = data.length
-    ? `共 ${data.length} 道题 · 根据句意补全缺失的单词（词库共 ${meta.count} 词）`
-    : '';
+  updateDailyMini();
   renderDictList();
 
   if (!data.length) {
@@ -1603,11 +1951,34 @@ function startClozeSession() {
   clozeNextTimer = null;
   stopClozeTimer();
   if (!clozeQuestions || !clozeQuestions.length) return;
-  clozeOrder = clozeQuestions.map((_, i) => i);
-  if (state.settings.clozeShuffle) shuffleArray(clozeOrder);
-  let pos = Number.isInteger(state.clozePositions[clozeLoadedId]) ? state.clozePositions[clozeLoadedId] : 0;
-  if (pos < 0 || pos >= clozeOrder.length) pos = 0;
-  clozeCursor = pos;
+  const planEntry = getTodayPlan(clozeLoadedId);
+  if (planEntry && planEntry.words.length) {
+    const byWord = new Map();
+    clozeQuestions.forEach((q, i) => {
+      const key = q.word.toLowerCase();
+      if (!byWord.has(key)) byWord.set(key, i);
+    });
+    const indices = [];
+    const seen = new Set();
+    for (const name of planEntry.words) {
+      const idx = byWord.get(name.toLowerCase());
+      if (idx !== undefined && !seen.has(idx)) {
+        indices.push(idx);
+        seen.add(idx);
+      }
+    }
+    clozeOrder = indices.length ? indices : clozeQuestions.map((_, i) => i);
+    if (state.settings.clozeShuffle) shuffleArray(clozeOrder);
+    const done = new Set(planEntry.clozeDone.map((w) => w.toLowerCase()));
+    const firstPending = clozeOrder.findIndex((qi) => !done.has(clozeQuestions[qi].word.toLowerCase()));
+    clozeCursor = firstPending >= 0 ? firstPending : 0;
+  } else {
+    clozeOrder = clozeQuestions.map((_, i) => i);
+    if (state.settings.clozeShuffle) shuffleArray(clozeOrder);
+    let pos = Number.isInteger(state.clozePositions[clozeLoadedId]) ? state.clozePositions[clozeLoadedId] : 0;
+    if (pos < 0 || pos >= clozeOrder.length) pos = 0;
+    clozeCursor = pos;
+  }
   clozeSession = newClozeSession();
   renderClozeQuestion();
   updateClozeStats();
@@ -1734,6 +2105,25 @@ function focusClozeInput() {
   });
 }
 
+function updateClozeDesc() {
+  if (!clozeLoadedId) return;
+  const meta = dicts.find((d) => d.id === clozeLoadedId);
+  const entry = getTodayPlan(clozeLoadedId);
+  if (entry && clozeOrder.length && clozeQuestions) {
+    const doneSet = new Set(entry.clozeDone.map((w) => w.toLowerCase()));
+    const done = clozeOrder.filter((qi) => doneSet.has(clozeQuestions[qi].word.toLowerCase())).length;
+    els.clozeDictTitle.textContent = `${meta?.name || dictName(clozeLoadedId)} · 句子填空`;
+    els.clozeDictDesc.textContent = `今日计划 · 与单词页共用 ${entry.words.length} 个单词 · 已完成 ${done}/${clozeOrder.length}`;
+    return;
+  }
+  if (meta && clozeQuestions) {
+    els.clozeDictTitle.textContent = `${meta.name} · 句子填空`;
+    els.clozeDictDesc.textContent = clozeQuestions.length
+      ? `共 ${clozeQuestions.length} 道题 · 根据句意补全缺失的单词（词库共 ${meta.count} 词）`
+      : '';
+  }
+}
+
 function updateClozeStats() {
   const len = clozeOrder ? clozeOrder.length : 0;
   const pos = len ? Math.min(clozeCursor + 1, len) : 0;
@@ -1742,6 +2132,7 @@ function updateClozeStats() {
   els.clozeRevealed.textContent = String(clozeSession?.revealed || 0);
   els.clozeTime.textContent = formatTime(clozeElapsed());
   els.clozeProgressFill.style.width = len ? `${Math.min(100, (clozeCursor / len) * 100)}%` : '0%';
+  updateClozeDesc();
 }
 
 function clozePlaySentence() {
@@ -1831,7 +2222,7 @@ function renderClozeAnswerInfo() {
 }
 
 function advanceClozeSave() {
-  state.clozePositions[clozeLoadedId] = clozeCursor + 1;
+  if (!isPlanModeDict(clozeLoadedId)) state.clozePositions[clozeLoadedId] = clozeCursor + 1;
 }
 
 function lockClozeActiveControls() {
@@ -1856,6 +2247,7 @@ function resolveClozeCorrect() {
   } else {
     handleCorrectWord(q.word, { reviewed: false });
   }
+  markPlanDone(clozeLoadedId, 'cloze', q.word);
   updateWrongBadge();
   updateDailyMini();
   advanceClozeSave();
@@ -1894,6 +2286,7 @@ function revealClozeAnswer() {
   const daily = getDaily();
   daily.words = (daily.words || 0) + 1;
   addToWrongBook({ name: q.word, trans: q.trans, usphone: q.usphone, ukphone: q.ukphone }, clozeLoadedId, { reviewed: false });
+  markPlanDone(clozeLoadedId, 'cloze', q.word);
   updateWrongBadge();
   updateDailyMini();
   advanceClozeSave();
@@ -1931,7 +2324,7 @@ function clozeSkip() {
   clearClozeNextTimer();
   clozePhase = 'transition';
   clozeCursor++;
-  state.clozePositions[clozeLoadedId] = clozeCursor;
+  if (!isPlanModeDict(clozeLoadedId)) state.clozePositions[clozeLoadedId] = clozeCursor;
   saveState();
   if (clozeCursor >= clozeOrder.length) {
     if (clozeSession && clozeSession.done > 0) {
@@ -1940,7 +2333,7 @@ function clozeSkip() {
     }
     clozeCursor = 0;
     clozeSession = newClozeSession();
-    state.clozePositions[clozeLoadedId] = 0;
+    if (!isPlanModeDict(clozeLoadedId)) state.clozePositions[clozeLoadedId] = 0;
     saveState();
   }
   renderClozeQuestion();
@@ -1952,7 +2345,7 @@ function restartCloze() {
   clearClozeNextTimer();
   stopClozeTimer();
   if (!clozeQuestions || !clozeQuestions.length) return;
-  state.clozePositions[clozeLoadedId] = 0;
+  if (!isPlanModeDict(clozeLoadedId)) state.clozePositions[clozeLoadedId] = 0;
   saveState();
   startClozeSession();
   if (currentView !== 'cloze') showView('cloze');
@@ -2004,7 +2397,7 @@ function finishClozeSession() {
   if (done === 0) {
     clozeCursor = 0;
     clozeSession = newClozeSession();
-    state.clozePositions[id] = 0;
+    if (!isPlanModeDict(id)) state.clozePositions[id] = 0;
     renderClozeQuestion();
     updateClozeStats();
     return;
@@ -2518,7 +2911,7 @@ async function resetAllData() {
 
 /* ---------------------------------- views ---------------------------------- */
 
-const VIEW_TITLES = { practice: '单词', cloze: '句子', wrongbook: '错词本', stats: '数据', settings: '设置' };
+const VIEW_TITLES = { practice: '单词', cloze: '句子', plan: '计划', wrongbook: '错词本', stats: '数据', settings: '设置' };
 
 function showView(name) {
   if (currentView === 'practice' && name !== 'practice') pauseTimer();
@@ -2538,6 +2931,7 @@ function showView(name) {
   $$('.nav-item').forEach((b) => b.classList.toggle('active', b.dataset.view === name));
   els.topbarTitle.textContent = VIEW_TITLES[name] || '';
   closeSidebar();
+  if (name === 'plan') renderPlanView();
   if (name === 'wrongbook') renderWrongBook();
   if (name === 'stats') renderStats();
   if (name === 'settings') syncSettingsUI();
@@ -2640,7 +3034,35 @@ function bindEvents() {
     if (!item) return;
     item.blur();
     if (currentView === 'cloze') selectClozeDict(item.dataset.id);
+    else if (currentView === 'plan') selectPlanDict(item.dataset.id);
     else selectDict(item.dataset.id);
+  });
+
+  // plan
+  els.planGoalOptions.addEventListener('click', (e) => {
+    const btn = e.target.closest('.plan-chip');
+    if (btn) setPlanGoal(Number(btn.dataset.goal));
+  });
+  els.planGoalSave.addEventListener('click', (e) => {
+    e.currentTarget.blur();
+    setPlanGoal(els.planGoalInput.value);
+  });
+  els.planGoalInput.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') {
+      e.preventDefault();
+      setPlanGoal(els.planGoalInput.value);
+    }
+  });
+  els.planDictSelect.addEventListener('change', () => selectPlanDict(els.planDictSelect.value));
+  els.planNewBatch.addEventListener('click', (e) => {
+    e.currentTarget.blur();
+    newPlanBatch();
+  });
+  els.planProgress.addEventListener('click', (e) => {
+    const btn = e.target.closest('[data-plan-go]');
+    if (!btn) return;
+    btn.blur();
+    showView(btn.dataset.planGo);
   });
 
   // practice options
@@ -2649,7 +3071,7 @@ function bindEvents() {
     saveState();
     syncSettingsUI();
     if (mode === 'dict') {
-      state.positions[currentDictId] = 0;
+      if (!isPlanModeDict()) state.positions[currentDictId] = 0;
       startDictSession();
       toast(state.settings.shuffle ? '已开启乱序，从头开始本轮' : '已关闭乱序，从头开始本轮');
     }

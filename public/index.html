@@ -47,6 +47,11 @@
             <svg viewBox="0 0 24 24"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
           </span><span>句子</span>
         </button>
+        <button class="nav-item" data-view="plan">
+          <span class="nav-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M8 3v4M16 3v4M3 10h18M8 14h3M8 17h6"/></svg>
+          </span><span>计划</span>
+        </button>
         <button class="nav-item" data-view="wrongbook">
           <span class="nav-icon" aria-hidden="true">
             <svg viewBox="0 0 24 24"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2Z"/><path d="m9.5 7 5 5m0-5-5 5"/></svg>
@@ -257,6 +262,54 @@
           <div class="empty-icon">📭</div>
           <strong>该词库暂无可用例句</strong>
           <span>句子填空需要例句数据，请从左侧切换其他词库试试。</span>
+        </div>
+      </section>
+
+      <!-- Plan -->
+      <section class="view hidden" id="view-plan">
+        <div class="page-head">
+          <div>
+            <h1>学习计划</h1>
+            <p class="subtitle">每天用同一组单词完成跟打和句子填空，加深记忆</p>
+          </div>
+          <div class="page-actions">
+            <button class="btn" id="planNewBatch" type="button" title="从词库中换下一组单词，并重置今日进度">换一组</button>
+          </div>
+        </div>
+        <div class="plan-layout">
+          <div class="panel plan-settings">
+            <div class="panel-head">
+              <h2>今日计划</h2>
+              <span class="panel-sub" id="planMeta"></span>
+            </div>
+            <div class="plan-field">
+              <label>每日单词量</label>
+              <div class="plan-goal-options" id="planGoalOptions">
+                <button type="button" class="plan-chip" data-goal="10">10</button>
+                <button type="button" class="plan-chip" data-goal="20">20</button>
+                <button type="button" class="plan-chip" data-goal="30">30</button>
+                <button type="button" class="plan-chip" data-goal="50">50</button>
+              </div>
+              <div class="plan-custom-goal">
+                <input type="number" id="planGoalInput" min="1" max="200" step="1" inputmode="numeric" aria-label="自定义每日单词量" />
+                <button class="btn" id="planGoalSave" type="button">应用</button>
+              </div>
+            </div>
+            <div class="plan-field">
+              <label for="planDictSelect">目标词库</label>
+              <select id="planDictSelect" class="plan-select"></select>
+            </div>
+            <p class="plan-hint">单词页与句子页使用同一组单词，各完成一轮即达成今日计划；「换一组」会重置今日进度。</p>
+            <div class="plan-progress" id="planProgress"></div>
+            <div class="plan-status" id="planStatus"></div>
+          </div>
+          <div class="panel plan-words-panel">
+            <div class="panel-head">
+              <h2>今日单词</h2>
+              <span class="panel-sub" id="planWordsMeta"></span>
+            </div>
+            <div id="planWordsList" class="plan-words"></div>
+          </div>
         </div>
       </section>
 
