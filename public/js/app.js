@@ -82,6 +82,7 @@ const els = {
   clozeDictTitle: $('#clozeDictTitle'),
   clozeDictDesc: $('#clozeDictDesc'),
   clozeShuffle: $('#clozeShuffle'),
+  clozeAutoSpeak: $('#clozeAutoSpeak'),
   clozeRestart: $('#clozeRestart'),
   clozeProgress: $('#clozeProgress'),
   clozeCorrect: $('#clozeCorrect'),
@@ -251,6 +252,7 @@ function createDefaultState(clientId) {
       errorSound: true,
       shuffle: false,
       clozeShuffle: false,
+      clozeAutoSpeak: false,
       dictation: false,
     },
     stats: {
@@ -289,6 +291,7 @@ function normalizeState(input) {
       errorSound: s.errorSound !== false,
       shuffle: s.shuffle === true,
       clozeShuffle: s.clozeShuffle === true,
+      clozeAutoSpeak: s.clozeAutoSpeak === true,
       dictation: s.dictation === true,
     },
     stats: {
@@ -1643,6 +1646,7 @@ function renderClozeQuestion() {
     resumeClozeTimer();
   }
   if (currentView === 'cloze') focusClozeInput();
+  if (currentView === 'cloze' && state.settings.clozeAutoSpeak && q.en) speak(q.en);
 }
 
 function clearClozeNextTimer() {
@@ -2397,6 +2401,7 @@ function syncSettingsUI() {
   els.optAutoSpeak.checked = s.autoSpeak;
   els.optDictation.checked = s.dictation === true;
   els.clozeShuffle.checked = s.clozeShuffle;
+  els.clozeAutoSpeak.checked = s.clozeAutoSpeak === true;
   els.keyboardWrap.classList.toggle('hidden', !s.showKeyboard);
 }
 
@@ -2855,6 +2860,10 @@ function bindEvents() {
     e.currentTarget.blur();
     restartCloze();
     toast('已重新开始本轮句子填空');
+  });
+  els.clozeAutoSpeak.addEventListener('change', () => {
+    setSetting('clozeAutoSpeak', els.clozeAutoSpeak.checked);
+    if (els.clozeAutoSpeak.checked && currentView === 'cloze' && clozeCurrent) speak(clozeCurrent.en);
   });
   els.clozeShuffle.addEventListener('change', () => {
     state.settings.clozeShuffle = els.clozeShuffle.checked;
