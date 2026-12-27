@@ -2757,24 +2757,21 @@ function bindEvents() {
     ensureClozeStarted();
     if (els.clozeInput.value.length >= clozeCurrent.answer.length) submitCloze();
   };
-  const clozeView = document.getElementById('view-cloze');
-  if (clozeView) {
-    clozeView.addEventListener(
-      'pointerdown',
-      (e) => {
-        if (!TOUCH_MODE || currentView !== 'cloze') return;
-        if (!e.target.closest('#clozeInput')) return;
-        clozePointerActive = true;
-        document.body.classList.add('cloze-kb-open');
-        const align = () => {
-          if (document.activeElement === els.clozeInput) window.scrollTo(0, 0);
-        };
-        requestAnimationFrame(align);
-        setTimeout(align, 320);
-      },
-      true
-    );
-  }
+  els.clozeInput.addEventListener('pointerdown', () => {
+    if (TOUCH_MODE && currentView === 'cloze') clozePointerActive = true;
+  });
+  els.clozeInput.addEventListener('click', () => {
+    if (!TOUCH_MODE || currentView !== 'cloze') return;
+    clozePointerActive = true;
+    if (!document.body.classList.contains('cloze-kb-open')) {
+      document.body.classList.add('cloze-kb-open');
+      const align = () => {
+        if (currentView === 'cloze' && document.activeElement === els.clozeInput) window.scrollTo(0, 0);
+      };
+      requestAnimationFrame(align);
+      setTimeout(align, 320);
+    }
+  });
   els.clozeInput.addEventListener('focus', () => {
     if (!TOUCH_MODE) return;
     if (clozePointerActive) {
