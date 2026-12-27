@@ -2,26 +2,26 @@
   {
     "id": "cet4",
     "total": 2607,
-    "covered": 2606,
-    "ai": 1560,
-    "tatoeba": 1045,
-    "fallback": 1
+    "covered": 2607,
+    "ai": 1563,
+    "tatoeba": 1044,
+    "fallback": 0
   },
   {
     "id": "cet6",
     "total": 2345,
     "covered": 2345,
-    "ai": 1647,
-    "tatoeba": 698,
+    "ai": 1649,
+    "tatoeba": 696,
     "fallback": 0
   },
   {
     "id": "kaoyan",
     "total": 3725,
-    "covered": 3719,
-    "ai": 2471,
-    "tatoeba": 1246,
-    "fallback": 2
+    "covered": 3725,
+    "ai": 2478,
+    "tatoeba": 1247,
+    "fallback": 0
   },
   {
     "id": "ielts",
@@ -34,41 +34,41 @@
   {
     "id": "toefl",
     "total": 4264,
-    "covered": 4254,
-    "ai": 3201,
-    "tatoeba": 1049,
-    "fallback": 4
+    "covered": 4264,
+    "ai": 3211,
+    "tatoeba": 1053,
+    "fallback": 0
   },
   {
     "id": "gre",
     "total": 1530,
-    "covered": 1517,
-    "ai": 1302,
-    "tatoeba": 203,
-    "fallback": 12
+    "covered": 1530,
+    "ai": 1315,
+    "tatoeba": 215,
+    "fallback": 0
   },
   {
     "id": "nce2",
     "total": 830,
-    "covered": 810,
-    "ai": 392,
-    "tatoeba": 367,
-    "fallback": 51
+    "covered": 830,
+    "ai": 413,
+    "tatoeba": 417,
+    "fallback": 0
   },
   {
     "id": "it",
     "total": 1700,
     "covered": 1066,
-    "ai": 0,
-    "tatoeba": 0,
-    "fallback": 1066
+    "ai": 8,
+    "tatoeba": 1058,
+    "fallback": 0
   },
   {
     "id": "toeic",
     "total": 1685,
-    "covered": 1637,
-    "ai": 941,
-    "tatoeba": 687,
-    "fallback": 9
+    "covered": 1685,
+    "ai": 989,
+    "tatoeba": 696,
+    "fallback": 0
   }
 ]
