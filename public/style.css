@@ -1648,6 +1648,20 @@ body.touch-mode .touch-input {
   margin: 0 0 8px;
 }
 
+.cloze-answer-base {
+  margin: 0 0 7px;
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.cloze-answer-base strong {
+  margin-left: 4px;
+  font-family: var(--font-mono);
+  font-size: 13.5px;
+  font-weight: 600;
+  color: var(--text-2);
+}
+
 .cloze-answer-trans {
   display: flex;
   flex-direction: column;
