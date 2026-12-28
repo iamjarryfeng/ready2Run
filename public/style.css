@@ -895,33 +895,62 @@ kbd {
   margin: 10px 0 0;
 }
 
+.practice-progress-row {
+  margin-bottom: 4px;
+}
+
+.practice-progress-row .progress-track {
+  height: 3px;
+  margin: 2px 0 14px;
+  border-radius: 2px;
+  background: var(--panel-3);
+}
+
+.word-metrics {
+  display: flex;
+  align-items: baseline;
+  gap: 38px;
+  flex-wrap: wrap;
+  padding: 0 2px;
+}
+
+.word-metric {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 8px;
+  font-size: 12px;
+  color: var(--muted);
+  white-space: nowrap;
+}
+
+.word-metric strong {
+  font-family: var(--font-mono);
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1.2;
+  color: var(--text);
+  font-variant-numeric: tabular-nums;
+}
+
+.word-metric strong small {
+  margin-left: 1px;
+  font-size: 11px;
+  font-weight: 500;
+  color: var(--muted);
+}
+
 .stage {
   position: relative;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  min-height: 330px;
-  padding: 40px 28px 26px;
-  border-radius: var(--radius-lg);
-  border: 1px solid var(--border);
-  background: var(--panel);
-  overflow: hidden;
+  min-height: 430px;
+  padding: 24px 0 8px;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
   outline: none;
-}
-
-.stage::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  border-radius: inherit;
-  pointer-events: none;
-  box-shadow: inset 0 0 0 1px transparent;
-  transition: box-shadow 0.2s ease;
-}
-
-.stage:focus-visible::after {
-  box-shadow: inset 0 0 0 1px var(--accent);
 }
 
 .phonetic-row {
@@ -997,10 +1026,10 @@ body.touch-mode .touch-input {
   max-width: 100%;
   margin: 8px 0 14px;
   font-family: var(--font-mono);
-  font-size: clamp(2.4rem, 6.4vw, 4.1rem);
+  font-size: clamp(2.6rem, 6.8vw, 4.4rem);
   font-weight: 700;
   line-height: 1.2;
-  letter-spacing: 0.02em;
+  letter-spacing: 0.01em;
   user-select: none;
   word-break: break-word;
 }
@@ -1210,6 +1239,23 @@ body.touch-mode .touch-input {
   gap: 10px;
   flex-wrap: wrap;
   margin-top: 16px;
+}
+
+.practice-actions {
+  margin-top: 24px;
+}
+
+.practice-actions .btn {
+  padding: 8px 12px;
+  border-color: transparent;
+  background: transparent;
+  color: var(--muted);
+}
+
+.practice-actions .btn:hover {
+  border-color: transparent;
+  background: var(--panel-2);
+  color: var(--text);
 }
 
 .controls-spacer {
@@ -2970,13 +3016,38 @@ body.touch-mode .touch-input {
     font-size: 22px;
   }
 
+  .practice-progress-row .progress-track {
+    margin: 2px 0 12px;
+  }
+
+  .word-metrics {
+    justify-content: space-between;
+    gap: 0;
+    padding: 0 2px;
+  }
+
+  .word-metric {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 2px;
+    font-size: 11px;
+  }
+
+  .word-metric strong {
+    font-size: 15px;
+  }
+
   .stage {
-    min-height: 280px;
-    padding: 28px 16px 22px;
+    min-height: 360px;
+    padding: 12px 0 6px;
   }
 
   .word {
-    font-size: clamp(2rem, 11vw, 3rem);
+    font-size: clamp(2.25rem, 11.5vw, 3.2rem);
+  }
+
+  .practice-actions {
+    margin-top: 18px;
   }
 
   .trans {
@@ -3114,44 +3185,35 @@ body.touch-mode .touch-input {
     padding-bottom: 16px;
   }
 
-  body.kb-open .stats-row {
-    grid-template-columns: repeat(4, 1fr);
+  body.kb-open .word-metrics {
+    justify-content: space-between;
     gap: 0;
+    padding: 2px 2px 0;
   }
 
-  body.kb-open .stat-card {
-    padding: 7px 8px;
-    gap: 2px;
-    border-radius: 0;
-    border-top: 0;
-    border-left: 1px solid var(--border);
+  body.kb-open .word-metric {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 1px;
+    font-size: 10px;
   }
 
-  body.kb-open .stat-card:first-child {
-    border-left: 0;
+  body.kb-open .word-metric strong {
+    font-size: 16px;
   }
 
-  body.kb-open .stat-label {
+  body.kb-open .word-metric strong small {
     font-size: 10.5px;
-    white-space: nowrap;
   }
 
-  body.kb-open .stat-value {
-    font-size: 17px;
-  }
-
-  body.kb-open .stat-value small {
-    font-size: 11px;
-  }
-
-  body.kb-open .progress-track {
-    height: 5px;
-    margin: 8px 2px 10px;
+  body.kb-open .practice-progress-row .progress-track {
+    height: 4px;
+    margin: 6px 2px 8px;
   }
 
   body.kb-open .stage {
     min-height: 190px;
-    padding: 16px 12px 12px;
+    padding: 8px 0 4px;
   }
 
   body.kb-open .word {
