@@ -2379,9 +2379,9 @@ function renderClozeAnswerInfo() {
     : '';
   const baseHtml =
     q.answer.toLowerCase() !== q.word.toLowerCase()
-      ? `<div class="cloze-answer-base">原形 <strong>${esc(q.word)}</strong></div>`
+      ? `<div class="cloze-answer-base"><strong>${esc(q.word)}</strong></div>`
       : '';
-  els.clozeAnswerInfo.innerHTML = `${typesHtml}${baseHtml}<div class="cloze-answer-trans">${(q.trans || []).map((t) => `<span>${esc(t)}</span>`).join('')}</div>`;
+  els.clozeAnswerInfo.innerHTML = `${baseHtml}${typesHtml}<div class="cloze-answer-trans">${(q.trans || []).map((t) => `<span>${esc(t)}</span>`).join('')}</div>`;
   els.clozeAnswerInfo.classList.remove('hidden');
 }
 
