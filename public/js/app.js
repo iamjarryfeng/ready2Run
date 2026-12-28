@@ -2155,6 +2155,7 @@ function renderClozeQuestion() {
   els.clozeInput.value = '';
   els.clozeHint.disabled = false;
   els.clozeReveal.disabled = false;
+  els.clozeSkip.classList.remove('hidden');
   els.clozeSkip.disabled = false;
   els.clozePlay.disabled = false;
   els.clozeNext.classList.add('hidden');
@@ -2426,6 +2427,7 @@ function resolveClozeCorrect() {
   clozeTyped = q.answer.length;
   renderClozeBlank();
   lockClozeActiveControls();
+  els.clozeSkip.classList.add('hidden');
   if (hadMistake) {
     els.clozeNext.classList.remove('hidden');
     setClozeFeedback('warn', '有拼错字母，已加入错词本');
@@ -2472,6 +2474,7 @@ function revealClozeAnswer() {
   clozeErrorAt = -1;
   renderClozeBlank();
   lockClozeActiveControls();
+  els.clozeSkip.classList.add('hidden');
   els.clozeNext.classList.remove('hidden');
   setClozeFeedback('warn', '已显示答案，已加入错词本');
   renderClozeAnswerInfo();
