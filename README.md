@@ -6,7 +6,7 @@
   <a href="https://119.28.56.76.sslip.io"><img src="https://img.shields.io/badge/Live%20Demo-Try%20Now-10b981?style=flat-square&logo=googlechrome&logoColor=white" alt="Live Demo" /></a>
   <a href="https://github.com/iamjarryfeng/ready2Run/actions/workflows/ci.yml"><img src="https://github.com/iamjarryfeng/ready2Run/actions/workflows/ci.yml/badge.svg" alt="CI" /></a>
   <img src="https://img.shields.io/badge/Node.js-%E2%89%A5%2022.5%20%C2%B7%200%20deps-3ddc97?style=flat-square&logo=node.js&logoColor=white" alt="Node.js ≥ 22.5 · 0 dependencies" />
-  <img src="https://img.shields.io/badge/ready2Run-9%20dicts%20%C2%B7%2022%2C261%20words%20%C2%B7%2021%2C627%20cloze-c9481f?style=flat-square" alt="9 dictionaries · 22,261 words · 21,627 cloze sentences" />
+  <img src="https://img.shields.io/badge/ready2Run-9%20dicts%20%C2%B7%2022%2C261%20words%20%C2%B7%2022%2C261%20cloze-c9481f?style=flat-square" alt="9 dictionaries · 22,261 words · 22,261 cloze questions" />
   <img src="https://img.shields.io/badge/license-AGPL--3.0-c9481f?style=flat-square" alt="License AGPL-3.0" />
 </p>
 
@@ -234,7 +234,7 @@ flowchart LR
 
 ## 📚 词库与填空覆盖
 
-内置 **9 个词库、22,261 个单词**，以及 **21,627 道填空题**：
+内置 **9 个词库、22,261 个单词**，以及 **22,261 道填空题**：
 
 | 词库 | 分类 | 词数 | 填空题 | 覆盖率 |
 | --- | --- | ---: | ---: | ---: |
@@ -246,10 +246,10 @@ flowchart LR
 | **GRE 1500** | 出国考试 | 1,530 | 1,530 | 100.0% |
 | **托业 TOEIC** | 商务英语 | 1,685 | 1,685 | 100.0% |
 | **新概念英语 2** | 经典教材 | 830 | 830 | 100.0% |
-| **程序员英语** IT / 编程词汇 | 专业英语 | 1,700 | 1,066 | 62.7% |
-| **合计** | | **22,261** | **21,627** | |
+| **程序员英语** IT / 编程词汇 | 专业英语 | 1,700 | 1,700 | 100.0% |
+| **合计** | | **22,261** | **22,261** | |
 
-> 填空题由 Tatoeba 双语语料与拼写页例句（`form` 变形匹配）生成；除程序员英语外，其余 8 个词库的全部单词均有对应填空题。
+> 填空题由 Tatoeba 双语语料与拼写页例句（`form` 变形匹配）生成；全部 9 个词库的每个单词均有对应填空题。
 >
 > 拼写页例句覆盖：全部 9 个词库均为 100%（22,261 / 22,261 词）。
 
@@ -385,7 +385,7 @@ ready2Run/
 - 📕 **Priority-based mistake notebook** — every word has a priority from Lv.1 to Lv.5. Repeated mistakes escalate priority; correct reviews lower it until the word is mastered and removed. Words are always reviewed from highest to lowest priority.
 - 📊 **Statistics** — totals, best WPM, accuracy, a 7-day activity chart, and recent session history.
 - 🗄️ **Built-in SQLite persistence** — powered by Node.js `node:sqlite`; no external database or native addon required.
-- 🎨 **Polished UI** — dark / light themes, responsive layout, 9 dictionaries (CET-4/6, IELTS, TOEFL, TOEIC, GRE, Kaoyan, NCE 2, IT English), 22,261 words and 21,627 cloze questions.
+- 🎨 **Polished UI** — dark / light themes, responsive layout, 9 dictionaries (CET-4/6, IELTS, TOEFL, TOEIC, GRE, Kaoyan, NCE 2, IT English), 22,261 words and 22,261 cloze questions.
 
 ### Quick start
 

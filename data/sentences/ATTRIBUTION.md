@@ -15,7 +15,7 @@
 5. 中文翻译优先选择简体中文版本；
 6. 人工清理了明显与词义不符的专有名词/派生词误匹配（如 `hamlet` 与《哈姆雷特》、`moth` 与 `mother` 等）；其中 `hamlet` 词条使用项目自编例句 *He lives in a small hamlet near the river.*；
 7. 人工替换了 19 条不适合学习场景的粗俗 / 成人向例句（如 `committee`、`tiny`、`mattress`、`shove` 等），统一改为项目自编的干净例句；
-8. 为补齐各词库覆盖，使用 `data/examples/` 中已有的拼写页例句生成句子填空题（优先使用 `form` 字段匹配句中变形；IT 词库未扩充）；这些例句来源于 Tatoeba、qwerty-learner 及项目自编/AI 组句，详见 `data/examples/ATTRIBUTION.md`。
+8. 为补齐各词库覆盖，使用 `data/examples/` 中已有的拼写页例句生成句子填空题（优先使用 `form` 字段匹配句中变形；各词库均已补齐）；这些例句来源于 Tatoeba、qwerty-learner 及项目自编/AI 组句，详见 `data/examples/ATTRIBUTION.md`。
 
 字段说明：
 
