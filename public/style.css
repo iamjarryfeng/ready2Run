@@ -185,8 +185,9 @@ kbd {
   display: grid;
   place-items: center;
   border-radius: 9px;
-  color: var(--on-accent);
-  background: var(--accent);
+  background: #fffaf3;
+  border: 1px solid rgba(27, 25, 21, 0.1);
+  box-shadow: 0 1px 2px rgba(27, 25, 21, 0.06);
   flex-shrink: 0;
 }
 
@@ -196,14 +197,14 @@ kbd {
   border-radius: 10px;
 }
 
-.brand-logo svg {
-  width: 25px;
-  height: 25px;
+.brand-logo img {
+  width: 27px;
+  height: auto;
+  display: block;
 }
 
-.sidebar.open .brand-logo svg {
-  width: 28px;
-  height: 28px;
+.sidebar.open .brand-logo img {
+  width: 30px;
 }
 
 .sidebar:not(.open) .brand-text,
@@ -297,6 +298,13 @@ kbd {
 .brand-text strong {
   font-size: 17px;
   letter-spacing: 0.01em;
+}
+
+.brand-wordmark {
+  display: block;
+  height: 21px;
+  width: auto;
+  max-width: 100%;
 }
 
 .brand-text span {
