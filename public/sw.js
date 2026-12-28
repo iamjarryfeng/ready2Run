@@ -3,7 +3,7 @@
  * - Dictionary / cloze data API (GET): stale-while-revalidate with offline fallback
  * - /api/progress: network only (never cached)
  */
-const VERSION = 'v36';
+const VERSION = 'v37';
 const SHELL_CACHE = `ready2run-shell-${VERSION}`;
 const DATA_CACHE = `ready2run-data-${VERSION}`;
 
@@ -12,10 +12,12 @@ const SHELL_ASSETS = [
   '/index.html',
   '/style.css',
   '/js/app.js',
+  '/favicon.png',
   '/favicon.svg',
   '/manifest.webmanifest',
-  '/assets/logo-mark.svg',
-  '/assets/logo-wordmark.svg',
+  '/assets/logo-mark.png',
+  '/assets/logo-wordmark-light.png',
+  '/assets/logo-wordmark-dark.png',
   '/assets/icons/icon-192.png',
   '/assets/icons/icon-512.png',
   '/assets/icons/icon-maskable-512.png',
