@@ -1895,6 +1895,7 @@ function updateWrongBadge() {
   const n = state.wrongBook.length;
   els.wrongBadge.textContent = String(n);
   els.wrongBadge.hidden = n === 0;
+  els.wrongBadge.title = n ? `错词本：${n} 个错词` : '';
 }
 
 function renderWrongBook() {
