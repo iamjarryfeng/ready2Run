@@ -7,7 +7,7 @@
   <a href="https://github.com/iamjarryfeng/ready2Run/actions/workflows/ci.yml"><img src="https://github.com/iamjarryfeng/ready2Run/actions/workflows/ci.yml/badge.svg" alt="CI" /></a>
   <img src="https://img.shields.io/badge/Node.js-%E2%89%A5%2022.5%20%C2%B7%200%20deps-3ddc97?style=flat-square&logo=node.js&logoColor=white" alt="Node.js ≥ 22.5 · 0 dependencies" />
   <img src="https://img.shields.io/badge/ready2Run-9%20dicts%20%C2%B7%2022%2C261%20words%20%C2%B7%2021%2C627%20cloze-c9481f?style=flat-square" alt="9 dictionaries · 22,261 words · 21,627 cloze sentences" />
-  <img src="https://img.shields.io/badge/license-GPL--3.0-ff5d73?style=flat-square" alt="License GPL-3.0" />
+  <img src="https://img.shields.io/badge/license-AGPL--3.0-c9481f?style=flat-square" alt="License AGPL-3.0" />
 </p>
 
 <h3 align="center">ready2Run · 准备开润</h3>
@@ -290,7 +290,8 @@ ready2Run/
 │   └── ready2run.db           # SQLite 数据库（运行时生成，已加入 .gitignore）
 ├── docs/                      # README 图片资源（banner / screenshots / social preview）
 ├── scripts/                   # 维护脚本
-├── LICENSE                    # GPL-3.0
+├── LICENSE                    # AGPL-3.0
+├── NOTICE                     # 品牌与第三方内容声明
 └── README.md
 ```
 
@@ -401,13 +402,14 @@ npm start
 - **Audio:** Web Speech API + Web Audio API
 - **Data:** JSON dictionaries + curated Tatoeba English–Chinese sentence pairs
 
-Licensed under **GPL-3.0**. Dictionary data derived from [qwerty-learner](https://github.com/RealKai42/qwerty-learner) (GPL-3.0); sentence data from [Tatoeba](https://tatoeba.org/) (CC-BY 2.0 FR).
+Licensed under **AGPL-3.0**. Brand identity is governed by [NOTICE](NOTICE). Dictionary data derived from [qwerty-learner](https://github.com/RealKai42/qwerty-learner) (GPL-3.0); sentence data from [Tatoeba](https://tatoeba.org/) (CC-BY 2.0 FR).
 
 ---
 
 ## 📄 许可证与数据致谢
 
-- 本项目代码基于 **[GNU General Public License v3.0](LICENSE)** 开源。
+- 本项目代码基于 **[GNU Affero General Public License v3.0](LICENSE)** 开源；通过修改版本提供网络服务时，请遵守 AGPL-3.0 第 13 条的源代码提供义务。
+- **品牌与标识**：`ready2Run` / `准备开润` 名称、Logo、图标、界面视觉与宣传物料归项目作者所有，AGPL-3.0 不授予商标或品牌使用权；二次开发并公开部署/分发衍生版本时请替换品牌标识，详见 [`NOTICE`](NOTICE)。
 - **词库数据**整理自开源项目 [RealKai42/qwerty-learner](https://github.com/RealKai42/qwerty-learner)（GPL-3.0）的公开词库，并做了去重与可键入性清洗。
 - **填空例句**来自 [Tatoeba](https://tatoeba.org/) 英汉双语语料（[CC-BY 2.0 FR](https://creativecommons.org/licenses/by/2.0/fr/)）及由拼写页例句转换的项目自编/AI 例句，详见 [`data/sentences/ATTRIBUTION.md`](data/sentences/ATTRIBUTION.md)。
 - 界面中的单词发音依赖浏览器 Web Speech API；按键 / 错误 / 完成提示音素材与拼写页例句（含 AI 组句）来自 [RealKai42/qwerty-learner](https://github.com/RealKai42/qwerty-learner)（GPL-3.0）。
