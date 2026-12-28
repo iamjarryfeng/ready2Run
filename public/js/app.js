@@ -975,7 +975,7 @@ async function renderPlanView() {
   els.planStatus.textContent = doneAll
     ? '今日计划已完成'
     : `待完成 · 单词 ${Math.max(0, total - wordDone)} · 句子 ${Math.max(0, total - clozeDone)}`;
-  els.planWordsMeta.textContent = `${planDateLabel()} · ${meta.name}`;
+  els.planWordsMeta.textContent = `${total} 词 · ${planDateLabel()} · ${meta.name}`;
   const wordSet = new Set(entry.wordDone.map((w) => w.toLowerCase()));
   const clozeSet = new Set(entry.clozeDone.map((w) => w.toLowerCase()));
   els.planWordsList.innerHTML = entry.words
@@ -983,8 +983,8 @@ async function renderPlanView() {
       const wd = wordSet.has(word.toLowerCase());
       const cd = clozeSet.has(word.toLowerCase());
       return `<div class="plan-word-row">
-        <span class="plan-word-index">${String(i + 1).padStart(2, '0')}</span>
-        <span class="plan-word-name">${esc(word)}</span>
+        <span class="plan-word-index">${String(i + 1).padStart(total >= 100 ? 3 : 2, '0')}</span>
+        <span class="plan-word-name" title="${esc(word)}">${esc(word)}</span>
         <span class="plan-pill${wd ? ' done' : ''}" title="${wd ? '已完成跟打' : '待跟打'}">${wd ? '跟打 ✓' : '跟打'}</span>
         <span class="plan-pill${cd ? ' done' : ''}" title="${cd ? '已完成句子填空' : '待句子填空'}">${cd ? '句子 ✓' : '句子'}</span>
       </div>`;

@@ -262,30 +262,31 @@
           </div>
         </div>
         <div class="plan-layout">
-          <div class="panel plan-settings">
+          <div class="plan-settings">
             <div class="panel-head">
               <h2>今日计划</h2>
               <span class="panel-sub" id="planMeta"></span>
             </div>
-            <div class="plan-field">
-              <label>每日单词量</label>
+            <div class="plan-goal-block">
+              <label class="plan-goal-label" for="planGoalInput">每日单词量</label>
+              <div class="plan-goal-editor">
+                <input type="number" id="planGoalInput" min="1" max="200" step="1" inputmode="numeric" aria-label="每日单词量" />
+                <span class="plan-goal-unit">词 / 天</span>
+                <button class="btn" id="planGoalSave" type="button">应用</button>
+              </div>
               <div class="plan-goal-options" id="planGoalOptions">
                 <button type="button" class="plan-chip" data-goal="10">10</button>
                 <button type="button" class="plan-chip" data-goal="20">20</button>
-                <button type="button" class="plan-chip" data-goal="30">30</button>
                 <button type="button" class="plan-chip" data-goal="50">50</button>
-              </div>
-              <div class="plan-custom-goal">
-                <input type="number" id="planGoalInput" min="1" max="200" step="1" inputmode="numeric" aria-label="自定义每日单词量" />
-                <span class="plan-goal-unit">词 / 天</span>
-                <button class="btn" id="planGoalSave" type="button">应用</button>
+                <button type="button" class="plan-chip" data-goal="100">100</button>
+                <button type="button" class="plan-chip" data-goal="200">200</button>
               </div>
             </div>
             <p class="plan-hint">两边都完成即达成；换一组重置进度。</p>
             <div class="plan-progress" id="planProgress"></div>
             <div class="plan-status" id="planStatus"></div>
           </div>
-          <div class="panel plan-words-panel">
+          <div class="plan-words-panel">
             <div class="panel-head">
               <h2>今日单词</h2>
               <span class="panel-sub" id="planWordsMeta"></span>
