@@ -25,7 +25,7 @@
   <a href="#-功能亮点">功能亮点</a> ·
   <a href="#-快速开始">快速开始</a> ·
   <a href="#-错题优先级机制">错题优先级</a> ·
-  <a href="#-词库与句子覆盖">词库</a> ·
+  <a href="#-词库与填空覆盖">词库与填空</a> ·
   <a href="#-技术架构">技术架构</a> ·
   <a href="#-english">English</a>
 </p>
@@ -47,7 +47,7 @@
 | 痛点 | 解法 |
 | --- | --- |
 | 不会拼 | ⌨️ **跟打模式**：看着单词敲键盘，逐字母反馈，练出肌肉记忆 |
-| 不会用 | ✍️ **句子填空**：缺词英文句子 + 整句中文翻译，听句子、看前缀/后缀，把单词放回语境 |
+| 不会用 | ✍️ **填空**：缺词英文句子 + 整句中文翻译，听句子、看前缀/后缀，把单词放回语境 |
 | 记不住 | 📕 **优先级错词本**：重复答错自动升级优先级，高优先级先复习，答对降级，归零才算掌握 |
 
 ---
@@ -56,7 +56,7 @@
 
 <p align="center">
   <a href="docs/screenshots/practice-light.png"><img src="docs/screenshots/practice-light.png" alt="跟打模式（浅色主题）" width="49%" /></a>
-  <a href="docs/screenshots/cloze-light.png"><img src="docs/screenshots/cloze-light.png" alt="句子填空模式（浅色主题）" width="49%" /></a>
+  <a href="docs/screenshots/cloze-light.png"><img src="docs/screenshots/cloze-light.png" alt="填空模式（浅色主题）" width="49%" /></a>
 </p>
 <p align="center">
   <a href="docs/screenshots/wrongbook-light.png"><img src="docs/screenshots/wrongbook-light.png" alt="错词本与优先级（浅色主题）" width="49%" /></a>
@@ -68,7 +68,7 @@
 <br/>
 <p align="center">
   <a href="docs/screenshots/practice-dark.png"><img src="docs/screenshots/practice-dark.png" alt="跟打模式（深色主题）" width="49%" /></a>
-  <a href="docs/screenshots/cloze-dark.png"><img src="docs/screenshots/cloze-dark.png" alt="句子填空（深色主题）" width="49%" /></a>
+  <a href="docs/screenshots/cloze-dark.png"><img src="docs/screenshots/cloze-dark.png" alt="填空模式（深色主题）" width="49%" /></a>
 </p>
 <p align="center">
   <a href="docs/screenshots/wrongbook-dark.png"><img src="docs/screenshots/wrongbook-dark.png" alt="错词本（深色主题）" width="49%" /></a>
@@ -92,8 +92,8 @@
 ### 🗓️ 每日计划 —— 同一组词，两种练法
 
 - 左侧「计划」页设置每日单词量（默认 20，可选 10 / 20 / 30 / 50 或 1–200 自定义）与目标词库
-- 「跟打」页与「句子」页共用**同一组、同一顺序**的今日单词：跟打练拼写，填空练语境，加深同一批词的记忆
-- 计划页分别展示「单词跟打」与「句子填空」进度，并逐词标记两种练习是否完成；两边各完成一轮即达成今日计划
+- 「跟打」页与「填空」页共用**同一组、同一顺序**的今日单词：跟打练拼写，填空练语境，加深同一批词的记忆
+- 计划页分别展示「跟打」与「填空」进度，并逐词标记两种练习是否完成；两边各完成一轮即达成今日计划
 - 按天自动推进：第二天从下一组单词继续；支持「换一组」重置今日进度；计划数据随学习进度同步保存
 
 ### ⌨️ 跟打模式 —— 用键盘记住拼写
@@ -108,7 +108,7 @@
 - **断点续练**：每个词库独立保存练习位置，下次打开接着上次继续
 - **乱序练习**：可随时打乱词库顺序；`Esc` 快速跳过当前词
 
-### ✍️ 句子填空模式 —— 在语境中补全单词
+### ✍️ 填空模式 —— 在语境中补全单词
 
 > 页面显示**挖去目标词的英文句子**与**整句中文翻译**，一步步给出提示，直到你想起它。
 
@@ -120,7 +120,7 @@
 | 4 | 点击 **答案** | 在原句空格中显示答案字母，并展示词性与释义（整句朗读），**自动加入错词本** |
 
 - **直接在原句空格中输入**：正确字母逐个显现为绿色，无需下方输入框；拼完整后自动判定并进入下一题
-- 拼错时与单词页一致：错误位标红、空格抖动、播放提示音，随后从头重拼；只要本题拼错过，即使最终拼对也不会自动跳题，会加入错词本并等待你手动进入下一题（与「看答案」一致）
+- 拼错时与跟打页一致：错误位标红、空格抖动、播放提示音，随后从头重拼；只要本题拼错过，即使最终拼对也不会自动跳题，会加入错词本并等待你手动进入下一题（与「看答案」一致）
 - 支持屈折变化：空格要求填入句中实际形式（如 `explosives`），看答案/答对后释义框在词性上方显示原形（如 `envisaged` → `envisage`）
 - 答对的单词会降低错词优先级，掌握后自动移出错词本
 - 题目进度按词库保存，支持乱序、重新开始、词库切换
@@ -130,11 +130,11 @@
 
 - 基于浏览器 **Web Speech API**，无需任何音频文件
 - **美音 / 英音** 自由切换，点击音标可单独朗读
-- 可开关自动发音；句子填空支持整句朗读
+- 可开关自动发音；填空模式支持整句朗读
 
 ### 📕 带优先级的错词本 —— 越错越靠前
 
-- 自动收录跟打拼错、句子填空选择「看答案」的单词，记录来源词库
+- 自动收录跟打拼错、填空选择「看答案」的单词，记录来源词库
 - 记录 **答错次数、复习次数、答对次数、连续答对次数**
 - **Lv.1 ~ Lv.5 错题优先级**：重复答错自动升级，高优先级词在错词本列表和复习队列中优先出现
 - 复习答对降低优先级，降到 0 即视为掌握并移出
@@ -144,7 +144,7 @@
 
 - 累计练习单词数、累计时长、最佳 WPM、平均正确率、练习次数
 - 最近 7 天练习量柱状图
-- 最近练习记录（跟打 / 错词复习 / 句子填空）
+- 最近练习记录（跟打 / 错词复习 / 填空）
 
 ### 🗄️ SQLite 持久化
 
@@ -211,10 +211,10 @@ flowchart LR
 
 | 事件 | 答错次数 | 复习次数 | 优先级变化 |
 | --- | :---: | :---: | --- |
-| 首次答错（跟打拼错 / 句子填空看答案） | 1 | 0 | 进入错词本，**Lv.1** |
+| 首次答错（跟打拼错 / 填空看答案） | 1 | 0 | 进入错词本，**Lv.1** |
 | 在任意模式下再次答错（含复习时答错） | +1 | 仅复习模式 +1 | **+1 级**，最高 Lv.5 |
 | 在错词本复习中答对 | 不变 | +1 | **−1 级** |
-| 在跟打 / 句子填空中答对 | 不变 | 不变 | **−1 级** |
+| 在跟打 / 填空中答对 | 不变 | 不变 | **−1 级** |
 | 优先级降到 0 | — | — | 视为掌握，移出错词本 |
 
 **优先级等级：**
@@ -232,11 +232,11 @@ flowchart LR
 
 ---
 
-## 📚 词库与句子覆盖
+## 📚 词库与填空覆盖
 
-内置 **9 个词库、22,261 个单词**，以及 **21,627 道句子填空题**：
+内置 **9 个词库、22,261 个单词**，以及 **21,627 道填空题**：
 
-| 词库 | 分类 | 词数 | 句子填空题 | 覆盖率 |
+| 词库 | 分类 | 词数 | 填空题 | 覆盖率 |
 | --- | --- | ---: | ---: | ---: |
 | **CET-4** 大学英语四级 | 大学英语 | 2,607 | 2,607 | 100.0% |
 | **CET-6** 大学英语六级 | 大学英语 | 2,345 | 2,345 | 100.0% |
@@ -249,7 +249,7 @@ flowchart LR
 | **程序员英语** IT / 编程词汇 | 专业英语 | 1,700 | 1,066 | 62.7% |
 | **合计** | | **22,261** | **21,627** | |
 
-> 句子填空由 Tatoeba 双语语料与拼写页例句（`form` 变形匹配）生成；除程序员英语外，其余 8 个词库的全部单词均有对应填空题。
+> 填空题由 Tatoeba 双语语料与拼写页例句（`form` 变形匹配）生成；除程序员英语外，其余 8 个词库的全部单词均有对应填空题。
 >
 > 拼写页例句覆盖：除程序员英语（1,066 / 1,700）外，其余 8 个词库均已 100% 覆盖。
 
@@ -276,7 +276,7 @@ ready2Run/
 ├── db.js                      # SQLite 数据层：建表、读写事务、旧数据迁移
 ├── package.json               # 零依赖，仅含 start / dev 脚本
 ├── public/
-│   ├── index.html             # 单页应用结构（跟打 / 句子填空 / 错词本 / 统计 / 设置）
+│   ├── index.html             # 单页应用结构（跟打 / 填空 / 错词本 / 统计 / 设置）
 │   ├── style.css              # 设计变量、双主题与全部样式
 │   ├── favicon.svg
 │   ├── manifest.webmanifest   # PWA 应用清单
@@ -286,7 +286,7 @@ ready2Run/
 │   ├── dicts/                 # 9 个词库 + index.json 元信息
 │   ├── examples/              # 拼写页例句数据（Tatoeba / AI 组句）
 │   ├── pos.json               # 词性数据（ECDICT）
-│   ├── sentences/             # 句子填空题目 + 覆盖统计 + 语料许可说明
+│   ├── sentences/             # 填空题题目 + 覆盖统计 + 语料许可说明
 │   └── ready2run.db           # SQLite 数据库（运行时生成，已加入 .gitignore）
 ├── docs/                      # README 图片资源（banner / screenshots / social preview）
 ├── scripts/                   # 维护脚本
@@ -300,7 +300,7 @@ ready2Run/
 | --- | --- | --- |
 | `clients` | 客户端设置与累计统计 | `client_id`, `settings_json`, `totals_json`, `current_dict_id` |
 | `dict_progress` | 跟打模式各词库进度 | `client_id`, `dict_id`, `position` |
-| `cloze_progress` | 句子填空各词库进度 | `client_id`, `dict_id`, `position` |
+| `cloze_progress` | 填空各词库进度 | `client_id`, `dict_id`, `position` |
 | `wrong_words` | 错词本与优先级 | `word_key`, `wrong_count`, `review_count`, `correct_count`, `correct_streak`, `priority`, `last_wrong_at`, `last_reviewed_at` |
 | `practice_sessions` | 练习记录 | `ts`, `dict_id`, `mode`, `words`, `wrong`, `wpm`, `accuracy`, `duration_ms` |
 | `daily_stats` | 每日练习量 | `day`, `words`, `time_ms`, `keys`, `errors` |
@@ -315,8 +315,8 @@ ready2Run/
 | --- | --- | --- |
 | `GET` | `/api/dicts` | 获取词库列表 |
 | `GET` | `/api/dicts/:id` | 获取指定词库的单词列表（支持 gzip） |
-| `GET` | `/api/sentences` | 获取各词库句子填空覆盖统计 |
-| `GET` | `/api/sentences/:id` | 获取指定词库的句子填空题目（支持 gzip） |
+| `GET` | `/api/sentences` | 获取各词库填空覆盖统计 |
+| `GET` | `/api/sentences/:id` | 获取指定词库的填空题题目（支持 gzip） |
 | `GET` | `/api/examples/:id` | 获取指定词库拼写页例句（支持 gzip） |
 | `GET` | `/api/pos` | 获取词性映射表（ECDICT） |
 | `GET` | `/api/progress?clientId=...` | 获取该客户端保存的全部学习进度 |
@@ -328,7 +328,7 @@ ready2Run/
 | 按键 | 作用 |
 | --- | --- |
 | 字母 / 符号 / 空格 | 输入当前字符 / 补全单词 |
-| `Enter` | 进入下一题（句子填空答对 / 看答案后） |
+| `Enter` | 进入下一题（填空答对 / 看答案后） |
 | `Esc` | 跳过当前单词 / 题目；弹窗打开时关闭弹窗 |
 
 ---
@@ -336,7 +336,7 @@ ready2Run/
 ## 🗺️ Roadmap
 
 - [x] 跟打模式（逐字母反馈、WPM、正确率、虚拟键盘、断点续练）
-- [x] 句子填空模式（播放、前缀/后缀提示、原句内直接拼写、答案加入错词本）
+- [x] 填空模式（播放、前缀/后缀提示、原句内直接拼写、答案加入错词本）
 - [x] 错词本与动态错题优先级（Lv.1 ~ Lv.5、复习次数记录）
 - [x] 学习数据统计与最近 7 天趋势图
 - [x] SQLite 持久化与旧数据自动迁移
@@ -363,7 +363,7 @@ ready2Run/
 **适合第一次贡献的方向：**
 
 - 🐛 反馈使用中遇到的问题（附上复现步骤与浏览器版本）
-- 📚 补充新的词库或句子填空例句
+- 📚 补充新的词库或填空例句
 - 🌍 完善 README 的英文翻译或界面国际化
 - 🎨 优化移动端交互与无障碍体验
 
@@ -384,7 +384,7 @@ ready2Run/
 - 📕 **Priority-based mistake notebook** — every word has a priority from Lv.1 to Lv.5. Repeated mistakes escalate priority; correct reviews lower it until the word is mastered and removed. Words are always reviewed from highest to lowest priority.
 - 📊 **Statistics** — totals, best WPM, accuracy, a 7-day activity chart, and recent session history.
 - 🗄️ **Built-in SQLite persistence** — powered by Node.js `node:sqlite`; no external database or native addon required.
-- 🎨 **Polished UI** — dark / light themes, responsive layout, 9 dictionaries (CET-4/6, IELTS, TOEFL, TOEIC, GRE, Kaoyan, NCE 2, IT English), 22,261 words and 21,627 cloze sentences.
+- 🎨 **Polished UI** — dark / light themes, responsive layout, 9 dictionaries (CET-4/6, IELTS, TOEFL, TOEIC, GRE, Kaoyan, NCE 2, IT English), 22,261 words and 21,627 cloze questions.
 
 ### Quick start
 
@@ -409,7 +409,7 @@ Licensed under **GPL-3.0**. Dictionary data derived from [qwerty-learner](https:
 
 - 本项目代码基于 **[GNU General Public License v3.0](LICENSE)** 开源。
 - **词库数据**整理自开源项目 [RealKai42/qwerty-learner](https://github.com/RealKai42/qwerty-learner)（GPL-3.0）的公开词库，并做了去重与可键入性清洗。
-- **句子填空例句**来自 [Tatoeba](https://tatoeba.org/) 英汉双语语料（[CC-BY 2.0 FR](https://creativecommons.org/licenses/by/2.0/fr/)）及由拼写页例句转换的项目自编/AI 例句，详见 [`data/sentences/ATTRIBUTION.md`](data/sentences/ATTRIBUTION.md)。
+- **填空例句**来自 [Tatoeba](https://tatoeba.org/) 英汉双语语料（[CC-BY 2.0 FR](https://creativecommons.org/licenses/by/2.0/fr/)）及由拼写页例句转换的项目自编/AI 例句，详见 [`data/sentences/ATTRIBUTION.md`](data/sentences/ATTRIBUTION.md)。
 - 界面中的单词发音依赖浏览器 Web Speech API；按键 / 错误 / 完成提示音素材与拼写页例句（含 AI 组句）来自 [RealKai42/qwerty-learner](https://github.com/RealKai42/qwerty-learner)（GPL-3.0）。
 - 拼写页词性数据 `data/pos.json` 来自开源词典项目 [ECDICT](https://github.com/skywind3000/ECDICT)（MIT License），并与词库释义中的词性标记互补。
 - 拼写页例句来源说明详见 [`data/examples/ATTRIBUTION.md`](data/examples/ATTRIBUTION.md)。

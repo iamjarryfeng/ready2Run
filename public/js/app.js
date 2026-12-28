@@ -800,9 +800,9 @@ function updateDailyMini() {
     const len = entry.words.length;
     const wordDone = countPlanDone(entry, 'word');
     const clozeDone = countPlanDone(entry, 'cloze');
-    if (label) label.textContent = '跟打 / 句子';
+    if (label) label.textContent = '跟打 / 填空';
     els.dailyMiniCount.textContent = `${wordDone}/${len} · ${clozeDone}/${len}`;
-    els.dailyMiniCount.title = `单词跟打 ${wordDone}/${len}，句子填空 ${clozeDone}/${len}`;
+    els.dailyMiniCount.title = `跟打 ${wordDone}/${len}，填空 ${clozeDone}/${len}`;
     return;
   }
   const d = getDaily();
@@ -956,7 +956,7 @@ async function renderPlanView() {
   els.planProgress.innerHTML = `
     <div class="plan-progress-row">
       <div class="plan-progress-info">
-        <span class="plan-progress-label">单词跟打</span>
+        <span class="plan-progress-label">跟打</span>
         <strong class="plan-progress-value">${wordDone}<small>/${total}</small></strong>
       </div>
       <div class="plan-bar"><div style="width:${total ? (wordDone / total) * 100 : 0}%"></div></div>
@@ -964,17 +964,17 @@ async function renderPlanView() {
     </div>
     <div class="plan-progress-row">
       <div class="plan-progress-info">
-        <span class="plan-progress-label">句子填空</span>
+        <span class="plan-progress-label">填空</span>
         <strong class="plan-progress-value">${clozeDone}<small>/${total}</small></strong>
       </div>
       <div class="plan-bar"><div style="width:${total ? (clozeDone / total) * 100 : 0}%"></div></div>
-      <button class="btn" type="button" data-plan-go="cloze">去句子</button>
+      <button class="btn" type="button" data-plan-go="cloze">去填空</button>
     </div>`;
   const doneAll = wordDone >= total && clozeDone >= total;
   els.planStatus.className = `plan-status${doneAll ? ' done' : ''}`;
   els.planStatus.textContent = doneAll
     ? '今日计划已完成'
-    : `待完成 · 单词 ${Math.max(0, total - wordDone)} · 句子 ${Math.max(0, total - clozeDone)}`;
+    : `待完成 · 跟打 ${Math.max(0, total - wordDone)} · 填空 ${Math.max(0, total - clozeDone)}`;
   els.planWordsMeta.textContent = `${total} 词 · ${planDateLabel()} · ${meta.name}`;
   const wordSet = new Set(entry.wordDone.map((w) => w.toLowerCase()));
   const clozeSet = new Set(entry.clozeDone.map((w) => w.toLowerCase()));
@@ -986,7 +986,7 @@ async function renderPlanView() {
         <span class="plan-word-index">${String(i + 1).padStart(total >= 100 ? 3 : 2, '0')}</span>
         <span class="plan-word-name" title="${esc(word)}">${esc(word)}</span>
         <span class="plan-pill${wd ? ' done' : ''}" title="${wd ? '已完成跟打' : '待跟打'}">${wd ? '跟打 ✓' : '跟打'}</span>
-        <span class="plan-pill${cd ? ' done' : ''}" title="${cd ? '已完成句子填空' : '待句子填空'}">${cd ? '句子 ✓' : '句子'}</span>
+        <span class="plan-pill${cd ? ' done' : ''}" title="${cd ? '已完成填空' : '待填空'}">${cd ? '填空 ✓' : '填空'}</span>
       </div>`;
     })
     .join('');
@@ -1035,7 +1035,7 @@ async function setPlanGoal(value) {
   saveState();
   updateDailyMini();
   await renderPlanView();
-  toast(`每日计划已设为 ${goal} 个单词`);
+  toast(`每日计划已设为 ${goal} 词`);
 }
 
 async function newPlanBatch() {
@@ -2021,7 +2021,7 @@ function openClozeView() {
     selectClozeDict(currentDictId);
     return;
   }
-  els.clozeDictTitle.textContent = `${dictName(currentDictId)} · 句子填空`;
+  els.clozeDictTitle.textContent = `${dictName(currentDictId)} · 填空`;
   if (!clozeQuestions.length) {
     updateClozeStats();
     return;
@@ -2050,7 +2050,7 @@ async function selectClozeDict(id) {
   clearTimeout(clozeNextTimer);
   clozeNextTimer = null;
   pauseClozeTimer();
-  els.clozeDictTitle.textContent = `${meta.name} · 句子填空`;
+  els.clozeDictTitle.textContent = `${meta.name} · 填空`;
   els.clozeDictDesc.textContent = '正在加载例句…';
   els.clozeEmpty.classList.add('hidden');
   els.clozeCard.classList.remove('hidden');
@@ -2273,12 +2273,12 @@ function updateClozeDesc() {
   if (entry && clozeOrder.length && clozeQuestions) {
     const doneSet = new Set(entry.clozeDone.map((w) => w.toLowerCase()));
     const done = clozeOrder.filter((qi) => doneSet.has(clozeQuestions[qi].word.toLowerCase())).length;
-    els.clozeDictTitle.textContent = `${meta?.name || dictName(clozeLoadedId)} · 句子填空`;
+    els.clozeDictTitle.textContent = `${meta?.name || dictName(clozeLoadedId)} · 填空`;
     els.clozeDictDesc.textContent = `今日计划 · 共用 ${entry.words.length} 词 · 填空 ${done}/${clozeOrder.length}`;
     return;
   }
   if (meta && clozeQuestions) {
-    els.clozeDictTitle.textContent = `${meta.name} · 句子填空`;
+    els.clozeDictTitle.textContent = `${meta.name} · 填空`;
     els.clozeDictDesc.textContent = clozeQuestions.length
       ? `共 ${clozeQuestions.length} 道题 · 补全缺失的单词`
       : '';
@@ -2557,7 +2557,7 @@ function finishClozeSession() {
     st.sessions.unshift({
       ts: Date.now(),
       dictId: 'cloze:' + id,
-      dictName: `句子填空 · ${name}`,
+      dictName: `填空 · ${name}`,
       words: done,
       wrong: revealed,
       wpm: 0,
@@ -2655,7 +2655,7 @@ function showClozeSummary(r) {
   buttons.push('<button class="btn" data-cz="back-wrongbook">查看错词本</button>');
   const note = wrongWords.length > 0 ? '错词已加入错词本' : '本轮无错词';
   const html = `
-    <h2>句子填空完成</h2>
+    <h2>填空完成</h2>
     <p class="modal-sub">${esc(r.name)} · 共完成 ${r.done} 道题</p>
     <div class="summary-stats">
       <div class="summary-stat accent">
@@ -2771,7 +2771,7 @@ function renderStats() {
     .map(
       (s) => `<div class="session-row">
         <span class="muted">${esc(formatDateTime(s.ts))}</span>
-        <span>${esc(s.dictName || '-')}</span>
+        <span>${esc((s.dictName || '-').replace(/^句子填空/, '填空'))}</span>
         <span class="num">${esc(s.words)} 词</span>
         <span class="num">${s.wpm ? `${esc(s.wpm)} WPM` : '—'}</span>
         <span class="num col-acc good">${esc(s.accuracy)}%</span>
@@ -3153,7 +3153,7 @@ async function resetAllData() {
 
 /* ---------------------------------- views ---------------------------------- */
 
-const VIEW_TITLES = { practice: '跟打', cloze: '句子', plan: '计划', wrongbook: '错词本', stats: '数据', settings: '设置' };
+const VIEW_TITLES = { practice: '跟打', cloze: '填空', plan: '计划', wrongbook: '错词本', stats: '数据', settings: '设置' };
 
 function showView(name) {
   if (currentView === 'practice' && name !== 'practice') pauseTimer();
@@ -3578,7 +3578,7 @@ function bindEvents() {
   els.clozeRestart.addEventListener('click', (e) => {
     e.currentTarget.blur();
     restartCloze();
-    toast('已重新开始本轮句子填空');
+    toast('已重新开始本轮填空');
   });
   els.clozeAutoSpeak.addEventListener('change', () => {
     setSetting('clozeAutoSpeak', els.clozeAutoSpeak.checked);
