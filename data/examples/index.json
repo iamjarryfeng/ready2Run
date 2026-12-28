@@ -58,8 +58,8 @@
   {
     "id": "it",
     "total": 1700,
-    "covered": 1066,
-    "ai": 8,
+    "covered": 1700,
+    "ai": 642,
     "tatoeba": 1058,
     "fallback": 0
   },
