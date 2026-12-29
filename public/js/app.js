@@ -39,6 +39,8 @@ function compareWrongEntries(a, b) {
 
 const els = {
   sidebar: $('#sidebar'),
+  brandTrigger: $('#brandTrigger'),
+  brandPopover: $('#brandPopover'),
   sidebarCloseBtn: $('#sidebarCloseBtn'),
   railDonateBtn: $('#railDonateBtn'),
   backdrop: $('#backdrop'),
@@ -613,6 +615,9 @@ let tickTimer = null;
 let currentView = 'practice';
 let toastTimer = null;
 let modalDismissHandler = null;
+let brandPopoverOpen = false;
+let brandPausedPractice = false;
+let brandPausedCloze = false;
 let typingDictId = null;
 const examplesCache = new Map();
 let currentExamples = null;
@@ -1073,13 +1078,82 @@ function updatePracticeDesc() {
 /* --------------------------------- sidebar --------------------------------- */
 
 function openSidebar() {
+  closeBrandPopover();
   els.sidebar.classList.add('open');
   if (els.menuBtn) els.menuBtn.setAttribute('aria-expanded', 'true');
 }
 
 function closeSidebar() {
+  closeBrandPopover();
   els.sidebar.classList.remove('open');
   if (els.menuBtn) els.menuBtn.setAttribute('aria-expanded', 'false');
+}
+
+/* ------------------------------ brand popover ------------------------------ */
+
+function positionBrandPopover() {
+  const pop = els.brandPopover;
+  const trigger = els.brandTrigger;
+  const sidebar = els.sidebar;
+  if (!pop || !trigger || !sidebar) return;
+  const sr = sidebar.getBoundingClientRect();
+  const isOpen = sidebar.classList.contains('open');
+  const vw = window.innerWidth;
+  const vh = window.innerHeight;
+  let width;
+  let left;
+  let top;
+  if (isOpen) {
+    width = Math.min(248, Math.max(200, sr.width - 24));
+    left = Math.max(8, sr.left + 12);
+    top = sr.top + 60;
+  } else {
+    width = 292;
+    left = sr.right + 8;
+    top = 10;
+    if (left + width > vw - 8) {
+      left = Math.max(8, vw - width - 8);
+      top = sr.bottom + 8;
+    }
+  }
+  pop.style.width = `${width}px`;
+  pop.style.left = `${Math.max(8, left)}px`;
+  pop.style.top = `${Math.max(8, Math.min(top, vh - 236))}px`;
+}
+
+function openBrandPopover({ focus = true } = {}) {
+  if (!els.brandPopover || !els.brandTrigger || brandPopoverOpen) return;
+  brandPopoverOpen = true;
+  positionBrandPopover();
+  els.brandPopover.classList.remove('hidden');
+  els.brandTrigger.setAttribute('aria-expanded', 'true');
+  if (currentView === 'practice' && session && session.activeSince) {
+    pauseTimer();
+    brandPausedPractice = true;
+  } else if (currentView === 'cloze' && clozePhase === 'active') {
+    pauseClozeTimer();
+    brandPausedCloze = true;
+  }
+  if (focus) {
+    const first = els.brandPopover.querySelector('.brand-pop-item');
+    if (first) first.focus({ preventScroll: true });
+  }
+}
+
+function closeBrandPopover({ restoreFocus = false } = {}) {
+  if (!brandPopoverOpen) return;
+  brandPopoverOpen = false;
+  if (els.brandPopover) els.brandPopover.classList.add('hidden');
+  if (els.brandTrigger) els.brandTrigger.setAttribute('aria-expanded', 'false');
+  if (brandPausedPractice) {
+    brandPausedPractice = false;
+    resumeTimer();
+  }
+  if (brandPausedCloze) {
+    brandPausedCloze = false;
+    if (clozePhase === 'active') resumeClozeTimer();
+  }
+  if (restoreFocus && els.brandTrigger) els.brandTrigger.focus({ preventScroll: true });
 }
 
 function renderDictList() {
@@ -2891,8 +2965,7 @@ function openDonateModal() {
   renderDonatePanel();
 }
 
-function closeDonateModal() {
-  closeModal();
+function resumeAfterInfoModal() {
   if (currentView === 'practice') {
     resumeTimer();
     focusPracticeStage();
@@ -2900,6 +2973,50 @@ function closeDonateModal() {
     if (clozePhase === 'active') resumeClozeTimer();
     focusClozeInput();
   }
+}
+
+function closeDonateModal() {
+  closeModal();
+  resumeAfterInfoModal();
+}
+
+function openAboutModal() {
+  if (currentView === 'practice') pauseTimer();
+  else if (currentView === 'cloze') pauseClozeTimer();
+  const html = `
+    <h2>ready2Run · 准备开润</h2>
+    <p class="modal-sub">敲击 · 记忆 · 流利</p>
+    <p class="about-body">仿 Qwerty Learner 的英语单词学习网站：跟打记拼写，填空练语境，错词按优先级复习。免费开源、无广告，无需登录。</p>
+    <ul class="about-facts">
+      <li><strong>9 大词库</strong> · 22,261 词 · 22,261 道填空题</li>
+      <li><strong>每日计划</strong> · 同组单词双练，进度保存在本地</li>
+      <li><strong>开源许可</strong> · AGPL-3.0，欢迎 Star 与反馈</li>
+    </ul>
+    <div class="modal-actions">
+      <a class="btn" href="https://github.com/iamjarryfeng/ready2Run" target="_blank" rel="noopener noreferrer">GitHub 仓库</a>
+      <button class="btn" type="button" data-about-donate>支持作者</button>
+      <button class="btn primary" type="button" data-about-close>知道了</button>
+    </div>
+  `;
+  showModal(html, closeAboutModal, 'about-modal');
+  els.modalCard.querySelectorAll('[data-about-close]').forEach((btn) => {
+    btn.addEventListener('click', (e) => {
+      e.currentTarget.blur();
+      closeAboutModal();
+    });
+  });
+  const donateBtn = els.modalCard.querySelector('[data-about-donate]');
+  if (donateBtn) {
+    donateBtn.addEventListener('click', (e) => {
+      e.currentTarget.blur();
+      openDonateModal();
+    });
+  }
+}
+
+function closeAboutModal() {
+  closeModal();
+  resumeAfterInfoModal();
 }
 
 
@@ -3427,6 +3544,28 @@ function toast(msg, ms = 2200) {
 /* ---------------------------------- events --------------------------------- */
 
 function onKeyDown(e) {
+  if (brandPopoverOpen) {
+    if (e.key === 'Escape') {
+      e.preventDefault();
+      closeBrandPopover({ restoreFocus: true });
+      return;
+    }
+    if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+      const items = Array.from(els.brandPopover.querySelectorAll('.brand-pop-item'));
+      const idx = items.indexOf(document.activeElement);
+      if (items.length && idx >= 0) {
+        e.preventDefault();
+        const next = items[(idx + (e.key === 'ArrowDown' ? 1 : -1) + items.length) % items.length];
+        next.focus();
+      }
+      return;
+    }
+    if (e.key === 'Tab') {
+      e.preventDefault();
+      closeBrandPopover({ restoreFocus: true });
+      return;
+    }
+  }
   if (e.key === 'Escape' && els.sidebar.classList.contains('open')) {
     e.preventDefault();
     closeSidebar();
@@ -3510,6 +3649,46 @@ function bindEvents() {
     if (els.sidebar.classList.contains('open')) closeSidebar();
     else openSidebar();
   });
+  if (els.brandTrigger) {
+    els.brandTrigger.addEventListener('click', (e) => {
+      e.preventDefault();
+      if (brandPopoverOpen) closeBrandPopover({ restoreFocus: true });
+      else openBrandPopover();
+    });
+  }
+  if (els.brandPopover) {
+    els.brandPopover.querySelectorAll('[data-brand-action]').forEach((btn) => {
+      btn.addEventListener('click', (e) => {
+        e.currentTarget.blur();
+        const action = btn.dataset.brandAction;
+        closeBrandPopover();
+        if (action === 'about') openAboutModal();
+        else if (action === 'donate') openDonateModal();
+      });
+    });
+    els.brandPopover.querySelectorAll('a.brand-pop-item').forEach((a) => {
+      a.addEventListener('click', () => closeBrandPopover());
+    });
+  }
+  document.addEventListener(
+    'pointerdown',
+    (e) => {
+      if (!brandPopoverOpen) return;
+      if (els.brandPopover?.contains(e.target) || els.brandTrigger?.contains(e.target)) return;
+      closeBrandPopover();
+    },
+    true
+  );
+  window.addEventListener('resize', () => {
+    if (brandPopoverOpen) positionBrandPopover();
+  });
+  window.addEventListener(
+    'scroll',
+    () => {
+      if (brandPopoverOpen) closeBrandPopover();
+    },
+    { passive: true }
+  );
   els.sidebarCloseBtn.addEventListener('click', closeSidebar);
   els.railDonateBtn.addEventListener('click', (e) => {
     e.currentTarget.blur();
