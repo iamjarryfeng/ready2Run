@@ -638,6 +638,7 @@ let clozeHintPrefix = 0;
 let clozeHintSuffix = 0;
 let clozeTyped = 0;
 let clozeErrorAt = -1;
+let clozeWrongChar = '';
 let clozeLocked = false;
 let clozeWordErrored = false;
 let clozeErrorTimer = null;
@@ -2296,6 +2297,7 @@ function renderClozeQuestion() {
   clozeHintSuffix = 0;
   clozeTyped = 0;
   clozeErrorAt = -1;
+  clozeWrongChar = '';
   clozeLocked = false;
   clozeWordErrored = false;
   clearTimeout(clozeErrorTimer);
@@ -2407,7 +2409,7 @@ function renderClozeBlank() {
       slot.textContent = ch;
     } else if (i === clozeErrorAt) {
       slot.classList.add('error');
-      slot.textContent = ch;
+      slot.textContent = clozeWrongChar || ch;
     } else {
       if (i < clozeHintPrefix || i >= n - clozeHintSuffix) {
         slot.classList.add('revealed');
@@ -2507,6 +2509,7 @@ function handleClozeChar(key) {
   if (key.toLowerCase() === expected.toLowerCase()) {
     clozeTyped++;
     clozeErrorAt = -1;
+    clozeWrongChar = '';
     if (clozeTyped >= ans.length) {
       if (state.settings.errorSound) {
         if (clozeWordErrored) playKeySound();
@@ -2521,6 +2524,7 @@ function handleClozeChar(key) {
   }
   clozeSession.wrongSubmits++;
   clozeErrorAt = clozeTyped;
+  clozeWrongChar = key;
   clozeWordErrored = true;
   if (state.settings.errorSound) playErrorSound();
   renderClozeBlank();
@@ -2535,6 +2539,7 @@ function handleClozeChar(key) {
   clozeErrorTimer = setTimeout(() => {
     clozeLocked = false;
     clozeErrorAt = -1;
+    clozeWrongChar = '';
     if (!clozeCurrent || clozePhase !== 'active') return;
     clozeTyped = 0;
     renderClozeBlank();
@@ -2599,6 +2604,7 @@ function resolveClozeCorrect() {
   advanceClozeSave();
   clozeLocked = false;
   clozeErrorAt = -1;
+  clozeWrongChar = '';
   clozeTyped = q.answer.length;
   renderClozeBlank();
   lockClozeActiveControls();
@@ -2647,6 +2653,7 @@ function revealClozeAnswer() {
   clozeErrorTimer = null;
   clozeLocked = false;
   clozeErrorAt = -1;
+  clozeWrongChar = '';
   renderClozeBlank();
   lockClozeActiveControls();
   els.clozeSkip.classList.add('hidden');
