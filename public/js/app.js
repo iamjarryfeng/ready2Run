@@ -2114,7 +2114,7 @@ function openClozeView() {
     selectClozeDict(currentDictId);
     return;
   }
-  els.clozeDictTitle.textContent = `${dictName(currentDictId)} · 填空`;
+  els.clozeDictTitle.textContent = dictName(currentDictId);
   if (!clozeQuestions.length) {
     updateClozeStats();
     return;
@@ -2143,7 +2143,7 @@ async function selectClozeDict(id) {
   clearTimeout(clozeNextTimer);
   clozeNextTimer = null;
   pauseClozeTimer();
-  els.clozeDictTitle.textContent = `${meta.name} · 填空`;
+  els.clozeDictTitle.textContent = meta.name;
   els.clozeDictDesc.textContent = '正在加载例句…';
   els.clozeEmpty.classList.add('hidden');
   els.clozeCard.classList.remove('hidden');
@@ -2366,12 +2366,12 @@ function updateClozeDesc() {
   if (entry && clozeOrder.length && clozeQuestions) {
     const doneSet = new Set(entry.clozeDone.map((w) => w.toLowerCase()));
     const done = clozeOrder.filter((qi) => doneSet.has(clozeQuestions[qi].word.toLowerCase())).length;
-    els.clozeDictTitle.textContent = `${meta?.name || dictName(clozeLoadedId)} · 填空`;
+    els.clozeDictTitle.textContent = meta?.name || dictName(clozeLoadedId);
     els.clozeDictDesc.textContent = `今日计划 · 共用 ${entry.words.length} 词 · 填空 ${done}/${clozeOrder.length}`;
     return;
   }
   if (meta && clozeQuestions) {
-    els.clozeDictTitle.textContent = `${meta.name} · 填空`;
+    els.clozeDictTitle.textContent = meta.name;
     els.clozeDictDesc.textContent = clozeQuestions.length
       ? `共 ${clozeQuestions.length} 道题 · 补全缺失的单词`
       : '';
