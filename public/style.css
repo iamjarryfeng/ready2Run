@@ -687,7 +687,8 @@ kbd {
   display: flex;
   align-items: center;
   gap: 12px;
-  height: 52px;
+  /* Matches the 66px sidebar brand row so the border sits at the same line */
+  height: 66px;
   padding: 0 24px;
   background: var(--bg);
   border-bottom: 1px solid var(--border);
@@ -3617,6 +3618,7 @@ body.touch-mode .touch-input {
   }
 
   .topbar {
+    height: 52px;
     padding: 0 16px;
   }
 
