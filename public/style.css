@@ -226,6 +226,7 @@ kbd {
   margin-left: auto;
   width: 28px;
   height: 28px;
+  padding: 0;
   display: grid;
   place-items: center;
   border: 1px solid var(--border);
@@ -233,6 +234,7 @@ kbd {
   background: transparent;
   color: var(--muted);
   flex: none;
+  line-height: 0;
   transition: border-color 0.15s ease, color 0.15s ease;
   touch-action: manipulation;
 }
@@ -258,6 +260,7 @@ kbd {
 .sidebar-close svg {
   width: 16px;
   height: 16px;
+  display: block;
   fill: none;
   stroke: currentColor;
   stroke-width: 2;
