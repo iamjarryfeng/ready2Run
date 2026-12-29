@@ -222,6 +222,7 @@ kbd {
 }
 
 .sidebar-close {
+  position: relative;
   margin-left: auto;
   width: 28px;
   height: 28px;
@@ -233,6 +234,20 @@ kbd {
   color: var(--muted);
   flex: none;
   transition: border-color 0.15s ease, color 0.15s ease;
+  touch-action: manipulation;
+}
+
+/* Keep the 28px visual button, but give it a ~40px touch/click target */
+.sidebar-close::after {
+  content: "";
+  position: absolute;
+  inset: -6px;
+  border-radius: 12px;
+}
+
+.sidebar-close:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
 }
 
 .sidebar-close:hover {
