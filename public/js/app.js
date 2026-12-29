@@ -762,7 +762,7 @@ async function speak(text, accent = state.settings.accent) {
     speakBrowser(normalized, usedAccent);
   };
   try {
-    const res = await fetch(`/api/tts?text=${encodeURIComponent(normalized)}&accent=${usedAccent}`);
+    const res = await fetch(`/api/tts?text=${encodeURIComponent(normalized)}&accent=${usedAccent}&v=2`);
     if (!res.ok) throw new Error(`TTS ${res.status}`);
     const blob = await res.blob();
     if (requestId !== speechRequestId) return;
