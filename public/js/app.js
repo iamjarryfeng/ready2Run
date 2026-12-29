@@ -3569,7 +3569,9 @@ function syncSettingsUI() {
   els.setClozeAutoSpeak.checked = s.clozeAutoSpeak !== false;
   if (els.setClozeAdvanceDelay) els.setClozeAdvanceDelay.value = String(s.clozeAdvanceDelay ?? 0.9);
   if (els.clozeAccentSwitch) {
-    els.clozeAccentSwitch.querySelectorAll('button').forEach((b) => b.classList.toggle('active', b.dataset.accent === s.accent));
+    const label = s.accent === 'uk' ? '英音' : '美音';
+    els.clozeAccentSwitch.textContent = label;
+    els.clozeAccentSwitch.setAttribute('aria-label', `朗读口音：${label}，点击切换`);
   }
   els.keyboardWrap.classList.toggle('hidden', !s.showKeyboard);
 }
@@ -4234,10 +4236,8 @@ function bindEvents() {
   });
   if (els.clozeAccentSwitch) {
     els.clozeAccentSwitch.addEventListener('click', (e) => {
-      const btn = e.target.closest('button[data-accent]');
-      if (!btn) return;
-      const accent = btn.dataset.accent === 'uk' ? 'uk' : 'us';
-      btn.blur();
+      e.currentTarget.blur();
+      const accent = state.settings.accent === 'uk' ? 'us' : 'uk';
       setSetting('accent', accent);
       if (currentView === 'cloze' && clozeCurrent && clozeCurrent.en) {
         speak(clozeCurrent.en, accent);

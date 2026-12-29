@@ -1060,13 +1060,7 @@ kbd {
 .accent-switch {
   display: inline-flex;
   align-items: center;
-  gap: 8px;
-}
-
-.accent-switch button {
-  position: relative;
-  display: inline-flex;
-  align-items: center;
+  justify-content: center;
   height: 36px;
   padding: 0 12px;
   border: 1px solid var(--border);
@@ -1075,25 +1069,16 @@ kbd {
   color: var(--muted);
   font: inherit;
   font-size: 13px;
-  font-weight: 400;
-  line-height: 1;
   cursor: pointer;
   transition: border-color 0.15s ease, color 0.15s ease, background 0.15s ease;
 }
 
-.accent-switch button:hover {
+.accent-switch:hover {
   border-color: var(--border-strong);
   color: var(--text-2);
 }
 
-.accent-switch button.active {
-  background: var(--accent-soft);
-  border-color: color-mix(in srgb, var(--accent) 34%, var(--border));
-  color: var(--accent);
-  font-weight: 600;
-}
-
-.accent-switch button:focus-visible {
+.accent-switch:focus-visible {
   outline: 2px solid var(--accent);
   outline-offset: 1px;
 }
