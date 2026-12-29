@@ -3,7 +3,7 @@
  * - Dictionary / cloze data API (GET): stale-while-revalidate with offline fallback
  * - /api/progress: network only (never cached)
  */
-const VERSION = 'v80';
+const VERSION = 'v81';
 const SHELL_CACHE = `ready2run-shell-${VERSION}`;
 const DATA_CACHE = `ready2run-data-${VERSION}`;
 const AUDIO_CACHE = 'ready2run-audio-v1';
