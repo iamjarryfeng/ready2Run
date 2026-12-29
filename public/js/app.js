@@ -2625,7 +2625,6 @@ function resolveClozeCorrect() {
   els.clozeSkip.classList.add('hidden');
   if (hadMistake) {
     els.clozeNext.classList.remove('hidden');
-    toast('有拼错字母，已加入错词本');
   } else {
     els.clozeNext.classList.add('hidden');
   }
@@ -2672,7 +2671,6 @@ function revealClozeAnswer() {
   lockClozeActiveControls();
   els.clozeSkip.classList.add('hidden');
   els.clozeNext.classList.remove('hidden');
-  toast('已显示答案，已加入错词本');
   renderClozeAnswerInfo();
   updateClozeStats();
   saveState();
