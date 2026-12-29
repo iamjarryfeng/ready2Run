@@ -2845,37 +2845,87 @@ function bindResultModalExtras() {
   });
 }
 
+function renderClozeBatchCards(r) {
+  const log = Array.isArray(r.wordLog) ? r.wordLog : [];
+  const wrongItems = log.filter((w) => w.wrongCount > 0 || w.peeked);
+  if (!wrongItems.length) {
+    const chips = log
+      .map(
+        (w) =>
+          `<button type="button" class="batch-chip" data-say="${esc(w.name)}" title="点击朗读 ${esc(w.name)}">${esc(w.name)}</button>`
+      )
+      .join('');
+    return `<div class="batch-panel">
+      <div class="batch-perfect">
+        <div class="batch-perfect-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m5 12.5 4.2 4.2L19 7"/></svg></div>
+        <strong>本轮全部答对</strong>
+        <span>${esc(r.done)} 道题都顺利通过，继续保持。</span>
+        <div class="batch-chips">${chips}</div>
+      </div>
+      <div class="batch-strip">
+        <span class="batch-strip-msg"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 11v9H4.5A1.5 1.5 0 0 1 3 18.5v-6A1.5 1.5 0 0 1 4.5 11H7Zm0 0 3.8-5.6a1.6 1.6 0 0 1 2.9.9V10h4.2a2 2 0 0 1 2 2.4l-1.1 5.4a2 2 0 0 1-2 1.6H7"/></svg>本轮无错词，状态很好！</span>
+        ${supportButtonHtml()}
+      </div>
+    </div>`;
+  }
+  const cards = wrongItems
+    .map((w) => {
+      const trans = Array.isArray(w.trans) ? w.trans.filter(Boolean).join('；') : '';
+      const tag = w.peeked ? '看过答案' : `错 ${w.wrongCount} 次`;
+      return `<button type="button" class="batch-word-card" data-say="${esc(w.name)}" title="点击朗读 ${esc(w.name)}">
+        <div class="bwc-head"><strong>${esc(w.name)}</strong><em>${esc(tag)}</em></div>
+        ${trans ? `<div class="bwc-trans">${esc(trans)}</div>` : ''}
+      </button>`;
+    })
+    .join('');
+  const passed = log.filter((w) => !w.wrongCount && !w.peeked);
+  const passedHtml = passed.length
+    ? `<div class="batch-passed">
+        <span>一次通过</span>
+        <div class="batch-passed-chips">${passed
+          .map(
+            (w) =>
+              `<button type="button" class="batch-chip" data-say="${esc(w.name)}" title="点击朗读 ${esc(w.name)}">${esc(w.name)}</button>`
+          )
+          .join('')}</div>
+      </div>`
+    : '';
+  return `<div class="batch-panel">
+    <div class="batch-cards">${cards}</div>
+    ${passedHtml}
+    <div class="batch-strip">
+      <span class="batch-strip-msg"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 11v9H4.5A1.5 1.5 0 0 1 3 18.5v-6A1.5 1.5 0 0 1 4.5 11H7Zm0 0 3.8-5.6a1.6 1.6 0 0 1 2.9.9V10h4.2a2 2 0 0 1 2 2.4l-1.1 5.4a2 2 0 0 1-2 1.6H7"/></svg>有些小问题，下一次可以做得更好！</span>
+      ${supportButtonHtml()}
+    </div>
+  </div>`;
+}
+
 function showClozeSummary(r) {
   const wrongWords = Array.isArray(r.wrongWords) ? r.wrongWords : [];
-  const buttons = [];
-  if (wrongWords.length > 0) buttons.push('<button class="btn primary" data-cz="review-wrong">复习本轮错词</button>');
-  buttons.push(`<button class="btn${wrongWords.length > 0 ? '' : ' primary'}" data-cz="again">再来一轮</button>`);
-  buttons.push('<button class="btn" data-cz="back-wrongbook">查看错词本</button>');
-  const note = wrongWords.length > 0 ? '错词已加入错词本' : '本轮无错词';
+  const wrongCount = wrongWords.length;
   const html = `
-    <h2>填空完成</h2>
-    <p class="modal-sub">${esc(r.name)} · 共完成 ${r.done} 道题</p>
-    <div class="summary-stats">
-      <div class="summary-stat accent">
-        <span class="s-label">答对</span>
-        <span class="s-value">${r.correct}</span>
+    <div class="batch-head">
+      <div>
+        <h2>${esc(r.name)} · 填空完成</h2>
+        <p class="modal-sub">共完成 ${esc(r.done)} 道题</p>
       </div>
-      <div class="summary-stat${r.revealed ? ' danger' : ''}">
-        <span class="s-label">看答案</span>
-        <span class="s-value">${r.revealed}</span>
-      </div>
-      <div class="summary-stat">
-        <span class="s-label">正确率</span>
-        <span class="s-value">${r.accuracy}<small>%</small></span>
-      </div>
-      <div class="summary-stat">
-        <span class="s-label">用时</span>
-        <span class="s-value">${formatTime(r.durationMs)}</span>
-      </div>
+      <button class="batch-close" type="button" data-cz="close" aria-label="关闭" title="关闭">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>
+      </button>
     </div>
-    ${renderResultWords(r.wordLog)}
-    ${resultStripHtml(note)}
-    <div class="modal-actions">${buttons.join('')}</div>
+    <div class="batch-body">
+      <div class="batch-metrics">
+        ${batchRingHtml({ value: `${r.accuracy}`, unit: '%', label: '正确率', pct: r.accuracy })}
+        ${batchRingHtml({ value: formatTime(r.durationMs), label: '用时', pct: null, soft: true })}
+        ${batchRingHtml({ value: `${r.correct}`, label: '答对', pct: null, soft: true })}
+      </div>
+      ${renderClozeBatchCards(r)}
+    </div>
+    <div class="batch-actions">
+      <button class="btn batch-btn${wrongCount ? '' : ' primary'}" type="button" data-cz="again">再来一轮</button>
+      <button class="btn batch-btn${wrongCount ? ' primary' : ''}" type="button" data-cz="retry-wrong" data-batch="retry-wrong"${wrongCount ? '' : ' disabled'}>再练这 ${wrongCount} 个词 <kbd>R</kbd></button>
+      <button class="btn batch-btn" type="button" data-cz="back-wrongbook">查看错词本</button>
+    </div>
   `;
   showModal(
     html,
@@ -2883,14 +2933,15 @@ function showClozeSummary(r) {
       closeModal();
       restartCloze();
     },
-    'summary-modal'
+    'summary-modal batch-result-modal'
   );
   bindResultModalExtras();
   els.modalCard.querySelectorAll('[data-cz]').forEach((btn) => {
     btn.addEventListener('click', (e) => {
       e.currentTarget.blur();
       const action = btn.dataset.cz;
-      if (action === 'review-wrong') {
+      if (action === 'review-wrong' || action === 'retry-wrong') {
+        if (!wrongWords.length) return;
         closeModal();
         startWrongBookReview(wrongWords);
       } else if (action === 'again') {
@@ -2900,6 +2951,9 @@ function showClozeSummary(r) {
         closeModal();
         restartCloze();
         showView('wrongbook');
+      } else if (action === 'close') {
+        closeModal();
+        restartCloze();
       }
     });
   });
