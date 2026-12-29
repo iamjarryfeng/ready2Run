@@ -1221,20 +1221,49 @@ kbd {
 }
 
 .ime-hint {
-  max-width: 640px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: fit-content;
+  max-width: 100%;
   margin: 0 auto 14px;
-  padding: 8px 14px;
-  border-radius: var(--radius-sm);
-  background: color-mix(in srgb, var(--warning) 12%, transparent);
-  border: 1px solid color-mix(in srgb, var(--warning) 35%, transparent);
-  color: var(--warning);
-  font-size: 13px;
+  padding: 4px 12px;
+  border-radius: 999px;
+  background: var(--panel-2);
+  border: 1px solid var(--border);
+  color: var(--text-2);
+  font-size: 12.5px;
+  font-weight: 500;
+  line-height: 1.5;
+  animation: imeHintIn 0.2s var(--ease);
+}
+
+.ime-hint::before {
+  content: "中/英";
+  flex: none;
+  padding: 1px 6px;
+  border-radius: 4px;
+  background: var(--panel-3);
+  border: 1px solid var(--border);
+  font-family: var(--font-mono);
+  font-size: 10.5px;
   font-weight: 600;
-  text-align: center;
+  color: var(--muted);
+}
+
+@keyframes imeHintIn {
+  from {
+    opacity: 0;
+    transform: translateY(-3px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
 }
 
 .cloze-card .ime-hint {
-  margin: 10px 0 0;
+  margin: 10px auto 0;
 }
 
 .practice-progress-row {
