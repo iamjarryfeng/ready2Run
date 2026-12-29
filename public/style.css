@@ -1103,42 +1103,42 @@ body.touch-mode .touch-input {
   animation: shake 0.26s;
 }
 
-.word .char.space {
+.word .word-part {
   display: inline-flex;
-  align-items: center;
+  flex-wrap: wrap;
   justify-content: center;
-  width: 0.42em;
-  min-width: 0.42em;
+  max-width: 100%;
+  gap: 0.02em;
 }
 
-.word .char.space::before {
-  content: "";
-  width: 0.13em;
-  height: 0.13em;
-  border-radius: 50%;
-  background: currentColor;
-  opacity: 0.75;
-  transform: translateY(0.06em);
+.word .char.space {
+  padding-right: 0;
 }
 
+/* Qwerty Learner keeps ␣ lighter than letters in each state */
 .word .char.space.pending {
-  opacity: 0.55;
+  opacity: 1;
+  color: color-mix(in srgb, var(--muted) 48%, transparent);
 }
 
-.word .char.space.pending::before {
-  opacity: 0.7;
-}
-
-.word .char.space.done::before {
-  opacity: 0.55;
+.word .char.space.done {
+  opacity: 1;
+  color: color-mix(in srgb, var(--success) 62%, transparent);
 }
 
 .word .char.space.active {
-  color: var(--accent);
+  opacity: 1;
+  color: color-mix(in srgb, var(--muted) 62%, transparent);
 }
 
-.word .char.space.active::before {
-  opacity: 0.9;
+.word .char.space.error {
+  opacity: 1;
+  color: color-mix(in srgb, var(--danger) 66%, transparent);
+}
+
+/* Touch devices: Qwerty's phone view uses an invisible NBSP, not ␣ */
+.touch-mode .word .char.space {
+  padding-right: 0;
 }
 
 @keyframes caretPulse {

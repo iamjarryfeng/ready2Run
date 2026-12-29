@@ -12,6 +12,7 @@ const LEGACY_THEME_KEY = 'qwerty-learn-theme';
 const DAILY_GOAL = 20; // words
 
 const TOUCH_MODE = window.matchMedia('(pointer: coarse)').matches || navigator.maxTouchPoints > 0;
+if (TOUCH_MODE) document.documentElement.classList.add('touch-mode');
 let practicePointerActive = false;
 let clozePointerActive = false;
 
@@ -1374,25 +1375,36 @@ function renderWord() {
   const word = currentWord.name;
   const dictation = state.settings.dictation === true;
   const frag = document.createDocumentFragment();
-  for (let i = 0; i < word.length; i++) {
-    const ch = word[i];
-    const span = document.createElement('span');
-    span.className = 'char';
-    if (ch === ' ') span.classList.add('space');
-    if (i < typed) {
-      span.classList.add('done');
-    } else if (i === typed) {
-      span.classList.add(errorAt === typed ? 'error' : 'active');
-    } else {
-      span.classList.add('pending');
+  // Qwerty Learner style: keep each word (with its trailing space) in one
+  // wrapping unit, so line breaks happen between words unless a single word
+  // is wider than the stage. Desktop shows ␣ for spaces; touch devices show
+  // an invisible non-breaking space like Qwerty's phone view.
+  const parts = word.match(/[^ ]* ?/g)?.filter(Boolean) ?? [word];
+  let index = 0;
+  for (const part of parts) {
+    const partSpan = document.createElement('span');
+    partSpan.className = 'word-part';
+    for (const ch of part) {
+      const i = index++;
+      const span = document.createElement('span');
+      span.className = 'char';
+      if (ch === ' ') span.classList.add('space');
+      if (i < typed) {
+        span.classList.add('done');
+      } else if (i === typed) {
+        span.classList.add(errorAt === typed ? 'error' : 'active');
+      } else {
+        span.classList.add('pending');
+      }
+      if (ch === ' ') {
+        span.textContent = TOUCH_MODE ? '\u00A0' : '␣';
+        span.setAttribute('aria-label', '空格');
+      } else {
+        span.textContent = dictation && i >= typed ? '_' : ch;
+      }
+      partSpan.appendChild(span);
     }
-    if (ch === ' ') {
-      span.textContent = '';
-      span.setAttribute('aria-label', '空格');
-    } else {
-      span.textContent = dictation && i >= typed ? '_' : ch;
-    }
-    frag.appendChild(span);
+    frag.appendChild(partSpan);
   }
   els.wordDisplay.replaceChildren(frag);
 }
