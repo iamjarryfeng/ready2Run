@@ -2500,7 +2500,16 @@ function clozeGiveHint() {
 }
 
 function handleClozeChar(key) {
-  if (!clozeCurrent || clozePhase !== 'active' || clozeLocked) return;
+  if (!clozeCurrent || clozePhase !== 'active') return;
+  // A new keystroke interrupts the error state immediately so fast typing keeps its rhythm.
+  if (clozeLocked) {
+    clearTimeout(clozeErrorTimer);
+    clozeErrorTimer = null;
+    clozeLocked = false;
+    clozeErrorAt = -1;
+    clozeWrongChar = '';
+    clozeTyped = 0;
+  }
   ensureClozeStarted();
   const ans = clozeCurrent.answer;
   const expected = ans[clozeTyped];
@@ -3988,7 +3997,7 @@ function bindEvents() {
     }
     hideClozeImeHint();
     for (const ch of val) {
-      if (clozePhase !== 'active' || clozeLocked) break;
+      if (clozePhase !== 'active') break;
       handleClozeChar(ch);
     }
   };
