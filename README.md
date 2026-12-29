@@ -132,7 +132,7 @@
 
 ### 🎧 发音
 
-- 默认通过服务端调用 **Microsoft Edge Read Aloud 神经网络语音**：美音 `en-US-EmmaMultilingualNeural`、英音 `en-GB-SoniaNeural`，比系统自带语音更接近日常真人发音
+- 默认通过服务端调用 **Microsoft Edge Read Aloud 神经网络语音**：美音 `en-US-AvaMultilingualNeural`、英音 `en-GB-RyanNeural`，比系统自带语音更接近日常真人发音
 - 生成结果按「音色 + 文本」哈希缓存到 `data/audio/`，同一句只需在线生成一次；Service Worker 也会缓存已播放音频
 - 接口不可用或离线时，自动回退到浏览器 **Web Speech API**
 - **美音 / 英音** 自由切换，点击音标可单独朗读
@@ -198,8 +198,8 @@ npm start
 | `HOST` | `127.0.0.1` | 监听地址（局域网访问可设为 `0.0.0.0`） |
 | `DB_PATH` | `data/ready2run.db` | SQLite 数据库文件路径 |
 | `LOG_REQUESTS` | 未设置 | 设为 `1` 时在终端输出请求日志 |
-| `EDGE_TTS_VOICE_US` | `en-US-EmmaMultilingualNeural` | Edge TTS 美音音色（可换 `en-US-AvaMultilingualNeural`、`en-US-AndrewMultilingualNeural` 等） |
-| `EDGE_TTS_VOICE_UK` | `en-GB-SoniaNeural` | Edge TTS 英音音色（可换 `en-GB-RyanNeural` 等） |
+| `EDGE_TTS_VOICE_US` | `en-US-AvaMultilingualNeural` | Edge TTS 美音音色（可换 `en-US-EmmaMultilingualNeural`、`en-US-AndrewMultilingualNeural` 等） |
+| `EDGE_TTS_VOICE_UK` | `en-GB-RyanNeural` | Edge TTS 英音音色（可换 `en-GB-SoniaNeural` 等） |
 | `EDGE_TTS_RATE` | `+0%` | Edge TTS 语速，如 `-5%`、`+5%` |
 
 ---

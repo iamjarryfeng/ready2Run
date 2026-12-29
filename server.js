@@ -165,8 +165,8 @@ function readBody(req) {
 /* ----------------------------------- TTS ----------------------------------- */
 
 const EDGE_VOICES = {
-  us: process.env.EDGE_TTS_VOICE_US || 'en-US-EmmaMultilingualNeural',
-  uk: process.env.EDGE_TTS_VOICE_UK || 'en-GB-SoniaNeural',
+  us: process.env.EDGE_TTS_VOICE_US || 'en-US-AvaMultilingualNeural',
+  uk: process.env.EDGE_TTS_VOICE_UK || 'en-GB-RyanNeural',
 };
 const EDGE_TTS_RATE = process.env.EDGE_TTS_RATE || '+0%';
 const ttsInFlight = new Map();

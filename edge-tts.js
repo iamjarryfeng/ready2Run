@@ -144,7 +144,7 @@ function encodeFrame(opcode, payload) {
  */
 export function synthesizeEdgeTts({
   text,
-  voice = 'en-US-EmmaMultilingualNeural',
+  voice = 'en-US-AvaMultilingualNeural',
   rate = '+0%',
   pitch = '+0Hz',
   volume = '+0%',
