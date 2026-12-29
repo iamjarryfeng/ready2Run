@@ -4218,9 +4218,21 @@ body.touch-mode .touch-input {
     display: none;
   }
 
+  .cloze-actions {
+    gap: 2px;
+  }
+
   .cloze-actions .btn {
     flex: 1 1 auto;
     justify-content: center;
+    padding: 8px 6px;
+    gap: 4px;
+    font-size: 13px;
+  }
+
+  .cloze-actions .btn-icon {
+    width: 14px;
+    height: 14px;
   }
 }
 
