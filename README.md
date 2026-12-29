@@ -201,6 +201,8 @@ npm start
 | `EDGE_TTS_VOICE_US` | `en-US-AvaMultilingualNeural` | Edge TTS 美音音色（可换 `en-US-EmmaMultilingualNeural`、`en-US-AndrewMultilingualNeural` 等） |
 | `EDGE_TTS_VOICE_UK` | `en-GB-RyanNeural` | Edge TTS 英音音色（可换 `en-GB-SoniaNeural` 等） |
 | `EDGE_TTS_RATE` | `+0%` | Edge TTS 语速，如 `-5%`、`+5%` |
+| `FEISHU_WEBHOOK_URL` | 未设置 | 飞书机器人 Webhook；设置后服务端 500、TTS 失败与进程异常会发告警 |
+| `TTS_PREWARM_GAP_MS` | `1500` | 计划词 TTS 预热队列每次合成后的间隔毫秒数（下限 200） |
 
 ---
 

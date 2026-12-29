@@ -13,6 +13,7 @@ import {
   migrateLegacyProgress,
 } from './db.js';
 import { synthesizeEdgeTts } from './edge-tts.js';
+import { sendAlert, formatError, isAlertConfigured } from './alert.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const PUBLIC_DIR = path.join(__dirname, 'public');
@@ -279,6 +280,7 @@ async function runPrewarmQueue() {
         if (!hit) await new Promise((r) => setTimeout(r, TTS_PREWARM_GAP_MS));
       } catch (err) {
         console.error('[tts prewarm]', err && err.message ? err.message : err);
+        void sendAlert('tts-prewarm', 'TTS 预热失败', formatError(err));
         await new Promise((r) => setTimeout(r, TTS_PREWARM_GAP_MS * 2));
       } finally {
         prewarmQueued.delete(key);
@@ -369,6 +371,7 @@ async function handleTts(req, res, url) {
     }
   } catch (err) {
     console.error('[tts]', err && err.message ? err.message : err);
+    void sendAlert('tts', 'TTS 合成失败', `${text.slice(0, 120)}\n${formatError(err)}`);
     sendJson(req, res, 502, { error: 'TTS temporarily unavailable' });
   }
 }
@@ -560,6 +563,11 @@ const server = http.createServer(async (req, res) => {
     }
   } catch (err) {
     console.error('[server] error:', err);
+    void sendAlert(
+      `http-${err && (err.code || err.message) ? err.code || err.message : 'error'}`,
+      '接口异常 500',
+      `${req.method} ${url.pathname}\n${formatError(err)}`
+    );
     if (!res.headersSent) {
       sendJson(req, res, 500, { error: 'Internal server error' });
     } else {
@@ -572,9 +580,20 @@ const server = http.createServer(async (req, res) => {
   }
 });
 
+process.on('uncaughtException', (err) => {
+  console.error('[uncaughtException]', err);
+  void sendAlert('uncaught-exception', '进程未捕获异常', formatError(err));
+});
+
+process.on('unhandledRejection', (reason) => {
+  console.error('[unhandledRejection]', reason);
+  void sendAlert('unhandled-rejection', '未处理的 Promise 拒绝', formatError(reason));
+});
+
 server.listen(PORT, HOST, () => {
   console.log(`⚡ ready2Run · 准备开润 is running at http://${HOST === '0.0.0.0' ? 'localhost' : HOST}:${PORT}`);
   console.log(`   Loaded ${index.length} dictionaries (${index.reduce((n, d) => n + d.count, 0)} words)`);
   console.log(`   Loaded ${sentenceIndex.reduce((n, s) => n + s.covered, 0)} cloze sentences`);
   console.log(`   SQLite database: ${DB_PATH}`);
+  console.log(`   Feishu alerts: ${isAlertConfigured() ? 'enabled' : 'disabled (set FEISHU_WEBHOOK_URL)'}`);
 });
