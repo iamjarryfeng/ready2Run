@@ -704,12 +704,34 @@ function pickVoice(lang) {
   return pool.find((v) => v.default) || pool[0];
 }
 
-function speak(text, accent = state.settings.accent) {
-  if (!text) return;
-  if (!('speechSynthesis' in window)) {
-    toast('当前浏览器不支持语音朗读');
-    return;
+let activeAudio = null;
+let activeAudioUrl = null;
+let speechRequestId = 0;
+
+function stopActiveAudio() {
+  speechRequestId++;
+  if (activeAudio) {
+    try {
+      activeAudio.pause();
+      activeAudio.removeAttribute('src');
+      activeAudio.load();
+    } catch {}
+    activeAudio = null;
   }
+  if (activeAudioUrl) {
+    URL.revokeObjectURL(activeAudioUrl);
+    activeAudioUrl = null;
+  }
+  if ('speechSynthesis' in window) {
+    try {
+      speechSynthesis.cancel();
+      if (speechSynthesis.paused) speechSynthesis.resume();
+    } catch {}
+  }
+}
+
+function speakBrowser(text, accent = state.settings.accent) {
+  if (!('speechSynthesis' in window)) return;
   try {
     speechSynthesis.cancel();
     if (speechSynthesis.paused) speechSynthesis.resume();
@@ -723,6 +745,55 @@ function speak(text, accent = state.settings.accent) {
     speechSynthesis.speak(u);
   } catch {
     /* speech not available */
+  }
+}
+
+async function speak(text, accent = state.settings.accent) {
+  if (!text) return;
+  const normalized = String(text).trim().replace(/\s+/g, ' ');
+  if (!normalized) return;
+  const usedAccent = accent === 'uk' ? 'uk' : 'us';
+  stopActiveAudio();
+  const requestId = speechRequestId;
+  let fellBack = false;
+  const fallback = () => {
+    if (fellBack || requestId !== speechRequestId) return;
+    fellBack = true;
+    speakBrowser(normalized, usedAccent);
+  };
+  try {
+    const res = await fetch(`/api/tts?text=${encodeURIComponent(normalized)}&accent=${usedAccent}`);
+    if (!res.ok) throw new Error(`TTS ${res.status}`);
+    const blob = await res.blob();
+    if (requestId !== speechRequestId) return;
+    const url = URL.createObjectURL(blob);
+    const audio = new Audio(url);
+    activeAudio = audio;
+    activeAudioUrl = url;
+    const cleanup = () => {
+      if (activeAudioUrl === url) {
+        URL.revokeObjectURL(url);
+        activeAudioUrl = null;
+      }
+      if (activeAudio === audio) activeAudio = null;
+    };
+    audio.addEventListener('ended', cleanup, { once: true });
+    audio.addEventListener(
+      'error',
+      () => {
+        cleanup();
+        fallback();
+      },
+      { once: true }
+    );
+    try {
+      await audio.play();
+    } catch {
+      cleanup();
+      fallback();
+    }
+  } catch {
+    fallback();
   }
 }
 

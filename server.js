@@ -12,12 +12,14 @@ import {
   deleteClientState,
   migrateLegacyProgress,
 } from './db.js';
+import { synthesizeEdgeTts } from './edge-tts.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const PUBLIC_DIR = path.join(__dirname, 'public');
 const DICT_DIR = path.join(__dirname, 'data', 'dicts');
 const SENTENCE_DIR = path.join(__dirname, 'data', 'sentences');
 const EXAMPLES_DIR = path.join(__dirname, 'data', 'examples');
+const AUDIO_DIR = path.join(__dirname, 'data', 'audio');
 
 const PORT = Number(process.env.PORT) || 3000;
 const HOST = process.env.HOST || '127.0.0.1';
@@ -160,6 +162,139 @@ function readBody(req) {
   });
 }
 
+/* ----------------------------------- TTS ----------------------------------- */
+
+const EDGE_VOICES = {
+  us: process.env.EDGE_TTS_VOICE_US || 'en-US-EmmaMultilingualNeural',
+  uk: process.env.EDGE_TTS_VOICE_UK || 'en-GB-SoniaNeural',
+};
+const EDGE_TTS_RATE = process.env.EDGE_TTS_RATE || '+0%';
+const ttsInFlight = new Map();
+let ttsAllowed = null;
+let ttsAllowedPromise = null;
+
+async function getTtsAllowed() {
+  if (ttsAllowed) return ttsAllowed;
+  if (!ttsAllowedPromise) {
+    ttsAllowedPromise = (async () => {
+      const set = new Set();
+      for (const d of index) {
+        try {
+          const raw = await loadDict(d.id);
+          if (raw) for (const w of JSON.parse(raw)) if (w && w.name) set.add(String(w.name).trim());
+        } catch {}
+      }
+      for (const s of sentenceIndex) {
+        try {
+          const raw = await loadSentences(s.id);
+          if (raw) for (const q of JSON.parse(raw)) if (q && q.en) set.add(String(q.en).trim());
+        } catch {}
+      }
+      for (const d of index) {
+        try {
+          const raw = await loadExamples(d.id);
+          if (raw) {
+            const obj = JSON.parse(raw);
+            for (const k of Object.keys(obj)) {
+              const v = obj[k];
+              if (v && v.en) set.add(String(v.en).trim());
+            }
+          }
+        } catch {}
+      }
+      ttsAllowed = set;
+      return set;
+    })();
+  }
+  return ttsAllowedPromise;
+}
+
+function sendAudio(req, res, buffer, etag) {
+  const headers = {
+    'Content-Type': 'audio/mpeg',
+    'Content-Length': buffer.length,
+    'Cache-Control': 'public, max-age=31536000, immutable',
+    ETag: `"${etag}"`,
+    'X-Content-Type-Options': 'nosniff',
+  };
+  if (req.headers['if-none-match'] === `"${etag}"`) {
+    res.writeHead(304, { ETag: `"${etag}"`, 'Cache-Control': headers['Cache-Control'] });
+    res.end();
+    return;
+  }
+  res.writeHead(200, headers);
+  res.end(buffer);
+}
+
+async function handleTts(req, res, url) {
+  if (req.method !== 'GET' && req.method !== 'HEAD') {
+    return sendJson(req, res, 405, { error: 'Method not allowed' });
+  }
+  const raw = url.searchParams.get('text') || '';
+  const text = raw.trim().replace(/\s+/g, ' ');
+  if (!text || text.length > 600) {
+    return sendJson(req, res, 400, { error: 'Invalid text' });
+  }
+  const accent = url.searchParams.get('accent') === 'uk' ? 'uk' : 'us';
+  const voice = EDGE_VOICES[accent];
+  const allowed = await getTtsAllowed();
+  if (!allowed.has(text)) {
+    return sendJson(req, res, 404, { error: 'Text not found in corpus' });
+  }
+  const cacheKey = crypto
+    .createHash('sha256')
+    .update(`${voice}|${EDGE_TTS_RATE}|${text}`)
+    .digest('hex');
+  const filePath = path.join(AUDIO_DIR, `${cacheKey}.mp3`);
+  try {
+    const stat = await fsp.stat(filePath);
+    if (stat.isFile() && stat.size > 100) {
+      const buf = await fsp.readFile(filePath);
+      if (req.method === 'HEAD') {
+        res.writeHead(200, {
+          'Content-Type': 'audio/mpeg',
+          'Content-Length': buf.length,
+          'Cache-Control': 'public, max-age=31536000, immutable',
+          ETag: `"${cacheKey}"`,
+        });
+        res.end();
+      } else {
+        sendAudio(req, res, buf, cacheKey);
+      }
+      return;
+    }
+  } catch {}
+  let job = ttsInFlight.get(cacheKey);
+  if (!job) {
+    job = (async () => {
+      await fsp.mkdir(AUDIO_DIR, { recursive: true });
+      const buf = await synthesizeEdgeTts({ text, voice, rate: EDGE_TTS_RATE });
+      const tmp = `${filePath}.tmp-${process.pid}-${crypto.randomBytes(4).toString('hex')}`;
+      await fsp.writeFile(tmp, buf);
+      await fsp.rename(tmp, filePath);
+      return buf;
+    })().finally(() => ttsInFlight.delete(cacheKey));
+    ttsInFlight.set(cacheKey, job);
+  }
+  try {
+    const buf = await job;
+    if (req.method === 'HEAD') {
+      res.writeHead(200, {
+        'Content-Type': 'audio/mpeg',
+        'Content-Length': buf.length,
+        'Cache-Control': 'public, max-age=31536000, immutable',
+        ETag: `"${cacheKey}"`,
+      });
+      res.end();
+    } else {
+      sendAudio(req, res, buf, cacheKey);
+    }
+  } catch (err) {
+    console.error('[tts]', err && err.message ? err.message : err);
+    sendJson(req, res, 502, { error: 'TTS temporarily unavailable' });
+  }
+}
+
 /* ----------------------------------- API ----------------------------------- */
 
 async function handleApi(req, res, url) {
@@ -196,6 +331,10 @@ async function handleApi(req, res, url) {
 
   if (pathname === '/api/pos' && req.method === 'GET') {
     return sendJson(req, res, 200, await loadPos(), 'public, max-age=3600');
+  }
+
+  if (pathname === '/api/tts') {
+    return handleTts(req, res, url);
   }
 
   if (pathname === '/api/progress') {

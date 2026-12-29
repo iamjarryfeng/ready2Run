@@ -3,9 +3,10 @@
  * - Dictionary / cloze data API (GET): stale-while-revalidate with offline fallback
  * - /api/progress: network only (never cached)
  */
-const VERSION = 'v52';
+const VERSION = 'v53';
 const SHELL_CACHE = `ready2run-shell-${VERSION}`;
 const DATA_CACHE = `ready2run-data-${VERSION}`;
+const AUDIO_CACHE = 'ready2run-audio-v1';
 
 const SHELL_ASSETS = [
   '/',
@@ -47,7 +48,7 @@ self.addEventListener('activate', (event) => {
       .then((keys) =>
         Promise.all(
           keys
-            .filter((key) => key !== SHELL_CACHE && key !== DATA_CACHE)
+            .filter((key) => key !== SHELL_CACHE && key !== DATA_CACHE && key !== AUDIO_CACHE)
             .map((key) => caches.delete(key))
         )
       )
@@ -82,6 +83,17 @@ async function staleWhileRevalidate(request, cacheName) {
   });
 }
 
+async function cacheFirst(request, cacheName) {
+  const cache = await caches.open(cacheName);
+  const cached = await cache.match(request);
+  if (cached) return cached;
+  const response = await fetch(request);
+  if (response && response.ok && response.type === 'basic') {
+    cache.put(request, response.clone());
+  }
+  return response;
+}
+
 async function networkFirst(request, cacheName, fallbackUrl) {
   const cache = await caches.open(cacheName);
   try {
@@ -111,6 +123,11 @@ self.addEventListener('fetch', (event) => {
   const url = new URL(request.url);
   if (url.origin !== self.location.origin) return;
   if (url.pathname.startsWith('/api/progress')) return; // always live
+
+  if (url.pathname === '/api/tts') {
+    event.respondWith(cacheFirst(request, AUDIO_CACHE));
+    return;
+  }
 
   if (DATA_API_RE.test(url.pathname)) {
     event.respondWith(staleWhileRevalidate(request, DATA_CACHE));

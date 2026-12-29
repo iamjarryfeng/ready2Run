@@ -10,3 +10,6 @@ data/progress.json
 data/progress.json.tmp
 data/progress.json.migrated
 *.log
+
+# Generated Edge TTS audio cache
+data/audio/

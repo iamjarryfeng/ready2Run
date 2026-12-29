@@ -132,7 +132,9 @@
 
 ### 🎧 发音
 
-- 基于浏览器 **Web Speech API**，无需任何音频文件
+- 默认通过服务端调用 **Microsoft Edge Read Aloud 神经网络语音**：美音 `en-US-EmmaMultilingualNeural`、英音 `en-GB-SoniaNeural`，比系统自带语音更接近日常真人发音
+- 生成结果按「音色 + 文本」哈希缓存到 `data/audio/`，同一句只需在线生成一次；Service Worker 也会缓存已播放音频
+- 接口不可用或离线时，自动回退到浏览器 **Web Speech API**
 - **美音 / 英音** 自由切换，点击音标可单独朗读
 - 可开关自动发音；填空模式支持整句朗读
 
@@ -196,6 +198,9 @@ npm start
 | `HOST` | `127.0.0.1` | 监听地址（局域网访问可设为 `0.0.0.0`） |
 | `DB_PATH` | `data/ready2run.db` | SQLite 数据库文件路径 |
 | `LOG_REQUESTS` | 未设置 | 设为 `1` 时在终端输出请求日志 |
+| `EDGE_TTS_VOICE_US` | `en-US-EmmaMultilingualNeural` | Edge TTS 美音音色（可换 `en-US-AvaMultilingualNeural`、`en-US-AndrewMultilingualNeural` 等） |
+| `EDGE_TTS_VOICE_UK` | `en-GB-SoniaNeural` | Edge TTS 英音音色（可换 `en-GB-RyanNeural` 等） |
+| `EDGE_TTS_RATE` | `+0%` | Edge TTS 语速，如 `-5%`、`+5%` |
 
 ---
 
@@ -268,7 +273,7 @@ flowchart LR
 | 运行时 | Node.js 原生 `node:http`（ESM） |
 | 数据库 | Node.js 内置 `node:sqlite`（SQLite，WAL 模式） |
 | 前端 | 原生 HTML + CSS Variables + ES Modules，单页应用 |
-| 发音 | Web Speech API（TTS） + Web Audio API（提示音） |
+| 发音 | Edge Read Aloud TTS（服务端代理 + 按句缓存，失败回退 Web Speech API） + Web Audio API（提示音） |
 | 词库数据 | JSON 词库文件（gzip 传输 + 内存缓存 + ETag） |
 | 例句数据 | Tatoeba 英汉双语例句，离线清洗后生成并打包为 JSON |
 
@@ -403,7 +408,7 @@ npm start
 
 - **Backend:** Node.js native `http` + `node:sqlite` (ESM, zero dependencies)
 - **Frontend:** Vanilla HTML / CSS / ES Modules — no framework, no build step
-- **Audio:** Web Speech API + Web Audio API
+- **Audio:** Edge Read Aloud TTS (server proxy + per-sentence cache, Web Speech fallback) + Web Audio API
 - **Data:** JSON dictionaries + curated Tatoeba English–Chinese sentence pairs
 
 Licensed under **AGPL-3.0**. Brand identity is governed by [NOTICE](NOTICE). Dictionary data derived from [qwerty-learner](https://github.com/RealKai42/qwerty-learner) (GPL-3.0); sentence data from [Tatoeba](https://tatoeba.org/) (CC-BY 2.0 FR).
@@ -416,7 +421,7 @@ Licensed under **AGPL-3.0**. Brand identity is governed by [NOTICE](NOTICE). Dic
 - **品牌与标识**：`ready2Run` / `准备开润` 名称、Logo、图标、界面视觉与宣传物料归项目作者所有，AGPL-3.0 不授予商标或品牌使用权；二次开发并公开部署/分发衍生版本时请替换品牌标识，详见 [`NOTICE`](NOTICE)。
 - **词库数据**整理自开源项目 [RealKai42/qwerty-learner](https://github.com/RealKai42/qwerty-learner)（GPL-3.0）的公开词库，并做了去重与可键入性清洗。
 - **填空例句**来自 [Tatoeba](https://tatoeba.org/) 英汉双语语料（[CC-BY 2.0 FR](https://creativecommons.org/licenses/by/2.0/fr/)）及由拼写页例句转换的项目自编/AI 例句，详见 [`data/sentences/ATTRIBUTION.md`](data/sentences/ATTRIBUTION.md)。
-- 界面中的单词发音依赖浏览器 Web Speech API；按键 / 错误 / 完成提示音素材与拼写页例句（含 AI 组句）来自 [RealKai42/qwerty-learner](https://github.com/RealKai42/qwerty-learner)（GPL-3.0）。
+- 界面中的单词与句子朗读默认使用 Microsoft Edge Read Aloud 在线语音（非官方公开 API，生成结果按句缓存；不可用时回退浏览器 Web Speech API）；按键 / 错误 / 完成提示音素材与拼写页例句（含 AI 组句）来自 [RealKai42/qwerty-learner](https://github.com/RealKai42/qwerty-learner)（GPL-3.0）。
 - 拼写页词性数据 `data/pos.json` 来自开源词典项目 [ECDICT](https://github.com/skywind3000/ECDICT)（MIT License），并与词库释义中的词性标记互补。
 - 拼写页例句来源说明详见 [`data/examples/ATTRIBUTION.md`](data/examples/ATTRIBUTION.md)。
 
