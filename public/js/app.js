@@ -1068,8 +1068,7 @@ function updatePracticeDesc() {
   const meta = dicts.find((d) => d.id === currentDictId);
   const entry = getTodayPlan(currentDictId);
   if (meta && entry) {
-    const done = countPlanDone(entry, 'word');
-    els.dictDesc.textContent = `今日计划 · 共用 ${entry.words.length} 词 · 跟打 ${done}/${entry.words.length}`;
+    els.dictDesc.textContent = `今日计划 · 共用 ${entry.words.length} 词`;
   } else if (meta) {
     els.dictDesc.textContent = meta.description;
   }
@@ -2234,7 +2233,8 @@ function renderClozeQuestion() {
   const q = clozeCurrent;
   const ans = q.answer;
 
-  els.clozeTag.textContent = `第 ${clozeCursor + 1} 题 / ${clozeOrder.length}`;
+  els.clozeTag.textContent = '';
+  els.clozeTag.classList.add('hidden');
   const hasOther = ans.replace(/[A-Za-z]/g, '').length > 0;
   els.clozeLen.textContent = hasOther ? `共 ${ans.length} 个字符` : `共 ${ans.length} 个字母`;
   renderClozeZh(q);
@@ -2304,6 +2304,10 @@ function renderClozeBlank() {
   const ans = clozeCurrent.answer;
   const n = ans.length;
   blank.className = 'cloze-blank';
+  const slotW = n >= 12 ? 0.64 : n >= 9 ? 0.78 : n >= 7 ? 0.9 : 1.06;
+  const slotGap = n >= 12 ? 1.5 : n >= 9 ? 2.5 : n >= 7 ? 4 : 5;
+  blank.style.setProperty('--slot-w', `${slotW}em`);
+  blank.style.setProperty('--slot-gap', `${slotGap}px`);
   if (clozePhase === 'correct') blank.classList.add('correct');
   else if (clozePhase === 'revealed') blank.classList.add('wrong-reveal');
   const frag = document.createDocumentFragment();
@@ -2364,10 +2368,8 @@ function updateClozeDesc() {
   const meta = dicts.find((d) => d.id === clozeLoadedId);
   const entry = getTodayPlan(clozeLoadedId);
   if (entry && clozeOrder.length && clozeQuestions) {
-    const doneSet = new Set(entry.clozeDone.map((w) => w.toLowerCase()));
-    const done = clozeOrder.filter((qi) => doneSet.has(clozeQuestions[qi].word.toLowerCase())).length;
     els.clozeDictTitle.textContent = meta?.name || dictName(clozeLoadedId);
-    els.clozeDictDesc.textContent = `今日计划 · 共用 ${entry.words.length} 词 · 填空 ${done}/${clozeOrder.length}`;
+    els.clozeDictDesc.textContent = `今日计划 · 共用 ${entry.words.length} 词`;
     return;
   }
   if (meta && clozeQuestions) {
