@@ -43,8 +43,14 @@ export async function sendAlert(key, title, detail = '') {
       body: JSON.stringify({ msg_type: 'text', content: { text } }),
       signal: ctrl.signal,
     });
-    if (!res.ok) console.error('[alert] feishu webhook HTTP', res.status);
-    return res.ok;
+    const raw = await res.text().catch(() => '');
+    let payload = null;
+    try {
+      payload = raw ? JSON.parse(raw) : null;
+    } catch {}
+    const ok = res.ok && (!payload || payload.code === undefined || payload.code === 0);
+    if (!ok) console.error('[alert] feishu webhook error:', res.status, raw.slice(0, 200));
+    return ok;
   } catch (err) {
     console.error('[alert] failed:', err && err.message ? err.message : err);
     return false;
