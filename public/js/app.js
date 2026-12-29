@@ -97,8 +97,6 @@ const els = {
   clozeProgressFill: $('#clozeProgressFill'),
   clozeCard: $('#clozeCard'),
   clozeActions: $('#clozeActions'),
-  clozeTag: $('#clozeTag'),
-  clozeLen: $('#clozeLen'),
   clozeSentence: $('#clozeSentence'),
   clozeZh: $('#clozeZh'),
   clozeInput: $('#clozeInput'),
@@ -2305,10 +2303,6 @@ function renderClozeQuestion() {
   const q = clozeCurrent;
   const ans = q.answer;
 
-  els.clozeTag.textContent = '';
-  els.clozeTag.classList.add('hidden');
-  const hasOther = ans.replace(/[A-Za-z]/g, '').length > 0;
-  els.clozeLen.textContent = hasOther ? `共 ${ans.length} 个字符` : `共 ${ans.length} 个字母`;
   renderClozeZh(q);
   hideClozeImeHint();
 
@@ -2344,13 +2338,20 @@ function renderClozeSentence() {
   const before = document.createElement('span');
   before.className = 'cloze-text';
   before.textContent = q.before;
+  const blankWrap = document.createElement('span');
+  blankWrap.className = 'cloze-blank-wrap';
   const blank = document.createElement('span');
   blank.className = 'cloze-blank';
   blank.id = 'clozeBlank';
+  const count = document.createElement('span');
+  count.className = 'cloze-count';
+  count.id = 'clozeCount';
+  count.setAttribute('aria-hidden', 'true');
+  blankWrap.append(blank, count);
   const after = document.createElement('span');
   after.className = 'cloze-text';
   after.textContent = q.after;
-  frag.append(before, blank, after);
+  frag.append(before, blankWrap, after);
   els.clozeSentence.replaceChildren(frag);
   renderClozeBlank();
 }
@@ -2376,6 +2377,13 @@ function renderClozeBlank() {
   const ans = clozeCurrent.answer;
   const n = ans.length;
   blank.className = 'cloze-blank';
+  const hasOther = ans.replace(/[A-Za-z]/g, '').length > 0;
+  const countLabel = hasOther ? `${n} 个字符` : `${n} 个字母`;
+  const wrap = blank.parentElement;
+  const countEl = document.getElementById('clozeCount');
+  if (countEl) countEl.textContent = countLabel;
+  if (wrap) wrap.classList.toggle('has-input', clozeTyped > 0 || clozePhase === 'correct' || clozePhase === 'revealed');
+  blank.setAttribute('aria-label', `空位，共 ${countLabel}`);
   const slotW = n >= 12 ? 0.64 : n >= 9 ? 0.78 : n >= 7 ? 0.9 : 1.06;
   const slotGap = n >= 12 ? 1.5 : n >= 9 ? 2.5 : n >= 7 ? 4 : 5;
   blank.style.setProperty('--slot-w', `${slotW}em`);
