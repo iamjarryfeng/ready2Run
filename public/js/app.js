@@ -2348,11 +2348,7 @@ function renderClozeSentence() {
   count.className = 'cloze-count';
   count.id = 'clozeCount';
   count.setAttribute('aria-hidden', 'true');
-  const errHint = document.createElement('span');
-  errHint.className = 'cloze-err-hint';
-  errHint.id = 'clozeErrHint';
-  errHint.setAttribute('aria-hidden', 'true');
-  blankWrap.append(blank, count, errHint);
+  blankWrap.append(blank, count);
   const after = document.createElement('span');
   after.className = 'cloze-text';
   after.textContent = q.after;
@@ -2387,16 +2383,6 @@ function renderClozeBlank() {
   const wrap = blank.parentElement;
   const countEl = document.getElementById('clozeCount');
   if (countEl) countEl.textContent = countLabel;
-  const errHintEl = document.getElementById('clozeErrHint');
-  if (errHintEl) {
-    if (clozePhase === 'active' && clozeErrorAt >= 0 && clozeErrorAt < n) {
-      errHintEl.innerHTML = `正确字母 <strong>${esc(ans[clozeErrorAt])}</strong>`;
-      errHintEl.classList.add('show');
-    } else {
-      errHintEl.classList.remove('show');
-      errHintEl.replaceChildren();
-    }
-  }
   if (wrap) wrap.classList.toggle('has-input', clozeTyped > 0 || clozePhase === 'correct' || clozePhase === 'revealed');
   blank.setAttribute('aria-label', `空位，共 ${countLabel}`);
   const slotW = n >= 12 ? 0.64 : n >= 9 ? 0.78 : n >= 7 ? 0.9 : 1.06;
@@ -2422,7 +2408,7 @@ function renderClozeBlank() {
       slot.textContent = ch;
     } else if (i === clozeErrorAt) {
       slot.classList.add('error');
-      slot.textContent = clozeWrongChar || ch;
+      slot.textContent = ch;
     } else {
       if (i < clozeHintPrefix || i >= n - clozeHintSuffix) {
         slot.classList.add('revealed');
