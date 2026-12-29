@@ -2482,20 +2482,31 @@ function clozePlaySentence() {
 function clozeGiveHint() {
   if (!clozeCurrent || clozePhase !== 'active') return;
   ensureClozeStarted();
-  const n = clozeCurrent.answer.length;
-  if (clozeHintPrefix + clozeHintSuffix >= n - 1) {
+  const ans = clozeCurrent.answer;
+  const n = ans.length;
+  const hasOther = ans.replace(/[A-Za-z]/g, '').length > 0;
+  // Letters the player already typed count as known prefix; hints only reveal beyond it.
+  const knownPrefix = Math.max(clozeHintPrefix, clozeTyped);
+  if (knownPrefix + clozeHintSuffix >= n - 1) {
     toast('提示已用完，可点击「答案」');
     focusClozeInput();
     return;
   }
-  if (clozeHintPrefix <= clozeHintSuffix) clozeHintPrefix++;
-  else clozeHintSuffix++;
+  let revealedPos;
+  if (clozeTyped > 0) {
+    // Mid-word: continue forward from the next untyped position instead of re-revealing typed letters.
+    clozeHintPrefix = knownPrefix + 1;
+    revealedPos = clozeHintPrefix - 1;
+  } else if (clozeHintPrefix <= clozeHintSuffix) {
+    clozeHintPrefix++;
+    revealedPos = clozeHintPrefix - 1;
+  } else {
+    clozeHintSuffix++;
+    revealedPos = n - clozeHintSuffix;
+  }
   clozeSession.hintsUsed++;
   renderClozeBlank();
-  const parts = [];
-  if (clozeHintPrefix) parts.push(`前缀 ${clozeHintPrefix} 个字母`);
-  if (clozeHintSuffix) parts.push(`后缀 ${clozeHintSuffix} 个字母`);
-  setClozeFeedback('info', `已显示${parts.join('、')}`);
+  setClozeFeedback('info', `已显示第 ${revealedPos + 1} 个${hasOther ? '字符' : '字母'}`);
   focusClozeInput();
 }
 
