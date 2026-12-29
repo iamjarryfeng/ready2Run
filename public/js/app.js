@@ -949,6 +949,40 @@ function invalidatePlanSessions(dictId = null) {
   }
 }
 
+const prewarmRequested = new Set();
+
+async function prewarmPlanAudio(dictId, entry) {
+  if (!dictId || !entry || !Array.isArray(entry.words) || !entry.words.length) return;
+  const accent = state.settings.accent === 'uk' ? 'uk' : 'us';
+  const key = `${accent}|${dictId}|${entry.date}|${entry.start}|${entry.words.join(',')}`;
+  if (prewarmRequested.has(key)) return;
+  prewarmRequested.add(key);
+  const texts = new Set(entry.words);
+  try {
+    const ex = await fetchExamples(dictId);
+    for (const w of entry.words) {
+      const e = ex && ex[w];
+      if (e && e.en) texts.add(String(e.en).trim().replace(/\s+/g, ' '));
+    }
+  } catch {}
+  try {
+    const list = await fetchCloze(dictId);
+    const inPlan = new Set(entry.words.map((w) => String(w).toLowerCase()));
+    for (const q of list || []) {
+      if (q && q.en && inPlan.has(String(q.word || '').toLowerCase())) {
+        texts.add(String(q.en).trim().replace(/\s+/g, ' '));
+      }
+    }
+  } catch {}
+  try {
+    await fetch('/api/tts/prewarm', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ texts: [...texts].slice(0, 200), accent }),
+    });
+  } catch {}
+}
+
 async function ensureTodayPlan(dictId, { wordsData = null, reset = false, newStart = null } = {}) {
   if (!dictId || !state.plan) return null;
   let dictWords = wordsData;
@@ -1011,6 +1045,7 @@ async function ensureTodayPlan(dictId, { wordsData = null, reset = false, newSta
     saveState();
   }
   updateDailyMini();
+  void prewarmPlanAudio(dictId, state.plan.plans[dictId]);
   return entry;
 }
 
@@ -3632,6 +3667,11 @@ function setTheme(theme) {
 
 function setSetting(key, value) {
   state.settings[key] = value;
+  if (key === 'accent') {
+    const planDict = state.plan?.dictId || currentDictId;
+    const entry = state.plan?.plans?.[planDict];
+    if (entry) void prewarmPlanAudio(planDict, entry);
+  }
   if (key === 'showKeyboard' && value && TOUCH_MODE && els.touchInput) els.touchInput.blur();
   syncSettingsUI();
   if (key === 'showKeyboard' && value) updateKeyboardHighlight();

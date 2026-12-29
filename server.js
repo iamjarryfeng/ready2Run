@@ -226,6 +226,99 @@ function sendAudio(req, res, buffer, etag) {
   res.end(buffer);
 }
 
+function ttsCacheKeyFor(text, accent) {
+  const voice = EDGE_VOICES[accent === 'uk' ? 'uk' : 'us'];
+  return crypto
+    .createHash('sha256')
+    .update(`${voice}|${EDGE_TTS_RATE}|${text}`)
+    .digest('hex');
+}
+
+async function ensureTtsCached(text, accent) {
+  const cacheKey = ttsCacheKeyFor(text, accent);
+  const filePath = path.join(AUDIO_DIR, `${cacheKey}.mp3`);
+  try {
+    const stat = await fsp.stat(filePath);
+    if (stat.isFile() && stat.size > 100) return { cacheKey, buf: null, hit: true };
+  } catch {}
+  let job = ttsInFlight.get(cacheKey);
+  if (!job) {
+    const voice = EDGE_VOICES[accent === 'uk' ? 'uk' : 'us'];
+    job = (async () => {
+      await fsp.mkdir(AUDIO_DIR, { recursive: true });
+      const buf = await synthesizeEdgeTts({ text, voice, rate: EDGE_TTS_RATE });
+      const tmp = `${filePath}.tmp-${process.pid}-${crypto.randomBytes(4).toString('hex')}`;
+      await fsp.writeFile(tmp, buf);
+      await fsp.rename(tmp, filePath);
+      return buf;
+    })().finally(() => ttsInFlight.delete(cacheKey));
+    ttsInFlight.set(cacheKey, job);
+  }
+  const buf = await job;
+  return { cacheKey, buf, hit: false };
+}
+
+/* ------------------------- TTS prewarm queue (low rate) ------------------- */
+
+const TTS_PREWARM_GAP_MS = Math.max(200, Number(process.env.TTS_PREWARM_GAP_MS) || 1500);
+const PREWARM_MAX_QUEUE = 500;
+const prewarmQueue = [];
+const prewarmQueued = new Set();
+let prewarmRunning = false;
+
+async function runPrewarmQueue() {
+  if (prewarmRunning) return;
+  prewarmRunning = true;
+  try {
+    while (prewarmQueue.length) {
+      const { text, accent } = prewarmQueue.shift();
+      const key = `${accent}|${text}`;
+      try {
+        const { hit } = await ensureTtsCached(text, accent);
+        // Space real synthesis calls out to stay gentle on the external TTS endpoint.
+        if (!hit) await new Promise((r) => setTimeout(r, TTS_PREWARM_GAP_MS));
+      } catch (err) {
+        console.error('[tts prewarm]', err && err.message ? err.message : err);
+        await new Promise((r) => setTimeout(r, TTS_PREWARM_GAP_MS * 2));
+      } finally {
+        prewarmQueued.delete(key);
+      }
+    }
+  } finally {
+    prewarmRunning = false;
+  }
+}
+
+async function handleTtsPrewarm(req, res) {
+  let body;
+  try {
+    body = JSON.parse(await readBody(req));
+  } catch (err) {
+    return sendJson(req, res, err.status || 400, { error: err.status ? err.message : 'Invalid JSON' });
+  }
+  const rawTexts = body && Array.isArray(body.texts) ? body.texts : null;
+  if (!rawTexts) return sendJson(req, res, 400, { error: 'Invalid texts' });
+  const accentParam = body.accent === 'us' || body.accent === 'uk' ? body.accent : 'both';
+  const accents = accentParam === 'both' ? ['us', 'uk'] : [accentParam];
+  const allowed = await getTtsAllowed();
+  let queued = 0;
+  for (const raw of rawTexts.slice(0, 200)) {
+    if (typeof raw !== 'string') continue;
+    const text = raw.trim().replace(/\s+/g, ' ');
+    if (!text || text.length > 600 || !allowed.has(text)) continue;
+    for (const accent of accents) {
+      if (prewarmQueue.length >= PREWARM_MAX_QUEUE) break;
+      const key = `${accent}|${text}`;
+      if (prewarmQueued.has(key)) continue;
+      prewarmQueued.add(key);
+      prewarmQueue.push({ text, accent });
+      queued++;
+    }
+  }
+  if (queued > 0) void runPrewarmQueue();
+  return sendJson(req, res, 200, { queued, pending: prewarmQueue.length });
+}
+
 async function handleTts(req, res, url) {
   if (req.method !== 'GET' && req.method !== 'HEAD') {
     return sendJson(req, res, 405, { error: 'Method not allowed' });
@@ -241,10 +334,7 @@ async function handleTts(req, res, url) {
   if (!allowed.has(text)) {
     return sendJson(req, res, 404, { error: 'Text not found in corpus' });
   }
-  const cacheKey = crypto
-    .createHash('sha256')
-    .update(`${voice}|${EDGE_TTS_RATE}|${text}`)
-    .digest('hex');
+  const cacheKey = ttsCacheKeyFor(text, accent);
   const filePath = path.join(AUDIO_DIR, `${cacheKey}.mp3`);
   try {
     const stat = await fsp.stat(filePath);
@@ -264,20 +354,8 @@ async function handleTts(req, res, url) {
       return;
     }
   } catch {}
-  let job = ttsInFlight.get(cacheKey);
-  if (!job) {
-    job = (async () => {
-      await fsp.mkdir(AUDIO_DIR, { recursive: true });
-      const buf = await synthesizeEdgeTts({ text, voice, rate: EDGE_TTS_RATE });
-      const tmp = `${filePath}.tmp-${process.pid}-${crypto.randomBytes(4).toString('hex')}`;
-      await fsp.writeFile(tmp, buf);
-      await fsp.rename(tmp, filePath);
-      return buf;
-    })().finally(() => ttsInFlight.delete(cacheKey));
-    ttsInFlight.set(cacheKey, job);
-  }
   try {
-    const buf = await job;
+    const { buf } = await ensureTtsCached(text, accent);
     if (req.method === 'HEAD') {
       res.writeHead(200, {
         'Content-Type': 'audio/mpeg',
@@ -331,6 +409,11 @@ async function handleApi(req, res, url) {
 
   if (pathname === '/api/pos' && req.method === 'GET') {
     return sendJson(req, res, 200, await loadPos(), 'public, max-age=3600');
+  }
+
+  if (pathname === '/api/tts/prewarm') {
+    if (req.method !== 'POST') return sendJson(req, res, 405, { error: 'Method not allowed' });
+    return handleTtsPrewarm(req, res);
   }
 
   if (pathname === '/api/tts') {
