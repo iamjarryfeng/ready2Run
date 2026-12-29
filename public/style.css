@@ -1065,6 +1065,23 @@ kbd {
   padding-bottom: 0;
 }
 
+/* Header action buttons (e.g. cloze 重新开始) match the adjacent chips */
+.practice-options .btn {
+  padding-left: 12px;
+  padding-right: 12px;
+  border-color: var(--border);
+  background: transparent;
+  color: var(--muted);
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.practice-options .btn:hover {
+  border-color: var(--border-strong);
+  background: transparent;
+  color: var(--text-2);
+}
+
 .chip-toggle {
   position: relative;
   display: inline-flex;
