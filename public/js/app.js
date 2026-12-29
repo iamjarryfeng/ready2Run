@@ -1386,10 +1386,11 @@ function renderWord() {
     } else {
       span.classList.add('pending');
     }
-    if (dictation && i >= typed) {
-      span.textContent = ch === ' ' ? '␣' : '_';
+    if (ch === ' ') {
+      span.textContent = '';
+      span.setAttribute('aria-label', '空格');
     } else {
-      span.textContent = ch === ' ' ? '␣' : ch;
+      span.textContent = dictation && i >= typed ? '_' : ch;
     }
     frag.appendChild(span);
   }

@@ -1104,11 +1104,41 @@ body.touch-mode .touch-input {
 }
 
 .word .char.space {
-  min-width: 0.5em;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 0.42em;
+  min-width: 0.42em;
+}
+
+.word .char.space::before {
+  content: "";
+  width: 0.13em;
+  height: 0.13em;
+  border-radius: 50%;
+  background: currentColor;
+  opacity: 0.75;
+  transform: translateY(0.06em);
 }
 
 .word .char.space.pending {
-  opacity: 0.5;
+  opacity: 0.55;
+}
+
+.word .char.space.pending::before {
+  opacity: 0.7;
+}
+
+.word .char.space.done::before {
+  opacity: 0.55;
+}
+
+.word .char.space.active {
+  color: var(--accent);
+}
+
+.word .char.space.active::before {
+  opacity: 0.9;
 }
 
 @keyframes caretPulse {
