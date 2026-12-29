@@ -87,6 +87,7 @@ const els = {
   clozeDictDesc: $('#clozeDictDesc'),
   clozeShuffle: $('#clozeShuffle'),
   setClozeAutoSpeak: $('#setClozeAutoSpeak'),
+  setClozeAdvanceDelay: $('#setClozeAdvanceDelay'),
   clozeAccentSwitch: $('#clozeAccentSwitch'),
   clozeRestart: $('#clozeRestart'),
   clozeProgress: $('#clozeProgress'),
@@ -424,6 +425,7 @@ function createDefaultState(clientId) {
       shuffle: false,
       clozeShuffle: false,
       clozeAutoSpeak: true,
+      clozeAdvanceDelay: 0.9,
       dictation: false,
     },
     stats: {
@@ -466,6 +468,12 @@ function normalizeState(input) {
       shuffle: s.shuffle === true,
       clozeShuffle: s.clozeShuffle === true,
       clozeAutoSpeak: legacyClozeSpeak ? true : s.clozeAutoSpeak !== false,
+      clozeAdvanceDelay: (() => {
+        const v = Number(s.clozeAdvanceDelay);
+        return Number.isFinite(v) && s.clozeAdvanceDelay !== '' && s.clozeAdvanceDelay !== null && s.clozeAdvanceDelay !== undefined && v >= 0 && v <= 5
+          ? Math.round(v * 10) / 10
+          : 0.9;
+      })(),
       dictation: s.dictation === true,
     },
     stats: {
@@ -2640,9 +2648,10 @@ function resolveClozeCorrect() {
   saveState();
   if (hadMistake || state.settings.autoSpeak) speak(q.en);
   if (!hadMistake) {
+    const delayMs = Math.round(Math.max(0, Number(state.settings.clozeAdvanceDelay ?? 0.9)) * 1000);
     clozeNextTimer = setTimeout(() => {
       if (clozePhase === 'correct') clozeNext();
-    }, 900);
+    }, delayMs);
   }
 }
 
@@ -3520,6 +3529,7 @@ function syncSettingsUI() {
   els.optDictation.checked = s.dictation === true;
   els.clozeShuffle.checked = s.clozeShuffle;
   els.setClozeAutoSpeak.checked = s.clozeAutoSpeak !== false;
+  if (els.setClozeAdvanceDelay) els.setClozeAdvanceDelay.value = String(s.clozeAdvanceDelay ?? 0.9);
   if (els.clozeAccentSwitch) {
     els.clozeAccentSwitch.querySelectorAll('button').forEach((b) => b.classList.toggle('active', b.dataset.accent === s.accent));
   }
@@ -4111,6 +4121,14 @@ function bindEvents() {
   els.setClozeAutoSpeak.addEventListener('change', () => {
     setSetting('clozeAutoSpeak', els.setClozeAutoSpeak.checked);
     if (els.setClozeAutoSpeak.checked && currentView === 'cloze' && clozeCurrent) speak(clozeCurrent.en);
+  });
+  els.setClozeAdvanceDelay.addEventListener('change', () => {
+    const raw = Number(els.setClozeAdvanceDelay.value);
+    const val = els.setClozeAdvanceDelay.value.trim() !== '' && Number.isFinite(raw)
+      ? Math.min(5, Math.max(0, Math.round(raw * 10) / 10))
+      : 0.9;
+    setSetting('clozeAdvanceDelay', val);
+    els.setClozeAdvanceDelay.value = String(val);
   });
   els.clozeShuffle.addEventListener('change', () => {
     state.settings.clozeShuffle = els.clozeShuffle.checked;

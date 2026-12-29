@@ -3052,6 +3052,34 @@ body.touch-mode .touch-input {
   margin-top: 2px;
 }
 
+.setting-number {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 6px;
+  color: var(--muted);
+  font-size: 13px;
+  white-space: nowrap;
+}
+
+.setting-number input {
+  width: 64px;
+  padding: 4px 8px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--panel-2);
+  color: var(--text);
+  font-family: var(--font-mono);
+  font-size: 14px;
+  font-weight: 600;
+  text-align: right;
+  outline: none;
+  transition: border-color 0.15s ease;
+}
+
+.setting-number input:focus {
+  border-color: var(--accent);
+}
+
 .segmented {
   display: inline-flex;
   padding: 3px;
