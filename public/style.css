@@ -2145,7 +2145,7 @@ body.touch-mode .touch-input {
   font-family: var(--font-sans);
   font-size: 16px;
   line-height: 1.6;
-  color: var(--muted);
+  color: var(--text-2);
   text-align: center;
 }
 
