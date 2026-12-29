@@ -2872,7 +2872,7 @@ function renderClozeBatchCards(r) {
     .map((w) => {
       const trans = Array.isArray(w.trans) ? w.trans.filter(Boolean).join('；') : '';
       const tag = w.peeked ? '看过答案' : `错 ${w.wrongCount} 次`;
-      return `<button type="button" class="batch-word-card" data-say="${esc(w.name)}" title="点击朗读 ${esc(w.name)}">
+      return `<button type="button" class="batch-word-card${w.peeked ? ' peeked' : ''}" data-say="${esc(w.name)}" title="点击朗读 ${esc(w.name)}">
         <div class="bwc-head"><strong>${esc(w.name)}</strong><em>${esc(tag)}</em></div>
         ${trans ? `<div class="bwc-trans">${esc(trans)}</div>` : ''}
       </button>`;

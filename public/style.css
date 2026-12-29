@@ -3505,6 +3505,10 @@ body.touch-mode .touch-input {
   white-space: nowrap;
 }
 
+.batch-word-card.peeked .bwc-head em {
+  color: var(--muted);
+}
+
 .bwc-trans {
   display: -webkit-box;
   overflow: hidden;
