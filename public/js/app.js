@@ -3370,9 +3370,55 @@ function showBatchSummary(r) {
   bindBatchSummaryActions(r);
 }
 
+function showWrongbookSummary(r) {
+  const remaining = state.wrongBook.length;
+  const html = `
+    <div class="batch-head">
+      <div>
+        <h2>错词复习完成</h2>
+        <p class="modal-sub">共复习 ${esc(r.words)} 个错词</p>
+      </div>
+      <button class="batch-close" type="button" data-action="close" aria-label="关闭" title="关闭">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>
+      </button>
+    </div>
+    <div class="batch-body">
+      <div class="batch-metrics">
+        ${batchRingHtml({ value: `${r.accuracy}`, unit: '%', label: '正确率', pct: r.accuracy })}
+        ${batchRingHtml({ value: formatTime(r.durationMs), label: '用时', pct: null, soft: true })}
+        ${batchRingHtml({ value: `${r.wpm}`, label: 'WPM', pct: null, soft: true })}
+      </div>
+      ${renderBatchWordCards(r)}
+    </div>
+    <div class="batch-actions">
+      ${remaining > 0 ? `<button class="btn batch-btn primary" type="button" data-action="review-all">继续复习剩余错词 (${remaining})</button>` : ''}
+      <button class="btn batch-btn${remaining > 0 ? '' : ' primary'}" type="button" data-action="again">再练一轮</button>
+      <button class="btn batch-btn${remaining > 0 ? '' : ' primary'}" type="button" data-action="back">返回错词本</button>
+    </div>
+  `;
+  showModal(html, () => dismissSummary(r), 'summary-modal batch-result-modal');
+  bindResultModalExtras();
+  els.modalCard.querySelectorAll('[data-action]').forEach((btn) => {
+    btn.addEventListener('click', (e) => {
+      e.currentTarget.blur();
+      const action = btn.dataset.action;
+      if (action === 'review-all' || action === 'again') {
+        closeModal();
+        startWrongBookReview();
+      } else if (action === 'back' || action === 'close') {
+        dismissSummary(r);
+      }
+    });
+  });
+}
+
 function showSummary(r) {
   if (r.kind === 'dict') {
     showBatchSummary(r);
+    return;
+  }
+  if (r.kind === 'wrongbook') {
+    showWrongbookSummary(r);
     return;
   }
   const buttons = [];
