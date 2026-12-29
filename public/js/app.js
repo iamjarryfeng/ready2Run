@@ -87,7 +87,7 @@ const els = {
   clozeDictTitle: $('#clozeDictTitle'),
   clozeDictDesc: $('#clozeDictDesc'),
   clozeShuffle: $('#clozeShuffle'),
-  clozeAutoSpeak: $('#clozeAutoSpeak'),
+  setClozeAutoSpeak: $('#setClozeAutoSpeak'),
   clozeAccentSwitch: $('#clozeAccentSwitch'),
   clozeRestart: $('#clozeRestart'),
   clozeProgress: $('#clozeProgress'),
@@ -3486,7 +3486,7 @@ function syncSettingsUI() {
   els.optAutoSpeak.checked = s.autoSpeak;
   els.optDictation.checked = s.dictation === true;
   els.clozeShuffle.checked = s.clozeShuffle;
-  els.clozeAutoSpeak.checked = s.clozeAutoSpeak === true;
+  els.setClozeAutoSpeak.checked = s.clozeAutoSpeak !== false;
   if (els.clozeAccentSwitch) {
     els.clozeAccentSwitch.querySelectorAll('button').forEach((b) => b.classList.toggle('active', b.dataset.accent === s.accent));
   }
@@ -4076,9 +4076,9 @@ function bindEvents() {
     restartCloze();
     toast('已重新开始本轮填空');
   });
-  els.clozeAutoSpeak.addEventListener('change', () => {
-    setSetting('clozeAutoSpeak', els.clozeAutoSpeak.checked);
-    if (els.clozeAutoSpeak.checked && currentView === 'cloze' && clozeCurrent) speak(clozeCurrent.en);
+  els.setClozeAutoSpeak.addEventListener('change', () => {
+    setSetting('clozeAutoSpeak', els.setClozeAutoSpeak.checked);
+    if (els.setClozeAutoSpeak.checked && currentView === 'cloze' && clozeCurrent) speak(clozeCurrent.en);
   });
   els.clozeShuffle.addEventListener('change', () => {
     state.settings.clozeShuffle = els.clozeShuffle.checked;
