@@ -189,7 +189,6 @@
             <label class="chip-toggle" title="开启后切换到下一题时自动朗读完整英文句子">
               <input type="checkbox" id="clozeAutoSpeak" /><span>朗读</span>
             </label>
-            <button class="btn" id="clozeRestart" title="从头开始本轮填空"><svg class="btn-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg> 重新开始</button>
           </div>
         </div>
 
@@ -232,6 +231,7 @@
         </div>
 
         <div class="controls cloze-actions" id="clozeActions">
+          <button class="btn" id="clozeRestart" title="从头开始本轮填空"><svg class="btn-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg> 重新开始</button>
           <button class="btn" id="clozePlay" title="朗读整句英文，通过听力寻找线索"><svg class="btn-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M11 5 6 9H2v6h4l5 4V5Z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M18.8 5.2a9 9 0 0 1 0 13.6"/></svg> 播放</button>
           <button class="btn" id="clozeHint" title="逐步显示单词的前缀或后缀字母"><svg class="btn-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18h6"/><path d="M10 22h4"/><path d="M12 2a7 7 0 0 0-4 12.7c.6.5 1 1.3 1 2.3h6c0-1 .4-1.8 1-2.3A7 7 0 0 0 12 2Z"/></svg> 提示</button>
           <button class="btn danger-ghost" id="clozeReveal" title="显示原单词并加入错词本"><svg class="btn-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg> 答案</button>
