@@ -3571,6 +3571,7 @@ function syncSettingsUI() {
   if (els.clozeAccentSwitch) {
     const label = s.accent === 'uk' ? '英音' : '美音';
     els.clozeAccentSwitch.textContent = label;
+    els.clozeAccentSwitch.dataset.accent = s.accent === 'uk' ? 'uk' : 'us';
     els.clozeAccentSwitch.setAttribute('aria-label', `朗读口音：${label}，点击切换`);
   }
   els.keyboardWrap.classList.toggle('hidden', !s.showKeyboard);
