@@ -1052,8 +1052,17 @@ kbd {
 
 .practice-options {
   display: flex;
+  align-items: center;
   gap: 8px;
   flex-wrap: wrap;
+}
+
+/* Keep chips and buttons in practice/cloze headers on one shared height */
+.practice-options .chip-toggle,
+.practice-options .btn {
+  height: 36px;
+  padding-top: 0;
+  padding-bottom: 0;
 }
 
 .chip-toggle {
