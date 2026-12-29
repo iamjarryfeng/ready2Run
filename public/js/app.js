@@ -100,7 +100,6 @@ const els = {
   clozeSentence: $('#clozeSentence'),
   clozeZh: $('#clozeZh'),
   clozeInput: $('#clozeInput'),
-  clozeFeedback: $('#clozeFeedback'),
   clozeAnswerInfo: $('#clozeAnswerInfo'),
   clozePlay: $('#clozePlay'),
   clozeHint: $('#clozeHint'),
@@ -2315,8 +2314,6 @@ function renderClozeQuestion() {
   renderClozeZh(q);
   hideClozeImeHint();
 
-  els.clozeFeedback.className = 'cloze-feedback';
-  els.clozeFeedback.replaceChildren();
   els.clozeAnswerInfo.classList.add('hidden');
   els.clozeAnswerInfo.replaceChildren();
 
@@ -2432,14 +2429,6 @@ function renderClozeBlank() {
   blank.replaceChildren(frag);
 }
 
-function setClozeFeedback(kind, text) {
-  els.clozeFeedback.className = 'cloze-feedback';
-  const span = document.createElement('span');
-  span.className = 'fb-' + kind;
-  span.textContent = text;
-  els.clozeFeedback.replaceChildren(span);
-}
-
 function focusClozeInput() {
   if (currentView !== 'cloze' || !els.clozeInput) return;
   requestAnimationFrame(() => {
@@ -2492,7 +2481,6 @@ function clozeGiveHint() {
   ensureClozeStarted();
   const ans = clozeCurrent.answer;
   const n = ans.length;
-  const hasOther = ans.replace(/[A-Za-z]/g, '').length > 0;
   // Letters the player already typed count as known prefix; hints only reveal beyond it.
   const knownPrefix = Math.max(clozeHintPrefix, clozeTyped);
   if (knownPrefix + clozeHintSuffix >= n - 1) {
@@ -2514,7 +2502,6 @@ function clozeGiveHint() {
   }
   clozeSession.hintsUsed++;
   renderClozeBlank();
-  setClozeFeedback('info', `已显示第 ${revealedPos + 1} 个${hasOther ? '字符' : '字母'}`);
   focusClozeInput();
 }
 
@@ -2638,10 +2625,9 @@ function resolveClozeCorrect() {
   els.clozeSkip.classList.add('hidden');
   if (hadMistake) {
     els.clozeNext.classList.remove('hidden');
-    setClozeFeedback('warn', '有拼错字母，已加入错词本');
+    toast('有拼错字母，已加入错词本');
   } else {
     els.clozeNext.classList.add('hidden');
-    setClozeFeedback('ok', '回答正确');
   }
   renderClozeAnswerInfo();
   updateClozeStats();
@@ -2686,7 +2672,7 @@ function revealClozeAnswer() {
   lockClozeActiveControls();
   els.clozeSkip.classList.add('hidden');
   els.clozeNext.classList.remove('hidden');
-  setClozeFeedback('warn', '已显示答案，已加入错词本');
+  toast('已显示答案，已加入错词本');
   renderClozeAnswerInfo();
   updateClozeStats();
   saveState();
