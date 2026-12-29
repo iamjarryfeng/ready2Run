@@ -88,6 +88,7 @@ const els = {
   clozeDictDesc: $('#clozeDictDesc'),
   clozeShuffle: $('#clozeShuffle'),
   clozeAutoSpeak: $('#clozeAutoSpeak'),
+  clozeAccentSwitch: $('#clozeAccentSwitch'),
   clozeRestart: $('#clozeRestart'),
   clozeProgress: $('#clozeProgress'),
   clozeCorrect: $('#clozeCorrect'),
@@ -3486,6 +3487,9 @@ function syncSettingsUI() {
   els.optDictation.checked = s.dictation === true;
   els.clozeShuffle.checked = s.clozeShuffle;
   els.clozeAutoSpeak.checked = s.clozeAutoSpeak === true;
+  if (els.clozeAccentSwitch) {
+    els.clozeAccentSwitch.querySelectorAll('button').forEach((b) => b.classList.toggle('active', b.dataset.accent === s.accent));
+  }
   els.keyboardWrap.classList.toggle('hidden', !s.showKeyboard);
 }
 
@@ -4140,6 +4144,18 @@ function bindEvents() {
     const btn = e.target.closest('button[data-value]');
     if (btn) setSetting('accent', btn.dataset.value);
   });
+  if (els.clozeAccentSwitch) {
+    els.clozeAccentSwitch.addEventListener('click', (e) => {
+      const btn = e.target.closest('button[data-accent]');
+      if (!btn) return;
+      const accent = btn.dataset.accent === 'uk' ? 'uk' : 'us';
+      btn.blur();
+      setSetting('accent', accent);
+      if (currentView === 'cloze' && clozeCurrent && clozeCurrent.en) {
+        speak(clozeCurrent.en, accent);
+      }
+    });
+  }
   els.setKeyboard.addEventListener('change', () => setSetting('showKeyboard', els.setKeyboard.checked));
   els.setAutoSpeak.addEventListener('change', () => setSetting('autoSpeak', els.setAutoSpeak.checked));
   els.setErrorSound.addEventListener('change', () => setSetting('errorSound', els.setErrorSound.checked));
