@@ -57,7 +57,6 @@ const els = {
   dictTitle: $('#dictTitle'),
   dictDesc: $('#dictDesc'),
   optShuffle: $('#optShuffle'),
-  optAutoSpeak: $('#optAutoSpeak'),
   optDictation: $('#optDictation'),
   statWpm: $('#statWpm'),
   statAccuracy: $('#statAccuracy'),
@@ -3498,7 +3497,6 @@ function syncSettingsUI() {
   els.setAutoSpeak.checked = s.autoSpeak;
   els.setErrorSound.checked = s.errorSound;
   els.optShuffle.checked = s.shuffle;
-  els.optAutoSpeak.checked = s.autoSpeak;
   els.optDictation.checked = s.dictation === true;
   els.clozeShuffle.checked = s.clozeShuffle;
   els.setClozeAutoSpeak.checked = s.clozeAutoSpeak !== false;
@@ -3841,7 +3839,6 @@ function bindEvents() {
       toast(state.settings.shuffle ? '已开启乱序，从头开始本轮' : '已关闭乱序，从头开始本轮');
     }
   });
-  els.optAutoSpeak.addEventListener('change', () => setSetting('autoSpeak', els.optAutoSpeak.checked));
   els.optDictation.addEventListener('change', () => {
     state.settings.dictation = els.optDictation.checked;
     syncSettingsUI();
