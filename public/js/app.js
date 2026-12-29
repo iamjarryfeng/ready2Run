@@ -1636,11 +1636,16 @@ function completeWord() {
   const w = currentWord;
   const dictForWord = mode === 'dict' ? currentDictId : w.dictId || '';
   const reviewed = mode === 'wrongbook';
+  const exMap = mode === 'dict' ? examplesCache.get(currentDictId) : null;
+  const ex = exMap && exMap[w.name] ? exMap[w.name] : null;
   session.wordLog.push({
     name: w.name,
     trans: Array.isArray(w.trans) ? w.trans : [],
     wrongCount: wordErrorCount || (wordErrored ? 1 : 0),
     peeked: false,
+    exampleEn: ex && ex.en ? ex.en : '',
+    exampleZh: ex && ex.zh ? ex.zh : '',
+    exampleForm: (ex && ex.form) || w.name,
   });
   if (wordErrored) {
     session.wrongWords.push(w.name);
@@ -2623,13 +2628,17 @@ function renderResultWords(wordLog) {
   </div>`;
 }
 
+function supportButtonHtml() {
+  return `<button class="btn support-btn" type="button" data-support>
+      <svg class="btn-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M17 8h1a4 4 0 0 1 0 8h-1"/><path d="M3 8h14v9a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4Z"/><path d="M6 2v2M10 2v2M14 2v2"/></svg>
+      支持作者
+    </button>`;
+}
+
 function resultStripHtml(note) {
   return `<div class="result-strip">
     <span class="result-strip-note">${esc(note)}</span>
-    <button class="btn support-btn" type="button" data-support>
-      <svg class="btn-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M17 8h1a4 4 0 0 1 0 8h-1"/><path d="M3 8h14v9a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4Z"/><path d="M6 2v2M10 2v2M14 2v2"/></svg>
-      支持作者
-    </button>
+    ${supportButtonHtml()}
   </div>`;
 }
 
@@ -2880,7 +2889,207 @@ function closeDonateModal() {
   }
 }
 
+
+function highlightBatchExample(en, target) {
+  const text = String(en || '');
+  const t = String(target || '').trim();
+  if (!t) return esc(text);
+  const escaped = t.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  const re = new RegExp(`(${escaped})`, 'i');
+  return text
+    .split(re)
+    .map((part, i) => (i % 2 ? `<mark>${esc(part)}</mark>` : esc(part)))
+    .join('');
+}
+
+function batchRingHtml({ value, unit = '', label, pct = null, soft = false }) {
+  const C = 326.73;
+  const clamped = Math.max(0, Math.min(100, Number(pct) || 0));
+  const offset = C * (1 - clamped / 100);
+  const fill =
+    pct === null
+      ? ''
+      : `<circle class="batch-ring-fill" cx="60" cy="60" r="52" stroke-dasharray="${C.toFixed(2)}" stroke-dashoffset="${offset.toFixed(2)}"/>`;
+  return `<div class="batch-metric">
+    <div class="batch-ring${soft ? ' soft' : ''}">
+      <svg viewBox="0 0 120 120" aria-hidden="true">
+        <circle class="batch-ring-track" cx="60" cy="60" r="52"/>
+        ${fill}
+      </svg>
+      <div class="batch-ring-val">${esc(value)}${unit ? `<small>${esc(unit)}</small>` : ''}</div>
+    </div>
+    <span class="batch-ring-label">${esc(label)}</span>
+  </div>`;
+}
+
+function renderBatchWordCards(r) {
+  const log = Array.isArray(r.wordLog) ? r.wordLog : [];
+  const wrongItems = log.filter((w) => w.wrongCount > 0);
+  if (!wrongItems.length) {
+    const chips = log
+      .map(
+        (w) =>
+          `<button type="button" class="batch-chip" data-say="${esc(w.name)}" title="点击朗读 ${esc(w.name)}">${esc(w.name)}</button>`
+      )
+      .join('');
+    return `<div class="batch-panel">
+      <div class="batch-perfect">
+        <div class="batch-perfect-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m5 12.5 4.2 4.2L19 7"/></svg></div>
+        <strong>本组全部一次拼对</strong>
+        <span>${esc(r.words)} 个单词都顺利完成，继续保持。</span>
+        <div class="batch-chips">${chips}</div>
+      </div>
+      <div class="batch-strip">
+        <span class="batch-strip-msg"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 11v9H4.5A1.5 1.5 0 0 1 3 18.5v-6A1.5 1.5 0 0 1 4.5 11H7Zm0 0 3.8-5.6a1.6 1.6 0 0 1 2.9.9V10h4.2a2 2 0 0 1 2 2.4l-1.1 5.4a2 2 0 0 1-2 1.6H7"/></svg>本组无错词，状态很好！</span>
+        ${supportButtonHtml()}
+      </div>
+    </div>`;
+  }
+  const cards = wrongItems
+    .map((w) => {
+      const trans = Array.isArray(w.trans) ? w.trans.filter(Boolean).join('；') : '';
+      const ex = w.exampleEn
+        ? `<div class="batch-card-ex">
+            <div class="bwc-en">${highlightBatchExample(w.exampleEn, w.exampleForm || w.name)}</div>
+            ${w.exampleZh ? `<div class="bwc-zh">${esc(w.exampleZh)}</div>` : ''}
+          </div>`
+        : '';
+      return `<button type="button" class="batch-word-card" data-say="${esc(w.name)}" title="点击朗读 ${esc(w.name)}">
+        <div class="bwc-head"><strong>${esc(w.name)}</strong><em>错 ${esc(w.wrongCount)} 次</em></div>
+        ${trans ? `<div class="bwc-trans">${esc(trans)}</div>` : ''}
+        ${ex}
+      </button>`;
+    })
+    .join('');
+  const passed = log.filter((w) => !w.wrongCount && !w.peeked);
+  const passedHtml = passed.length
+    ? `<div class="batch-passed">
+        <span>一次通过</span>
+        <div class="batch-passed-chips">${passed
+          .map(
+            (w) =>
+              `<button type="button" class="batch-chip" data-say="${esc(w.name)}" title="点击朗读 ${esc(w.name)}">${esc(w.name)}</button>`
+          )
+          .join('')}</div>
+      </div>`
+    : '';
+  return `<div class="batch-panel">
+    <div class="batch-cards">${cards}</div>
+    ${passedHtml}
+    <div class="batch-note">例句与释义仅供学习参考</div>
+    <div class="batch-strip">
+      <span class="batch-strip-msg"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 11v9H4.5A1.5 1.5 0 0 1 3 18.5v-6A1.5 1.5 0 0 1 4.5 11H7Zm0 0 3.8-5.6a1.6 1.6 0 0 1 2.9.9V10h4.2a2 2 0 0 1 2 2.4l-1.1 5.4a2 2 0 0 1-2 1.6H7"/></svg>有些小问题，下一次可以做得更好！</span>
+      ${supportButtonHtml()}
+    </div>
+  </div>`;
+}
+
+function dismissBatchSummary() {
+  closeModal();
+  showView('plan');
+}
+
+async function startNextPlanBatch() {
+  closeModal();
+  let wordsData;
+  try {
+    wordsData = await fetchDict(currentDictId);
+  } catch {
+    toast('词库加载失败，请检查服务是否运行');
+    return;
+  }
+  const entry = getTodayPlan(currentDictId);
+  const base = entry ? entry.start + entry.words.length : 0;
+  await ensureTodayPlan(currentDictId, { wordsData, reset: true, newStart: base });
+  invalidatePlanSessions();
+  typingDictId = currentDictId;
+  state.plan.dictId = currentDictId;
+  saveState();
+  updateDailyMini();
+  startDictSession();
+  updatePracticeDesc();
+  focusPracticeStage();
+  toast('已进入下一组');
+}
+
+function startBatchDictation() {
+  state.settings.dictation = true;
+  if (els.optDictation) els.optDictation.checked = true;
+  saveState();
+  restartCurrent();
+  focusPracticeStage();
+  toast('默写模式已开启');
+}
+
+function bindBatchSummaryActions(r) {
+  const closeBtn = els.modalCard.querySelector('[data-batch-close]');
+  if (closeBtn) {
+    closeBtn.addEventListener('click', (e) => {
+      e.currentTarget.blur();
+      dismissBatchSummary();
+    });
+  }
+  els.modalCard.querySelectorAll('[data-batch]').forEach((btn) => {
+    btn.addEventListener('click', async (e) => {
+      e.currentTarget.blur();
+      const action = btn.dataset.batch;
+      if (action === 'repeat') {
+        closeModal();
+        restartCurrent();
+        focusPracticeStage();
+      } else if (action === 'dictation') {
+        closeModal();
+        startBatchDictation();
+      } else if (action === 'retry-wrong') {
+        if (!Array.isArray(r.wrongWords) || !r.wrongWords.length) return;
+        closeModal();
+        startWrongBookReview(r.wrongWords);
+      } else if (action === 'next') {
+        await startNextPlanBatch();
+      }
+    });
+  });
+}
+
+function showBatchSummary(r) {
+  const planEntry = mode === 'dict' ? getTodayPlan(currentDictId) : null;
+  const sub = planEntry ? `今日计划 · 共 ${r.words} 词` : `词库练习 · 共 ${r.words} 词`;
+  const wrongCount = Array.isArray(r.wrongWords) ? r.wrongWords.length : 0;
+  const html = `
+    <div class="batch-head">
+      <div>
+        <h2>${esc(r.dictName)} · 本组完成</h2>
+        <p class="modal-sub">${esc(sub)}</p>
+      </div>
+      <button class="batch-close" type="button" data-batch-close aria-label="关闭" title="关闭">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>
+      </button>
+    </div>
+    <div class="batch-body">
+      <div class="batch-metrics">
+        ${batchRingHtml({ value: `${r.accuracy}`, unit: '%', label: '正确率', pct: r.accuracy })}
+        ${batchRingHtml({ value: formatTime(r.durationMs), label: '用时', pct: null, soft: true })}
+        ${batchRingHtml({ value: `${r.wpm}`, label: 'WPM', pct: null, soft: true })}
+      </div>
+      ${renderBatchWordCards(r)}
+    </div>
+    <div class="batch-actions">
+      <button class="btn batch-btn" type="button" data-batch="repeat">重复本组</button>
+      <button class="btn batch-btn" type="button" data-batch="dictation">默写本组</button>
+      <button class="btn batch-btn" type="button" data-batch="retry-wrong"${wrongCount ? '' : ' disabled'}>再练这 ${wrongCount} 个词 <kbd>R</kbd></button>
+      <button class="btn batch-btn primary" type="button" data-batch="next">下一组 <kbd>Enter</kbd></button>
+    </div>
+  `;
+  showModal(html, () => dismissBatchSummary(), 'summary-modal batch-result-modal');
+  bindResultModalExtras();
+  bindBatchSummaryActions(r);
+}
+
 function showSummary(r) {
+  if (r.kind === 'dict') {
+    showBatchSummary(r);
+    return;
+  }
   const buttons = [];
   if (r.kind === 'wrongbook') {
     const remaining = state.wrongBook.length;
@@ -3215,6 +3424,23 @@ function onKeyDown(e) {
       e.preventDefault();
       if (modalDismissHandler) modalDismissHandler();
       else closeModal();
+      return;
+    }
+    if (els.modalCard.classList.contains('batch-result-modal')) {
+      const tag = e.target && e.target.tagName;
+      if (e.key === 'Enter') {
+        if (tag === 'BUTTON' || tag === 'A') return;
+        e.preventDefault();
+        const btn = els.modalCard.querySelector('[data-batch="next"]');
+        if (btn) btn.click();
+        return;
+      }
+      if ((e.key === 'r' || e.key === 'R') && !e.metaKey && !e.ctrlKey && !e.altKey) {
+        e.preventDefault();
+        const btn = els.modalCard.querySelector('[data-batch="retry-wrong"]');
+        if (btn && !btn.disabled) btn.click();
+        return;
+      }
     }
     return;
   }

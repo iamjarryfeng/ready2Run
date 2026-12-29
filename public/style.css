@@ -2850,6 +2850,486 @@ body.touch-mode .touch-input {
   font-size: 12.5px;
 }
 
+
+/* ------------------------- Batch completion (Qwerty style) ------------------ */
+.modal-card.batch-result-modal {
+  max-width: 960px;
+  padding: 22px 24px 22px;
+  border-radius: 22px;
+  position: relative;
+}
+
+.batch-head {
+  position: relative;
+  padding: 2px 44px 0;
+  text-align: center;
+}
+
+.batch-head h2 {
+  font-size: 21px;
+}
+
+.batch-head .modal-sub {
+  margin-top: 4px;
+}
+
+.batch-close {
+  position: absolute;
+  top: -3px;
+  right: -4px;
+  width: 34px;
+  height: 34px;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--muted);
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  transition: background 0.15s ease, color 0.15s ease;
+}
+
+.batch-close:hover {
+  background: var(--panel-2);
+  color: var(--text);
+}
+
+.batch-close svg {
+  width: 18px;
+  height: 18px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+}
+
+.batch-body {
+  display: grid;
+  grid-template-columns: 160px minmax(0, 1fr);
+  gap: 22px;
+  margin-top: 20px;
+  align-items: stretch;
+}
+
+.batch-metrics {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 4px 0 2px;
+}
+
+.batch-metric {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+}
+
+.batch-ring {
+  width: 104px;
+  height: 104px;
+  position: relative;
+  display: grid;
+  place-items: center;
+}
+
+.batch-ring svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.batch-ring circle {
+  fill: none;
+  stroke-width: 8.5;
+}
+
+.batch-ring-track {
+  stroke: var(--border);
+}
+
+.batch-ring-fill {
+  stroke: var(--accent);
+  stroke-linecap: round;
+  transform: rotate(-90deg);
+  transform-origin: 60px 60px;
+}
+
+.batch-ring.soft .batch-ring-track {
+  stroke: color-mix(in srgb, var(--accent) 24%, transparent);
+}
+
+.batch-ring-val {
+  position: relative;
+  z-index: 1;
+  font-family: var(--font-mono);
+  font-size: 23px;
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: -0.03em;
+  font-variant-numeric: tabular-nums;
+  color: var(--text);
+}
+
+.batch-ring-val small {
+  font-size: 12px;
+  font-weight: 600;
+  margin-left: 1px;
+  color: var(--muted);
+}
+
+.batch-ring-label {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--muted);
+}
+
+.batch-panel {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  padding: 12px;
+  border: 1px solid var(--border);
+  border-radius: 18px;
+  background: var(--panel-2);
+}
+
+.batch-cards {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  max-height: 318px;
+  overflow-y: auto;
+  padding-right: 2px;
+  scrollbar-width: thin;
+  scrollbar-color: var(--border-strong) transparent;
+}
+
+.batch-word-card {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  min-width: 0;
+  padding: 12px 13px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--panel);
+  color: var(--text);
+  text-align: left;
+  cursor: pointer;
+  transition: border-color 0.15s ease, background 0.15s ease;
+}
+
+.batch-word-card:hover {
+  border-color: color-mix(in srgb, var(--accent) 46%, var(--border));
+  background: var(--panel-3);
+}
+
+.bwc-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.bwc-head strong {
+  font-family: var(--font-mono);
+  font-size: 19px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  overflow-wrap: anywhere;
+}
+
+.bwc-head em {
+  flex-shrink: 0;
+  font-style: normal;
+  font-size: 11.5px;
+  font-weight: 700;
+  color: var(--accent);
+  white-space: nowrap;
+}
+
+.bwc-trans {
+  display: -webkit-box;
+  overflow: hidden;
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--text-2);
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+}
+
+.batch-card-ex {
+  margin-top: 1px;
+  padding-top: 7px;
+  border-top: 1px dashed var(--border);
+}
+
+.bwc-en {
+  font-size: 12.5px;
+  line-height: 1.5;
+  color: var(--text);
+}
+
+.bwc-en mark {
+  background: transparent;
+  color: var(--accent);
+  font-weight: 700;
+}
+
+.bwc-zh {
+  margin-top: 2px;
+  font-size: 11.5px;
+  line-height: 1.45;
+  color: var(--muted);
+}
+
+.batch-passed {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  margin-top: 10px;
+  padding: 0 2px;
+  font-size: 11.5px;
+  color: var(--muted);
+}
+
+.batch-passed > span {
+  flex: none;
+  padding-top: 4px;
+  font-weight: 600;
+}
+
+.batch-passed-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  min-width: 0;
+  max-height: 52px;
+  overflow-y: auto;
+}
+
+.batch-passed .batch-chip {
+  padding: 3px 7px;
+  font-size: 11px;
+}
+
+.batch-note {
+  margin-top: 9px;
+  margin-bottom: 10px;
+  padding: 0 2px;
+  font-size: 11px;
+  color: var(--muted);
+}
+
+.batch-strip {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-top: auto;
+  padding: 8px 8px 8px 12px;
+  border-radius: 10px;
+  background: color-mix(in srgb, var(--accent) 13%, var(--panel-2));
+  color: var(--text);
+  font-size: 12.5px;
+  font-weight: 600;
+}
+
+.batch-strip-msg {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  min-width: 0;
+  line-height: 1.35;
+}
+
+.batch-strip-msg svg {
+  flex: none;
+  width: 15px;
+  height: 15px;
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.batch-strip .support-btn {
+  background: var(--panel);
+  border: 1px solid var(--border);
+  color: var(--text);
+  font-weight: 600;
+}
+
+.batch-strip .support-btn:hover {
+  border-color: var(--border-strong);
+}
+
+.batch-strip .btn-icon {
+  color: var(--accent);
+}
+
+.batch-perfect {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  flex: 1;
+  min-height: 246px;
+  padding: 18px 12px 16px;
+  text-align: center;
+}
+
+.batch-perfect-icon {
+  display: grid;
+  place-items: center;
+  width: 54px;
+  height: 54px;
+  margin-bottom: 2px;
+  border-radius: 50%;
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+
+.batch-perfect-icon svg {
+  width: 28px;
+  height: 28px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.batch-perfect strong {
+  font-size: 17px;
+}
+
+.batch-perfect > span {
+  font-size: 12.5px;
+  color: var(--muted);
+}
+
+.batch-chips {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 6px;
+  max-height: 96px;
+  margin-top: 8px;
+  overflow-y: auto;
+}
+
+.batch-chip {
+  padding: 4px 8px;
+  border: 1px solid var(--border);
+  border-radius: 7px;
+  background: var(--panel);
+  color: var(--text);
+  font-family: var(--font-mono);
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.batch-chip:hover {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+.batch-actions {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 20px;
+}
+
+.batch-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 42px;
+  padding: 9px 16px;
+  font-size: 13.5px;
+  font-weight: 600;
+}
+
+.batch-btn kbd {
+  padding: 3px 5px;
+  border: 1px solid var(--border-strong);
+  border-radius: 5px;
+  background: var(--panel-2);
+  color: var(--muted);
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  line-height: 1;
+}
+
+.batch-btn.primary kbd {
+  border-color: rgba(255, 255, 255, 0.3);
+  background: rgba(255, 255, 255, 0.15);
+  color: inherit;
+}
+
+.batch-btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+@media (max-width: 760px) {
+  .modal-card.batch-result-modal {
+    padding: 18px 14px 16px;
+  }
+
+  .batch-body {
+    grid-template-columns: 1fr;
+    gap: 14px;
+    margin-top: 14px;
+  }
+
+  .batch-metrics {
+    flex-direction: row;
+    justify-content: space-around;
+    gap: 8px;
+    padding: 0;
+  }
+
+  .batch-ring {
+    width: 86px;
+    height: 86px;
+  }
+
+  .batch-ring-val {
+    font-size: 19px;
+  }
+
+  .batch-cards {
+    grid-template-columns: 1fr;
+    max-height: 230px;
+  }
+
+  .batch-panel {
+    padding: 10px;
+  }
+
+  .batch-actions {
+    gap: 8px;
+    margin-top: 14px;
+  }
+
+  .batch-btn {
+    flex: 1 1 calc(50% - 4px);
+  }
+}
+
 @media (max-width: 520px) {
   .modal-card.summary-modal {
     padding: 22px 16px 16px;
