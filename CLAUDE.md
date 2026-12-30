@@ -61,6 +61,9 @@ All logic lives in `public/js/app.js` (ES module, organized by section comments:
 - **PWA**: `public/sw.js` caches app shell and data (stale-while-revalidate), never `/api/progress`; `manifest.webmanifest` + icons in `public/assets/`.
 - **Styling**: `public/style.css` — CSS variables for light/dark (`:root[data-theme="dark"]`). Typography convention: `--font-mono` for English content being typed/read (big word, cloze sentence, example English), `--font-sans` for Chinese translation lines (`.trans`, `.example-zh`, `.cloze-zh`) and UI chrome; static pending text uses `--muted`, translations/insights use `--text-2`, user input/answer uses `--text`, `--accent` for hints/caret/blank underline, `--success`/`--danger` for feedback. Accent toggle chip shows current accent (美音 uses `--accent` vermilion, 英音 uses `--uk` ink blue); settings UK segment shares `--uk`. Wrongbook priority badge is always stacked under the word.
 
+### Apple client (`apple/`)
+- `apple/Ready2Run.xcodeproj`: single iOS target with Mac Catalyst enabled. `WebView.swift` serves the bundled `public/` folder over a custom `r2r://` scheme, proxies `/api/*` to `https://ready2run.cn` (non-GET bodies via `X-R2R-Body-B64` header), injects `window.R2R_NATIVE_SPEAK` (AVSpeechSynthesizer) used by `speak()` in `app.js`, and hides donation entry points in-app. Bump `sw.js` VERSION for web changes as usual; rebuild via `xcodebuild -project apple/Ready2Run.xcodeproj -scheme Ready2Run ...`.
+
 ### Docs
 
 `README.md` (Chinese main content + English summary at the end), `CONTRIBUTING.md`, `NOTICE` (brand + third-party data licenses). Screenshots and promo images live in `docs/` and are referenced by README. License is AGPL-3.0 with brand identity reserved in `NOTICE`.

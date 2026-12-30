@@ -11,6 +11,8 @@
 		AA0000000000000000000002 /* ContentView.swift in Sources */ = {isa = PBXBuildFile; fileRef = BB0000000000000000000002 /* ContentView.swift */; };
 		AA0000000000000000000003 /* WebView.swift in Sources */ = {isa = PBXBuildFile; fileRef = BB0000000000000000000003 /* WebView.swift */; };
 		AA0000000000000000000004 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = BB0000000000000000000004 /* Assets.xcassets */; };
+		AA0000000000000000000005 /* public in Resources */ = {isa = PBXBuildFile; fileRef = BB0000000000000000000006 /* public */; };
+		AA0000000000000000000006 /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = BB0000000000000000000007 /* PrivacyInfo.xcprivacy */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
@@ -19,6 +21,8 @@
 		BB0000000000000000000003 /* WebView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WebView.swift; sourceTree = "<group>"; };
 		BB0000000000000000000004 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 		BB0000000000000000000005 /* Ready2Run.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = Ready2Run.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		BB0000000000000000000006 /* public */ = {isa = PBXFileReference; lastKnownFileType = folder; name = public; path = ../public; sourceTree = "<group>"; };
+		BB0000000000000000000007 /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; lastKnownFileType = text.xml; path = PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -36,6 +40,7 @@
 			isa = PBXGroup;
 			children = (
 				DD0000000000000000000002 /* Ready2Run */,
+				BB0000000000000000000006 /* public */,
 				DD0000000000000000000003 /* Products */,
 			);
 			sourceTree = "<group>";
@@ -47,6 +52,7 @@
 				BB0000000000000000000002 /* ContentView.swift */,
 				BB0000000000000000000003 /* WebView.swift */,
 				BB0000000000000000000004 /* Assets.xcassets */,
+				BB0000000000000000000007 /* PrivacyInfo.xcprivacy */,
 			);
 			path = Ready2Run;
 			sourceTree = "<group>";
@@ -118,6 +124,8 @@
 			buildActionMask = 2147483647;
 			files = (
 				AA0000000000000000000004 /* Assets.xcassets in Resources */,
+				AA0000000000000000000005 /* public in Resources */,
+				AA0000000000000000000006 /* PrivacyInfo.xcprivacy in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};

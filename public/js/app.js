@@ -760,6 +760,11 @@ async function speak(text, accent = state.settings.accent) {
   if (!normalized) return;
   const usedAccent = accent === 'uk' ? 'uk' : 'us';
   stopActiveAudio();
+  if (typeof window.R2R_NATIVE_SPEAK === 'function') {
+    try {
+      if (window.R2R_NATIVE_SPEAK(normalized, usedAccent)) return;
+    } catch {}
+  }
   const requestId = speechRequestId;
   let fellBack = false;
   const fallback = () => {
@@ -3617,7 +3622,7 @@ async function onInstallClick() {
 }
 
 function initPWA() {
-  if ('serviceWorker' in navigator) {
+  if ('serviceWorker' in navigator && !window.R2R_NATIVE_SPEAK) {
     const register = () => {
       navigator.serviceWorker.register('/sw.js').catch(() => {});
     };
