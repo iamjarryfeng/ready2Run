@@ -3,7 +3,7 @@
 </p>
 
 <p align="center">
-  <a href="https://119.28.56.76.sslip.io"><img src="https://img.shields.io/badge/Live%20Demo-Try%20Now-10b981?style=flat-square&logo=googlechrome&logoColor=white" alt="Live Demo" /></a>
+  <a href="https://ready2run.cn"><img src="https://img.shields.io/badge/Live%20Demo-Try%20Now-10b981?style=flat-square&logo=googlechrome&logoColor=white" alt="Live Demo" /></a>
   <a href="https://github.com/iamjarryfeng/ready2Run/actions/workflows/ci.yml"><img src="https://github.com/iamjarryfeng/ready2Run/actions/workflows/ci.yml/badge.svg" alt="CI" /></a>
   <img src="https://img.shields.io/badge/Node.js-%E2%89%A5%2022.5%20%C2%B7%200%20deps-3ddc97?style=flat-square&logo=node.js&logoColor=white" alt="Node.js ≥ 22.5 · 0 dependencies" />
   <img src="https://img.shields.io/badge/ready2Run-9%20dicts%20%C2%B7%2022%2C261%20words%20%C2%B7%2022%2C261%20cloze-c9481f?style=flat-square" alt="9 dictionaries · 22,261 words · 22,261 cloze questions" />
@@ -17,7 +17,7 @@
 </p>
 
 <p align="center">
-  <a href="https://119.28.56.76.sslip.io"><b>🔗 在线体验 Live Demo →</b></a>
+  <a href="https://ready2run.cn"><b>🔗 在线体验 Live Demo →</b></a>
 </p>
 
 <p align="center">
@@ -387,7 +387,7 @@ ready2Run/
 
 **ready2Run（准备开润）** is an open-source, zero-dependency English vocabulary trainer for people who want to type faster and remember more.
 
-👉 **[Live demo](https://119.28.56.76.sslip.io)**
+👉 **[Live demo](https://ready2run.cn)**
 
 ### Highlights
 
